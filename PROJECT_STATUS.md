@@ -70,5 +70,5 @@
 - **GitHub CLI:** Installed (`v2.106.0`)
 - **GitHub Auth:** Awaiting user authentication (`gh auth login`) / initial repository creation approval
 - **Origin Remote:** Pending setup
-- **Latest Verified Commit Hash:** None (Pre-commit)
-- **CI/CD Workflows:** `.github/workflows/ci.yml`, `.github/workflows/build-windows.yml`, `.github/workflows/security.yml`
+- **Latest Verified Commit Hash:** `b0799aa1fc365a138903ccd75d6ef6bb77c00c72`
+- **Latest Version Tag:** `v0.0.1`
