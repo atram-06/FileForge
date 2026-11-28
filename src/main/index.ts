@@ -6,6 +6,9 @@ import { EngineRegistry } from '../../engines/registry';
 import { DocumentEngine } from '../../engines/documents';
 import { ImageEngine } from '../../engines/images';
 import { PdfEngine } from '../../engines/pdf';
+import { MediaEngine } from '../../engines/media';
+import { ArchiveEngine } from '../../engines/archives';
+import { DeveloperEngine } from '../../engines/developer';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -19,6 +22,15 @@ function initializeEngines(): void {
   } catch {}
   try {
     registry.register(new PdfEngine());
+  } catch {}
+  try {
+    registry.register(new MediaEngine());
+  } catch {}
+  try {
+    registry.register(new ArchiveEngine());
+  } catch {}
+  try {
+    registry.register(new DeveloperEngine());
   } catch {}
 }
 

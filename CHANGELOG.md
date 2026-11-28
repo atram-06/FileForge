@@ -4,6 +4,14 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-28
+
+### Added
+- **Media Studio Engine:** Integrated offline FFmpeg engine supporting audio transcoding (MP3, WAV, FLAC, AAC, OGG), volume adjustment/normalization, video format conversions (MP4, MKV, AVI, WEBM), video compression, animated GIF creation, and audio track extraction.
+- **Archive Studio Engine:** Safe archive creation and extraction for ZIP and TAR/GZ containers with built-in defenses against path traversal (`../`) and decompression zip bombs.
+- **Developer Studio Engine:** Bidirectional transformations for JSON <-> YAML, JSON <-> XML, and JSON <-> CSV, automated source code to syntax-annotated PDF generation, and SHA-256/MD5/SHA-512 cryptographic checksum reporting.
+- **Testing Expansion:** 33 passing unit tests and 10 end-to-end automated functional conversion tests.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

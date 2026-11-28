@@ -2,7 +2,7 @@
 
 ## Test Execution Summary
 
-- **Current Version:** `v0.2.0`
+- **Current Version:** `v0.3.0`
 - **Test Framework:** Vitest + Python Functional Test Runner
 - **Platform Tested:** Windows 10/11 x64 (Node.js v22.18.0, Python v3.13.3)
 
@@ -16,13 +16,16 @@
 | TS-004 | Document Engine | Document conversion matrix & capability validation | PASSED (3/3) |
 | TS-005 | Image Engine | Image conversion matrix & multi-format support | PASSED (4/4) |
 | TS-006 | PDF Studio Engine | Merge, split, compress, watermark, rotate, print-optimize capabilities | PASSED (4/4) |
-| TS-007 | Functional TXT -> PDF | Real offline text file pagination and PDF rendering | PASSED |
-| TS-008 | Functional PDF -> DOCX | Real PDF text block extraction to editable Word document | PASSED |
-| TS-009 | Functional Markdown -> PDF | Real Markdown formatting and styled PDF compilation | PASSED |
-| TS-010 | Functional PDF Merge | Real multi-PDF concatenation and structure preservation | PASSED |
-| TS-011 | Functional PDF Watermark | Real diagonal watermark stamping with opacity control | PASSED |
-| TS-012 | Functional PDF Page Numbering | Real bottom-margin page count annotation | PASSED |
-| TS-013 | Functional PDF Rotation | Real 90-degree page orientation rotation | PASSED |
-| TS-014 | Functional Print Optimization | Real 2-up academic sheet condensation | PASSED |
-| TS-015 | Functional Image Format | Real PNG to JPG and PNG to WEBP transcoding | PASSED |
-| TS-016 | Production Build | Vite React client bundle & Vite Electron main/preload bundle | PASSED |
+| TS-007 | Media Studio Engine | Audio/video format transcode, audio extraction, GIF creation | PASSED (3/3) |
+| TS-008 | Archive Studio Engine | Safe ZIP/TAR archiving, safe extraction, path traversal defense | PASSED (4/4) |
+| TS-009 | Developer Studio Engine | JSON/XML/YAML/CSV conversions, code syntax PDF export, checksums | PASSED (4/4) |
+| TS-010 | Functional TXT -> PDF | Real offline text file pagination and PDF rendering | PASSED |
+| TS-011 | Functional Markdown -> PDF | Real Markdown formatting and styled PDF compilation | PASSED |
+| TS-012 | Functional PDF Merge | Real multi-PDF concatenation and structure preservation | PASSED |
+| TS-013 | Functional ZIP Archive | Real ZIP archive creation and safe extraction | PASSED |
+| TS-014 | Functional JSON -> YAML | Real data serialization and structure verification | PASSED |
+| TS-015 | Functional JSON -> XML | Real XML tree construction | PASSED |
+| TS-016 | Functional Code -> PDF | Real source code pagination with line numbers | PASSED |
+| TS-017 | Functional Checksums | Real SHA-256 and MD5 cryptographic hashing | PASSED |
+| TS-018 | Functional FFmpeg Audio | Real WAV to MP3 audio transcode via bundled FFmpeg | PASSED |
+| TS-019 | Production Build | Vite React client bundle & Vite Electron main/preload bundle | PASSED |
