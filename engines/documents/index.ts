@@ -8,11 +8,11 @@ export class DocumentEngine implements IConversionEngine {
   readonly id = 'document-studio-engine';
   readonly name = 'Document Studio Engine';
   readonly category = 'documents';
-  readonly supportedInputFormats = ['pdf', 'docx', 'txt'];
+  readonly supportedInputFormats = ['pdf', 'docx', 'txt', 'md', 'markdown', 'xlsx', 'csv'];
   readonly supportedOutputFormats = ['docx', 'pdf', 'txt'];
 
   async checkDependencies(): Promise<{ available: boolean; status: 'ready' | 'missing'; version?: string }> {
-    return { available: true, status: 'ready', version: 'PyMuPDF + python-docx' };
+    return { available: true, status: 'ready', version: 'PyMuPDF + python-docx + pandas + openpyxl' };
   }
 
   canConvert(sourceFormat: string, targetFormat: string): boolean {
@@ -22,6 +22,8 @@ export class DocumentEngine implements IConversionEngine {
     if (src === 'pdf' && (dst === 'docx' || dst === 'txt')) return true;
     if (src === 'docx' && dst === 'pdf') return true;
     if (src === 'txt' && (dst === 'pdf' || dst === 'docx')) return true;
+    if ((src === 'md' || src === 'markdown') && dst === 'pdf') return true;
+    if ((src === 'xlsx' || src === 'csv') && dst === 'pdf') return true;
     return false;
   }
 
@@ -40,6 +42,8 @@ export class DocumentEngine implements IConversionEngine {
     else if (src === 'pdf' && dst === 'txt') conversionType = 'pdf_to_txt';
     else if (src === 'txt' && dst === 'pdf') conversionType = 'txt_to_pdf';
     else if (src === 'docx' && dst === 'pdf') conversionType = 'docx_to_pdf';
+    else if ((src === 'md' || src === 'markdown') && dst === 'pdf') conversionType = 'markdown_to_pdf';
+    else if ((src === 'xlsx' || src === 'csv') && dst === 'pdf') conversionType = 'excel_to_pdf';
     else {
       return {
         success: false,

@@ -123,6 +123,86 @@ def docx_to_pdf(input_path, output_path):
     doc.close()
     send_progress(100, "DOCX to PDF complete")
 
+def markdown_to_pdf(input_path, output_path):
+    send_progress(15, "Reading Markdown content...")
+    with open(input_path, "r", encoding="utf-8", errors="replace") as f:
+        md_text = f.read()
+
+    send_progress(30, "Rendering Markdown layout to PDF...")
+    doc = fitz.open()
+    page_width, page_height = 595, 842
+    margin = 50
+    
+    lines = md_text.splitlines()
+    page = doc.new_page(width=page_width, height=page_height)
+    y = margin
+
+    for line in lines:
+        if y > page_height - margin:
+            page = doc.new_page(width=page_width, height=page_height)
+            y = margin
+
+        if line.startswith("# "):
+            page.insert_text(fitz.Point(margin, y), line[2:], fontsize=18, color=(0.1, 0.2, 0.4))
+            y += 24
+        elif line.startswith("## "):
+            page.insert_text(fitz.Point(margin, y), line[3:], fontsize=14, color=(0.2, 0.3, 0.5))
+            y += 20
+        elif line.startswith("### "):
+            page.insert_text(fitz.Point(margin, y), line[4:], fontsize=12, color=(0.3, 0.3, 0.3))
+            y += 18
+        elif line.startswith("- ") or line.startswith("* "):
+            page.insert_text(fitz.Point(margin + 10, y), f"• {line[2:]}", fontsize=10)
+            y += 14
+        else:
+            page.insert_text(fitz.Point(margin, y), line, fontsize=10)
+            y += 14
+
+    doc.save(output_path)
+    doc.close()
+    send_progress(100, "Markdown to PDF complete")
+
+def excel_to_pdf(input_path, output_path):
+    send_progress(15, "Loading spreadsheet data...")
+    if input_path.endswith('.csv'):
+        df = pd.read_csv(input_path)
+    else:
+        df = pd.read_excel(input_path)
+
+    send_progress(40, "Rendering paginated tabular PDF...")
+    doc = fitz.open()
+    page_width, page_height = 842, 595 # Landscape A4
+    margin = 40
+    
+    # Simple table renderer
+    headers = list(df.columns)
+    col_width = (page_width - 2 * margin) / max(1, len(headers))
+    row_height = 18
+    max_rows_per_page = int((page_height - 2 * margin - 30) / row_height)
+
+    total_rows = len(df)
+    for chunk_start in range(0, max(1, total_rows), max_rows_per_page):
+        page = doc.new_page(width=page_width, height=page_height)
+        y = margin + 15
+        
+        # Header row
+        for c_idx, h in enumerate(headers):
+            rect = fitz.Rect(margin + c_idx * col_width, y - 12, margin + (c_idx + 1) * col_width, y + 4)
+            page.draw_rect(rect, color=(0.8, 0.8, 0.8), fill=(0.92, 0.94, 0.98))
+            page.insert_text(fitz.Point(margin + c_idx * col_width + 4, y), str(h)[:18], fontsize=9)
+        y += row_height
+
+        # Data rows
+        chunk = df.iloc[chunk_start : chunk_start + max_rows_per_page]
+        for _, row in chunk.iterrows():
+            for c_idx, val in enumerate(row):
+                page.insert_text(fitz.Point(margin + c_idx * col_width + 4, y), str(val)[:18], fontsize=8)
+            y += row_height
+
+    doc.save(output_path)
+    doc.close()
+    send_progress(100, "Excel/CSV to PDF complete")
+
 def main():
     if len(sys.argv) < 4:
         print(json.dumps({"success": False, "error": "Insufficient arguments"}))
@@ -145,6 +225,10 @@ def main():
             txt_to_pdf(input_file, output_file)
         elif conversion_type == "docx_to_pdf":
             docx_to_pdf(input_file, output_file)
+        elif conversion_type == "markdown_to_pdf":
+            markdown_to_pdf(input_file, output_file)
+        elif conversion_type == "excel_to_pdf":
+            excel_to_pdf(input_file, output_file)
         else:
             print(json.dumps({"success": False, "error": f"Unknown conversion type: {conversion_type}"}))
             sys.exit(1)

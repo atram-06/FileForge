@@ -4,6 +4,15 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-28
+
+### Added
+- **PDF Studio Engine:** Dedicated offline manipulation engine implementing PDF Merge, Split (page-by-page or ranges), Deflation Compression, Rotation (90°/180°/270°), Page Numbering, and Opacity-Controlled Watermarking.
+- **Embedded Media Extraction:** Extract raster images and detect tabular data directly from PDFs to CSV or XLSX format via PyMuPDF table analysis and openpyxl.
+- **Student Study Pack Print Optimizer:** Automatic 2-up and 4-up sheet layout synthesis for compact, paper-saving offline study and exam preparation.
+- **Markdown & Spreadsheet to PDF:** Formatted parsing of Markdown files and tabular Excel/CSV sheets into paginated PDF documents.
+- **Testing Expansion:** 22 passing unit tests and 10 end-to-end automated functional conversion tests.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

@@ -5,6 +5,7 @@ import { initializeDatabase } from './db';
 import { EngineRegistry } from '../../engines/registry';
 import { DocumentEngine } from '../../engines/documents';
 import { ImageEngine } from '../../engines/images';
+import { PdfEngine } from '../../engines/pdf';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -15,6 +16,9 @@ function initializeEngines(): void {
   } catch {}
   try {
     registry.register(new ImageEngine());
+  } catch {}
+  try {
+    registry.register(new PdfEngine());
   } catch {}
 }
 
