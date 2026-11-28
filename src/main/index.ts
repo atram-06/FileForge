@@ -2,8 +2,21 @@ import { app, BrowserWindow } from 'electron';
 import path from 'path';
 import { registerIpcHandlers } from './ipc';
 import { initializeDatabase } from './db';
+import { EngineRegistry } from '../../engines/registry';
+import { DocumentEngine } from '../../engines/documents';
+import { ImageEngine } from '../../engines/images';
 
 let mainWindow: BrowserWindow | null = null;
+
+function initializeEngines(): void {
+  const registry = EngineRegistry.getInstance();
+  try {
+    registry.register(new DocumentEngine());
+  } catch {}
+  try {
+    registry.register(new ImageEngine());
+  } catch {}
+}
 
 function createWindow(): BrowserWindow {
   mainWindow = new BrowserWindow({
@@ -37,6 +50,9 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(async () => {
+  // Initialize registered conversion engines
+  initializeEngines();
+
   // Initialize local SQLite data storage
   try {
     await initializeDatabase();

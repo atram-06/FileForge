@@ -4,6 +4,15 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0] - 2026-11-28
+
+### Added
+- **Document Studio Engine:** Full offline document transformations supporting PDF to DOCX, DOCX to PDF, TXT to PDF, and PDF to TXT powered by PyMuPDF and python-docx.
+- **Image Studio Engine:** High-performance offline image processing supporting JPG to PNG, PNG to JPG, WEBP bidirectional, BMP, ICO, Images to PDF, and multi-page PDF to PNG/JPG image rendering.
+- **SQLite History Logging:** Seamless logging of executed conversions, durations, input/output file sizes, and status with one-click output directory explorer opening.
+- **History View:** Interactive conversion history dashboard with filters, metrics, and instant folder navigation.
+- **Test Matrix Expansion:** Added unit test suites for document and image engines, alongside automated end-to-end functional conversion verification (18 unit tests + 7 functional conversion tests).
+
 ## [0.0.1] - 2026-11-28
 
 ### Added

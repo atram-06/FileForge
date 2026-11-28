@@ -121,7 +121,7 @@ interface GenericStudioViewProps {
   onBack: () => void;
   onSelectFiles: () => void;
   onRemoveFile: (id: string) => void;
-  onStartConversion: () => void;
+  onStartConversion: (targetFormat?: string) => void;
 }
 
 export const GenericStudioView: React.FC<GenericStudioViewProps> = ({
@@ -245,7 +245,7 @@ export const GenericStudioView: React.FC<GenericStudioViewProps> = ({
 
             <button
               disabled={files.length === 0}
-              onClick={onStartConversion}
+              onClick={() => onStartConversion(selectedFormat.toLowerCase())}
               className={`w-full flex items-center justify-center space-x-2 py-2.5 rounded-lg text-xs font-semibold shadow-md transition-all ${
                 files.length === 0
                   ? 'bg-slate-800 text-slate-500 cursor-not-allowed'

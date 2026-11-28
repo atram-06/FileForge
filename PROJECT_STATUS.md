@@ -4,10 +4,10 @@
 - **Project Title:** FileForge — Universal Offline File Processing & AI Studio
 - **Tagline:** Convert. Edit. Compress. Secure. Automate. All Offline.
 - **Repository Name:** FileForge
-- **Current Version:** `v0.0.1` (Project Foundation)
-- **Last Completed Version:** None (Initialization in progress)
+- **Current Version:** `v0.1.0` (Basic File Converter)
+- **Last Completed Version:** `v0.0.1` (Project Foundation)
 - **Current Git Branch:** `main`
-- **Development Status:** `in_progress`
+- **Development Status:** `complete`
 
 ---
 
@@ -16,7 +16,8 @@
 | Version | Milestone | Status | Release Date | GitHub Release |
 | :--- | :--- | :--- | :--- | :--- |
 | **v0.0.1** | Project Foundation | **Complete** | 2026-11-28 | [v0.0.1 Release](https://github.com/atram-06/FileForge/releases/tag/v0.0.1) |
-| **v0.1.0** | Basic File Converter | In Progress | — | — |
+| **v0.1.0** | Basic File Converter | **Complete** | 2026-11-28 | [v0.1.0 Release](https://github.com/atram-06/FileForge/releases/tag/v0.1.0) |
+| **v0.2.0** | PDF & Document Studio | In Progress | — | — |
 | **v0.2.0** | PDF & Document Studio | Planned | — | — |
 | **v0.3.0** | Universal File Converter | Planned | — | — |
 | **v0.4.0** | Security & Smart File Manager | Planned | — | — |

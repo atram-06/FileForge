@@ -7,7 +7,7 @@ import { FileItem, SystemStats } from '../../shared/types';
 import { getFileExtension, sanitizePath, generateJobId } from '../../shared/utils';
 import { FormatDetector } from '../../../engines/formatDetector';
 import { EngineRegistry } from '../../../engines/registry';
-import { getHistoryRecords, clearAllHistory, getStoredPresets } from '../db';
+import { getHistoryRecords, clearAllHistory, getStoredPresets, addHistoryRecord } from '../db';
 
 export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   // System stats handler
@@ -142,11 +142,34 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
             });
           });
 
+          if (result.success && result.outputPath) {
+            try {
+              await addHistoryRecord({
+                id: jobId,
+                inputFileName: file.name,
+                inputPath: file.path,
+                outputFileName: path.basename(result.outputPath),
+                outputPath: result.outputPath,
+                engineId: engine.id,
+                sourceFormat: srcFormat,
+                targetFormat,
+                originalSizeBytes: file.size,
+                outputSizeBytes: result.outputSizeBytes || 0,
+                durationMs: result.durationMs,
+                createdAt: Date.now(),
+                status: 'success'
+              });
+            } catch (dbErr) {
+              console.error('Failed to record conversion history in SQLite:', dbErr);
+            }
+          }
+
           mainWindow.webContents.send(IPC_CHANNELS.CONVERSION_PROGRESS, {
             jobId,
             progress: 100,
             status: result.success ? 'Conversion completed' : 'Conversion failed',
-            error: result.error
+            error: result.error,
+            outputPath: result.outputPath
           });
         } catch (err: unknown) {
           const errMsg = err instanceof Error ? err.message : String(err);

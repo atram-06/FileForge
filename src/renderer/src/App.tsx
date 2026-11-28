@@ -4,6 +4,7 @@ import { Header } from './components/layout/Header';
 import { StatusBar } from './components/layout/StatusBar';
 import { Overview } from './components/dashboard/Overview';
 import { GenericStudioView } from './components/studios/GenericStudioView';
+import { HistoryView } from './components/history/HistoryView';
 import { FileItem, ModuleId, PresetItem, SystemStats } from '@shared/types';
 import { DEFAULT_PRESETS } from '@shared/constants';
 
@@ -115,18 +116,42 @@ export const App: React.FC = () => {
     setFiles([]);
   };
 
-  const handleStartConversion = () => {
+  const handleStartConversion = async (targetFormatOverride?: string) => {
     if (files.length === 0) return;
-    setNotification({
-      message: `Starting offline conversion pipeline for ${files.length} file(s)...`,
-      type: 'info'
-    });
-    setTimeout(() => {
+
+    if (window.fileForge) {
       setNotification({
-        message: `Offline pipeline initialized for ${files.length} file(s). Ready for engine dispatch.`,
+        message: `Starting local conversion of ${files.length} file(s)...`,
+        type: 'info'
+      });
+
+      for (const file of files) {
+        const targetFormat = targetFormatOverride || (file.extension === 'pdf' ? 'docx' : 'pdf');
+        try {
+          const resp = await window.fileForge.startConversion({
+            file,
+            targetFormat
+          });
+          if (!resp.success && (resp as { error?: string }).error) {
+            setNotification({
+              message: (resp as { error?: string }).error || 'Conversion failed',
+              type: 'error'
+            });
+          }
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : String(err);
+          setNotification({
+            message: `Error converting ${file.name}: ${msg}`,
+            type: 'error'
+          });
+        }
+      }
+    } else {
+      setNotification({
+        message: `Offline pipeline simulated for ${files.length} file(s) in preview mode.`,
         type: 'success'
       });
-    }, 1200);
+    }
   };
 
   return (
@@ -176,9 +201,11 @@ export const App: React.FC = () => {
               onRemoveFile={handleRemoveFile}
               onClearAll={handleClearAll}
               onSelectFiles={handleSelectFiles}
-              onConvert={handleStartConversion}
+              onConvert={() => handleStartConversion()}
               onSelectStudio={setActiveModule}
             />
+          ) : activeModule === 'history' ? (
+            <HistoryView />
           ) : (
             <GenericStudioView
               moduleId={activeModule}
@@ -186,7 +213,7 @@ export const App: React.FC = () => {
               onBack={() => setActiveModule('home')}
               onSelectFiles={handleSelectFiles}
               onRemoveFile={handleRemoveFile}
-              onStartConversion={handleStartConversion}
+              onStartConversion={(targetFmt) => handleStartConversion(targetFmt)}
             />
           )}
         </main>
