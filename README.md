@@ -1,0 +1,192 @@
+# FileForge
+
+<p align="center">
+  <h2 align="center"><strong>Universal Offline File Processing & AI Studio</strong></h2>
+  <p align="center"><em>Convert. Edit. Compress. Secure. Automate. All Offline.</em></p>
+</p>
+
+<p align="center">
+  <a href="https://github.com/atram-06/FileForge/actions/workflows/ci.yml"><img src="https://github.com/atram-06/FileForge/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
+  <a href="https://github.com/atram-06/FileForge/releases"><img src="https://img.shields.io/github/v/release/atram-06/FileForge?color=blue" alt="Latest Release" /></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?logo=windows" alt="Platform" />
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Offline-emerald" alt="100% Offline" />
+  <img src="https://img.shields.io/badge/Telemetry-Zero-brightgreen" alt="Zero Telemetry" />
+  <img src="https://img.shields.io/badge/License-MIT-purple.svg" alt="License" />
+</p>
+
+---
+
+## 1. Overview
+
+**FileForge** is an open-source, privacy-first desktop application that allows users to convert, edit, compress, organize, secure, and intelligently process files without uploading them to external servers or depending on cloud APIs.
+
+Modern web-based file converters require users to upload sensitive contracts, academic records, photographs, and source code to remote servers. FileForge eliminates this vulnerability by executing 100% of its file transformations, media transcoders, optical character recognition (OCR), and artificial intelligence workflows locally on your personal machine.
+
+---
+
+## 2. Core Principles
+
+- **100% Offline Execution:** Zero external network requests during file conversion and processing.
+- **Privacy-by-Design:** No user registration, no telemetry, no tracking pixels, and no cloud file retention.
+- **No Artificial Paywalls:** No daily conversion limits, no forced watermarks, and no paid API requirements for core features.
+- **Zero-Native-Compile Database:** Built-in WebAssembly SQLite (`sql.js`) ensures atomic local settings, presets, and history storage without requiring C++ build tools on Windows.
+- **Modular Studio Architecture:** Decoupled conversion engine registry allows independent feature additions across 15 specialized studios.
+- **Preserve Originals:** Source files are protected by default; non-destructive operations are enforced.
+
+---
+
+## 3. Application Studios (15 Modules)
+
+| # | Studio Module | Purpose & Core Capabilities |
+| :--- | :--- | :--- |
+| **01** | **Document Studio** | Bidirectional conversions across PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), TXT, Markdown, and HTML. Font and layout preservation. |
+| **02** | **PDF Studio** | Merge, split, compress (target file size), page rotation, rearrangement, watermarking, permanent redaction, and password protection. |
+| **03** | **Image Studio** | Batch conversion (PNG, JPG, WEBP, SVG, BMP, ICO), resizing, cropping, EXIF metadata removal, and passport-size photo maker. |
+| **04** | **Video Studio** | Offline FFmpeg video compression, format transcode (MP4, MKV, AVI, WEBM), trimming, audio extraction, and animated GIF creation. |
+| **05** | **Audio Studio** | Audio transcoding (MP3, WAV, FLAC, AAC, OGG), volume normalization, bitrate adjustment, and audio track extraction. |
+| **06** | **Archive Studio** | Safe archive creation and extraction (ZIP, TAR, GZ, 7Z) with zip bomb and path traversal defenses. |
+| **07** | **Developer Studio** | JSON, XML, YAML, CSV bidirectional converters, syntax-highlighted code export, Base64 encoder/decoder, and SHA-256 hash generator. |
+| **08** | **Offline AI Studio** | Local document Q&A, retrieval-augmented question answering (RAG) with page citations, lecture notes summarization, and study flashcards. |
+| **09** | **OCR Studio** | Optical Character Recognition for scanned documents, receipts, and images with export to searchable PDF, TXT, and DOCX. |
+| **10** | **Security & Privacy** | AES-256 authenticated file encryption/decryption, PDF redaction, EXIF location scrubbing, and digital signature verification. |
+| **11** | **Student Studio** | Academic study material compiler, unit-wise notes splitter, black-and-white print optimization, and assignment upload presets. |
+| **12** | **Automation Studio** | Drag-and-drop visual pipeline builder (React Flow) and automatic folder watcher for unattended conversions. |
+| **13** | **Smart File Manager** | Content-based duplicate detector (SHA-256), incorrect extension detector, bulk file renamer, and storage space visualizer. |
+| **14** | **Smart Presets** | Instant one-click profiles for college portals, government job exams, passport photos, WhatsApp, and email attachments. |
+| **15** | **System Integration** | Windows context menu integration, system tray minimization, keyboard shortcuts, and portable executable support. |
+
+---
+
+## 4. Supported Conversion Matrix
+
+| Input Format | Output Formats | Processing Engine | Availability |
+| :--- | :--- | :--- | :--- |
+| **PDF** | DOCX, TXT, Images (PNG/JPG) | pdf2docx / PyMuPDF | v0.1.0 |
+| **DOCX** | PDF, TXT, Markdown | python-docx / LibreOffice Headless | v0.1.0 |
+| **TXT** | PDF, DOCX | Native PDF Generator | v0.1.0 |
+| **PNG / JPG** | WEBP, BMP, ICO, PDF, PNG, JPG | Native Engine / Pillow | v0.1.0 |
+| **WEBP** | PNG, JPG, BMP | Native Engine / Pillow | v0.1.0 |
+| **PDF (Manipulate)**| Merged, Split, Compressed, Watermarked | PyMuPDF / pypdf | v0.2.0 |
+| **XLSX / CSV** | CSV, XLSX, PDF | openpyxl / Native Engine | v0.2.0 |
+| **PPTX** | PDF, Images | python-pptx / LibreOffice | v0.2.0 |
+| **Markdown** | HTML, PDF, DOCX | Native Parser / Pandoc | v0.2.0 |
+| **MP4 / MKV / AVI** | MP4, WEBM, GIF, MP3, WAV | FFmpeg | v0.3.0 |
+| **MP3 / WAV / FLAC** | MP3, WAV, AAC, OGG | FFmpeg | v0.3.0 |
+| **ZIP / TAR / 7Z** | Unpacked Directory, Compressed Archive | Native Archive Engine / 7-Zip | v0.3.0 |
+| **JSON / XML / YAML**| JSON, XML, YAML, CSV | Native TypeScript Engine | v0.3.0 |
+
+---
+
+## 5. Technology Stack
+
+- **Desktop Framework:** [Electron](https://www.electronjs.org/) (Sandboxed runtime, Context Isolation, strict CSP)
+- **Frontend Architecture:** [React 18](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS](https://tailwindcss.com/), [Lucide React](https://lucide.dev/)
+- **Bundler:** [Vite 6](https://vitejs.dev/) with hot module replacement
+- **Database & Local State:** [sql.js](https://sql.js.org/) (Official WebAssembly SQLite with persistent atomic disk sync)
+- **Test Framework:** [Vitest](https://vitest.dev/)
+- **Processing Engines:** Node.js workers, Python runtime (PyMuPDF, python-docx, Pillow), FFmpeg, 7-Zip
+
+---
+
+## 6. Architecture & Security Model
+
+```
++-------------------------------------------------------------------------+
+|                          React 18 + TypeScript UI                       |
+|   (Tailwind CSS, Lucide Icons, Framer Motion, React Flow Workflow UI)   |
++-------------------------------------------------------------------------+
+                                    │
+                  Context Isolation & Preload Bridge
+                      (window.fileForge API)
+                                    │
++-------------------------------------------------------------------------+
+|                          Electron Main Process                          |
+|  - Window Lifecycle & Native Dialogs                                   |
+|  - Security & Content Security Policy (CSP) Enforcement                |
+|  - Local File System Operations & Safe Path Resolution                 |
++-------------------------------------------------------------------------+
+                                    │
+          ┌─────────────────────────┴─────────────────────────┐
+          │                                                   │
++──────────────────────+                            +─────────────────────+
+| Conversion Engine    |                            | SQLite Data Layer   |
+| Registry & Dispatch  |                            | (Local Settings,    |
++──────────────────────+                            |  History, Presets)  |
+          │                                         +─────────────────────+
++─────────────────────────────────────────────────────────────+
+|               Engines & Processing Modules                  |
+|  - Documents (PDF, DOCX, XLSX, PPTX, TXT, MD, HTML)         |
+|  - Images (Sharp / Canvas / Pillow)                         |
+|  - Audio & Video (FFmpeg / FFprobe pipelines)               |
+|  - Archives (7-Zip / Safe unpack with bomb defense)         |
+|  - Developer Tools (Formatters, Diff, Hash, Crypto)         |
+|  - OCR & AI (Tesseract / Local LLM / Whisper.cpp)           |
++─────────────────────────────────────────────────────────────+
+```
+
+### Security Measures:
+1. `nodeIntegration: false` and `contextIsolation: true` in all BrowserWindow instances.
+2. Renderer process cannot invoke arbitrary shell commands or access Node.js filesystem modules directly.
+3. Strict Content Security Policy (CSP) blocking external scripts, fonts, and stylesheets.
+4. Path sanitization preventing null-byte and directory traversal (`../`) attacks.
+5. Decompression limits guarding against archive compression bombs.
+
+---
+
+## 7. Getting Started (Development Setup)
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) v20+ or v22+
+- [Git](https://git-scm.com/)
+- [Python](https://www.python.org/) 3.10+ (for Python-based conversion workers)
+
+### Installation
+```powershell
+# Clone the repository
+git clone https://github.com/atram-06/FileForge.git
+cd FileForge
+
+# Install dependencies
+npm install
+
+# Run automated tests
+npm test
+
+# Typecheck code
+npm run typecheck
+
+# Build application packages
+npm run build
+
+# Start desktop development environment
+npm run dev
+```
+
+---
+
+## 8. Version Roadmap
+
+- [x] **v0.0.1 — Project Foundation** *(Released)*: Electron + React + TypeScript + Tailwind UI scaffold, secure IPC, SQLite state layer, engine registry, and CI/CD pipelines.
+- [ ] **v0.1.0 — Basic File Converter**: Offline document (PDF, DOCX, TXT) and image (PNG, JPG, WEBP) conversion engines.
+- [ ] **v0.2.0 — PDF & Document Studio**: Merge, split, compress, watermark, page rearrange, Excel/PPT to PDF, and student tools.
+- [ ] **v0.3.0 — Universal File Converter**: Video & audio transcoding, archive tools, developer utilities, and batch conversion queues.
+- [ ] **v0.4.0 — Security & Smart File Manager**: AES-256 encryption, EXIF removal, duplicate file finder, and redaction.
+- [ ] **v0.5.0 — Automation & Productivity**: Drag-and-drop workflow builder, folder monitoring, and system tray integration.
+- [ ] **v0.6.0 — Offline AI & OCR Studio**: Local OCR (Tesseract), local LLM Q&A, and Whisper audio transcription.
+- [ ] **v0.7.0 — Performance & Advanced Features**: GPU acceleration, stream processing, worker pools, and plugin SDK.
+- [ ] **v0.8.0 — Testing & Public Beta**: Windows installer (NSIS) and public beta release.
+- [ ] **v0.9.0 — Release Candidate**: Accessibility, comprehensive documentation, and performance benchmarks.
+- [ ] **v1.0.0 — Official Public Release**: Production desktop release on GitHub.
+- [ ] **v2.0.0 — Cross-Platform Expansion**: macOS and Linux distribution.
+
+---
+
+## 9. Contributing
+
+Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) for branch management rules, conventional commit standards, and pull request procedures.
+
+---
+
+## 10. License
+
+This project is licensed under the [MIT License](LICENSE).
