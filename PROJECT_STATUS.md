@@ -15,7 +15,7 @@
 
 | Version | Milestone | Status | Release Date | GitHub Release |
 | :--- | :--- | :--- | :--- | :--- |
-| **v0.0.1** | Project Foundation | **Complete** | 2026-11-28 | Pending Auth & Push |
+| **v0.0.1** | Project Foundation | **Complete** | 2026-11-28 | [v0.0.1 Release](https://github.com/atram-06/FileForge/releases/tag/v0.0.1) |
 | **v0.1.0** | Basic File Converter | In Progress | — | — |
 | **v0.2.0** | PDF & Document Studio | Planned | — | — |
 | **v0.3.0** | Universal File Converter | Planned | — | — |
@@ -67,8 +67,9 @@
 
 ## GitHub & Repository Verification
 - **Local Git Repository:** Initialized (`main` branch)
-- **GitHub CLI:** Installed (`v2.106.0`)
-- **GitHub Auth:** Awaiting user authentication (`gh auth login`) / initial repository creation approval
-- **Origin Remote:** Pending setup
-- **Latest Verified Commit Hash:** `b0799aa1fc365a138903ccd75d6ef6bb77c00c72`
+- **GitHub CLI:** Installed (`v2.106.0`) & Authenticated (`atram-06`)
+- **Origin Remote:** `https://github.com/atram-06/FileForge.git`
+- **Latest Verified Commit Hash:** `f2fa5c3`
 - **Latest Version Tag:** `v0.0.1`
+- **Latest GitHub Release URL:** `https://github.com/atram-06/FileForge/releases/tag/v0.0.1`
+- **CI/CD Workflows:** `.github/workflows/ci.yml`, `.github/workflows/build-windows.yml`, `.github/workflows/security.yml`
