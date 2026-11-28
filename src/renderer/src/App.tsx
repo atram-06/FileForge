@@ -167,6 +167,7 @@ export const App: React.FC = () => {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onSelectFiles={handleSelectFiles}
+          stats={systemStats}
         />
 
         {/* Notification Toast */}
