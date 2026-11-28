@@ -76,16 +76,16 @@ export const HistoryView: React.FC = () => {
     records.length > 0 ? records.reduce((acc, r) => acc + (r.durationMs || 0), 0) / records.length : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto pb-8">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
+          <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
             <History className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-white">Local Conversion History</h1>
-            <p className="text-xs text-slate-400">
+            <h1 className="text-xl font-black text-slate-900 tracking-tight">Local Conversion History</h1>
+            <p className="text-xs text-slate-500 mt-0.5">
               Audit trail and output locator for your local conversions. Zero cloud sync.
             </p>
           </div>
@@ -94,7 +94,7 @@ export const HistoryView: React.FC = () => {
         {records.length > 0 && (
           <button
             onClick={handleClear}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-xs font-medium transition-colors"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-semibold transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear History</span>
@@ -105,45 +105,45 @@ export const HistoryView: React.FC = () => {
       {/* Metrics Row */}
       {records.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-center space-x-3">
-            <div className="p-2.5 rounded-lg bg-blue-500/10 text-blue-400">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center space-x-3">
+            <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600">
               <Zap className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] text-slate-400 uppercase font-semibold">Total Runs</p>
-              <p className="text-lg font-black text-white">{records.length}</p>
+              <p className="text-[10px] text-slate-400 uppercase font-bold">Total Runs</p>
+              <p className="text-base font-black text-slate-900">{records.length}</p>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-center space-x-3">
-            <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center space-x-3">
+            <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] text-slate-400 uppercase font-semibold">Success Rate</p>
-              <p className="text-lg font-black text-white">
+              <p className="text-[10px] text-slate-400 uppercase font-bold">Success Rate</p>
+              <p className="text-base font-black text-slate-900">
                 {records.length > 0 ? `${Math.round((totalSuccess / records.length) * 100)}%` : '100%'}
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-center space-x-3">
-            <div className="p-2.5 rounded-lg bg-indigo-500/10 text-indigo-400">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center space-x-3">
+            <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
               <HardDrive className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] text-slate-400 uppercase font-semibold">Processed</p>
-              <p className="text-lg font-black text-white">{formatFileSize(totalProcessedBytes)}</p>
+              <p className="text-[10px] text-slate-400 uppercase font-bold">Processed</p>
+              <p className="text-base font-black text-slate-900">{formatFileSize(totalProcessedBytes)}</p>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-center space-x-3">
-            <div className="p-2.5 rounded-lg bg-amber-500/10 text-amber-400">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center space-x-3">
+            <div className="p-2.5 rounded-xl bg-amber-50 text-amber-600">
               <Timer className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] text-slate-400 uppercase font-semibold">Avg Speed</p>
-              <p className="text-lg font-black text-white">{(avgDurationMs / 1000).toFixed(2)}s</p>
+              <p className="text-[10px] text-slate-400 uppercase font-bold">Avg Speed</p>
+              <p className="text-base font-black text-slate-900">{(avgDurationMs / 1000).toFixed(2)}s</p>
             </div>
           </div>
         </div>
@@ -158,7 +158,7 @@ export const HistoryView: React.FC = () => {
             placeholder="Search records by name or format..."
             value={searchFilter}
             onChange={(e) => setSearchFilter(e.target.value)}
-            className="w-full bg-slate-900/80 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-brand-500 transition-colors"
+            className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-400 shadow-xs transition-colors"
           />
         </div>
       )}
@@ -167,77 +167,77 @@ export const HistoryView: React.FC = () => {
       {loading ? (
         <div className="p-12 text-center text-xs text-slate-400">Loading local records...</div>
       ) : records.length === 0 ? (
-        <div className="p-14 text-center rounded-2xl bg-slate-900/50 border border-slate-800/80 space-y-3">
-          <History className="w-10 h-10 text-slate-600 mx-auto" />
-          <h2 className="text-base font-bold text-slate-200">No Conversion History Yet</h2>
+        <div className="p-14 text-center rounded-3xl bg-white border border-slate-200 shadow-xs space-y-3">
+          <History className="w-10 h-10 text-slate-300 mx-auto" />
+          <h2 className="text-base font-bold text-slate-800">No Conversion History Yet</h2>
           <p className="text-xs text-slate-400 max-w-sm mx-auto">
             All your local conversions will be logged here with metrics, sizes and direct links to open files in Windows Explorer.
           </p>
         </div>
       ) : (
-        <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl backdrop-blur-md">
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="bg-slate-950/80 border-b border-slate-800 text-[11px] text-slate-400 uppercase font-semibold">
+            <table className="w-full text-left text-xs text-slate-600">
+              <thead className="bg-slate-50 border-b border-slate-100 text-[10px] text-slate-400 uppercase font-bold">
                 <tr>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Input File</th>
-                  <th className="py-3.5 px-4">Output File</th>
-                  <th className="py-3.5 px-4">Conversion</th>
-                  <th className="py-3.5 px-4">Size</th>
-                  <th className="py-3.5 px-4">Time</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Input File</th>
+                  <th className="py-3 px-4">Output File</th>
+                  <th className="py-3 px-4">Conversion</th>
+                  <th className="py-3 px-4">Size</th>
+                  <th className="py-3 px-4">Time</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono">
+              <tbody className="divide-y divide-slate-100 font-mono">
                 {filteredRecords.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3.5 px-4">
+                  <tr key={r.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="py-3 px-4">
                       {r.status === 'success' ? (
-                        <span className="flex items-center space-x-1.5 text-emerald-400 font-semibold font-sans">
+                        <span className="flex items-center space-x-1.5 text-emerald-600 font-semibold font-sans">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span className="text-[11px]">Success</span>
                         </span>
                       ) : (
-                        <span className="flex items-center space-x-1.5 text-rose-400 font-semibold font-sans">
+                        <span className="flex items-center space-x-1.5 text-rose-600 font-semibold font-sans">
                           <XCircle className="w-3.5 h-3.5" />
                           <span className="text-[11px]">Failed</span>
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 truncate max-w-[180px] font-sans font-medium text-slate-200" title={r.inputPath}>
+                    <td className="py-3 px-4 truncate max-w-[180px] font-sans font-medium text-slate-800" title={r.inputPath}>
                       {r.inputFileName}
                     </td>
-                    <td className="py-3.5 px-4 truncate max-w-[180px] font-sans text-slate-300" title={r.outputPath}>
+                    <td className="py-3 px-4 truncate max-w-[180px] font-sans text-slate-600" title={r.outputPath}>
                       {r.outputFileName || '—'}
                     </td>
-                    <td className="py-3.5 px-4 uppercase text-[11px] text-brand-400 font-bold">
+                    <td className="py-3 px-4 uppercase text-[11px] text-indigo-600 font-bold">
                       {r.sourceFormat} &rarr; {r.targetFormat}
                     </td>
-                    <td className="py-3.5 px-4 text-[11px] text-slate-400">
+                    <td className="py-3 px-4 text-[11px] text-slate-500">
                       {formatFileSize(r.outputSizeBytes || r.originalSizeBytes)}
                     </td>
-                    <td className="py-3.5 px-4 text-[11px] text-slate-400">
+                    <td className="py-3 px-4 text-[11px] text-slate-500">
                       {(r.durationMs / 1000).toFixed(2)}s
                     </td>
-                    <td className="py-3.5 px-4 text-right font-sans">
+                    <td className="py-3 px-4 text-right font-sans">
                       <div className="flex items-center justify-end space-x-1.5">
                         {r.outputPath && (
                           <>
                             <button
                               onClick={() => handleCopyPath(r.outputPath, r.id)}
-                              className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-colors"
+                              className="p-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 transition-colors"
                               title="Copy full path"
                             >
                               {copiedId === r.id ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
                             </button>
                             <button
                               onClick={() => handleOpenFolder(r.outputPath)}
-                              className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/20 text-brand-400 text-[11px] font-semibold transition-colors"
+                              className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/60 text-indigo-700 text-[11px] font-semibold transition-colors cursor-pointer"
                             >
                               <FolderOpen className="w-3 h-3" />
                               <span>Explorer</span>

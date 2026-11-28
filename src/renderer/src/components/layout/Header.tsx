@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Moon, Sun, FolderPlus, HardDrive } from 'lucide-react';
+import { Search, HardDrive, Plus, Bell, Settings as SettingsIcon } from 'lucide-react';
 import { ModuleId, SystemStats } from '@shared/types';
 import { formatFileSize } from '@shared/utils';
 
@@ -9,68 +9,104 @@ interface HeaderProps {
   onSearchChange: (q: string) => void;
   onSelectFiles: () => void;
   stats: SystemStats | null;
+  onOpenSettings?: () => void;
 }
+
+const MODULE_TITLES: Record<string, string> = {
+  home: 'Home',
+  'universal-converter': 'Universal Converter',
+  documents: 'Document Studio',
+  'pdf-tools': 'PDF Studio',
+  images: 'Image Studio',
+  videos: 'Video Studio',
+  audio: 'Audio Studio',
+  archives: 'Archive Studio',
+  'developer-tools': 'Developer Studio',
+  'ai-studio': 'Offline AI Studio',
+  'ocr-studio': 'OCR Studio',
+  'student-studio': 'Student Studio',
+  security: 'Security & Privacy',
+  automation: 'Automation & Watcher',
+  settings: 'Settings',
+  history: 'Conversion History'
+};
 
 export const Header: React.FC<HeaderProps> = ({
   activeModule,
   searchQuery,
   onSearchChange,
   onSelectFiles,
-  stats
+  stats,
+  onOpenSettings
 }) => {
-  const [isDark, setIsDark] = React.useState(true);
+  const currentTitle = MODULE_TITLES[activeModule] || 'Studio';
+
+  const usedRamBytes = stats ? stats.totalMemoryBytes - stats.freeMemoryBytes : 8 * 1024 * 1024 * 1024;
+  const ramPercent = stats ? stats.memoryUsagePercent : 50;
 
   return (
-    <header className="h-16 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl px-6 flex items-center justify-between z-10 select-none">
-      {/* Title & Active Module Tag */}
-      <div className="flex items-center space-x-3">
-        <h2 className="text-base font-bold text-white capitalize tracking-tight">
-          {activeModule.replace('-', ' ')}
-        </h2>
-        <span className="text-[10px] uppercase font-mono font-semibold px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20">
+    <header className="h-16 border-b border-slate-200 bg-white px-6 flex items-center justify-between z-10 select-none shrink-0 shadow-xs">
+      {/* Title & Studio Mode Tag */}
+      <div className="flex items-center space-x-3 min-w-[220px]">
+        <h1 className="text-base font-bold text-slate-900 tracking-tight">{currentTitle}</h1>
+        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200/60">
           Studio Mode
         </span>
       </div>
 
       {/* Global Search Bar */}
-      <div className="flex-1 max-w-lg mx-6">
-        <div className="relative group">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 group-focus-within:text-brand-400 transition-colors" />
+      <div className="flex-1 max-w-xl mx-4">
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
-            placeholder="Search tools, conversions, studios (e.g. PDF to Word, Merge, Compress, GIF)..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all shadow-inner"
+            placeholder="Search tools, conversions, studios (e.g. PDF to Word, Compress, OCR)..."
+            className="w-full bg-slate-50 border border-slate-200 rounded-full pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
           />
         </div>
       </div>
 
-      {/* Quick Actions & System Resource Pills */}
+      {/* Right Action Tools & System Health */}
       <div className="flex items-center space-x-3">
-        {stats && (
-          <div className="hidden xl:flex items-center space-x-2 text-[11px] text-slate-300 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-800">
-            <HardDrive className="w-3.5 h-3.5 text-indigo-400" />
-            <span>RAM {stats.memoryUsagePercent}% ({formatFileSize(stats.totalMemoryBytes - stats.freeMemoryBytes)})</span>
+        {/* RAM Status Pill */}
+        <div className="hidden lg:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 font-medium">
+          <HardDrive className="w-3.5 h-3.5 text-indigo-500" />
+          <span>
+            RAM {ramPercent}% ({formatFileSize(usedRamBytes)})
+          </span>
+          <div className="w-12 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-indigo-500 rounded-full transition-all duration-300"
+              style={{ width: `${Math.min(ramPercent, 100)}%` }}
+            />
           </div>
-        )}
+        </div>
 
+        {/* Primary Add Files Button */}
         <button
           onClick={onSelectFiles}
-          className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-brand-500/25 transition-all active:scale-95"
+          className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-sm shadow-indigo-500/25 transition-all hover:scale-[1.02] cursor-pointer"
         >
-          <FolderPlus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5" />
           <span>Add Files</span>
         </button>
 
-        <div className="h-4 w-px bg-slate-800" />
+        {/* Secondary Icons */}
+        <button
+          className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+          title="Notifications"
+        >
+          <Bell className="w-4 h-4" />
+        </button>
 
         <button
-          onClick={() => setIsDark(!isDark)}
-          className="p-2 rounded-xl bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800 transition-all"
-          title="Toggle Theme"
+          onClick={onOpenSettings}
+          className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+          title="Settings"
         >
-          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-brand-400" />}
+          <SettingsIcon className="w-4 h-4" />
         </button>
       </div>
     </header>

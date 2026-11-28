@@ -3,7 +3,10 @@ import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { StatusBar } from './components/layout/StatusBar';
 import { Overview } from './components/dashboard/Overview';
+import { UniversalConverterView } from './components/converter/UniversalConverterView';
 import { GenericStudioView } from './components/studios/GenericStudioView';
+import { OCRStudioView } from './components/studios/OCRStudioView';
+import { SettingsView } from './components/settings/SettingsView';
 import { HistoryView } from './components/history/HistoryView';
 import { FileItem, ModuleId, PresetItem, SystemStats } from '@shared/types';
 import { DEFAULT_PRESETS } from '@shared/constants';
@@ -155,7 +158,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen bg-slate-950 text-slate-100 overflow-hidden font-sans">
+    <div className="flex h-screen bg-slate-50 text-slate-800 overflow-hidden font-sans">
       {/* Sidebar Navigation */}
       <Sidebar activeModule={activeModule} onSelectModule={setActiveModule} />
 
@@ -168,23 +171,24 @@ export const App: React.FC = () => {
           onSearchChange={setSearchQuery}
           onSelectFiles={handleSelectFiles}
           stats={systemStats}
+          onOpenSettings={() => setActiveModule('settings')}
         />
 
         {/* Notification Toast */}
         {notification && (
           <div
-            className={`px-6 py-2 text-xs flex items-center justify-between transition-all ${
+            className={`px-6 py-2.5 text-xs font-semibold flex items-center justify-between transition-all ${
               notification.type === 'error'
-                ? 'bg-rose-500/20 text-rose-300 border-b border-rose-500/30'
+                ? 'bg-rose-50 text-rose-700 border-b border-rose-200'
                 : notification.type === 'success'
-                ? 'bg-emerald-500/20 text-emerald-300 border-b border-emerald-500/30'
-                : 'bg-brand-500/20 text-brand-300 border-b border-brand-500/30'
+                ? 'bg-emerald-50 text-emerald-700 border-b border-emerald-200'
+                : 'bg-indigo-50 text-indigo-700 border-b border-indigo-200'
             }`}
           >
             <span>{notification.message}</span>
             <button
               onClick={() => setNotification(null)}
-              className="text-xs hover:underline ml-4"
+              className="text-xs font-bold hover:underline ml-4 cursor-pointer"
             >
               Dismiss
             </button>
@@ -192,19 +196,38 @@ export const App: React.FC = () => {
         )}
 
         {/* Scrollable Viewport */}
-        <main className="flex-1 overflow-y-auto p-6">
-          {activeModule === 'home' || activeModule === 'universal-converter' ? (
+        <main className="flex-1 overflow-y-auto p-6 md:p-8">
+          {activeModule === 'home' ? (
             <Overview
               files={files}
               presets={presets}
               searchQuery={searchQuery}
+              stats={systemStats}
               onAddFiles={handleAddFiles}
               onRemoveFile={handleRemoveFile}
               onClearAll={handleClearAll}
               onSelectFiles={handleSelectFiles}
-              onConvert={() => handleStartConversion()}
+              onConvert={(_src, dst) => handleStartConversion(dst)}
               onSelectStudio={setActiveModule}
             />
+          ) : activeModule === 'universal-converter' ? (
+            <UniversalConverterView
+              files={files}
+              onAddFiles={handleAddFiles}
+              onRemoveFile={handleRemoveFile}
+              onClearAll={handleClearAll}
+              onSelectFiles={handleSelectFiles}
+              onConvert={(targetFmt) => handleStartConversion(targetFmt)}
+            />
+          ) : activeModule === 'ocr-studio' ? (
+            <OCRStudioView
+              files={files}
+              onSelectFiles={handleSelectFiles}
+              onRemoveFile={handleRemoveFile}
+              onStartOCR={(_options) => handleStartConversion('txt')}
+            />
+          ) : activeModule === 'settings' ? (
+            <SettingsView />
           ) : activeModule === 'history' ? (
             <HistoryView />
           ) : (

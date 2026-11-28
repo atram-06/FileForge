@@ -1,8 +1,7 @@
 import React from 'react';
-import { MODULE_NAVIGATION } from '@shared/constants';
 import { ModuleId } from '@shared/types';
 import {
-  LayoutDashboard,
+  Home,
   RefreshCw,
   FileText,
   FileStack,
@@ -16,13 +15,9 @@ import {
   GraduationCap,
   ShieldCheck,
   Workflow,
-  FolderSearch,
-  Sliders,
-  History,
   Settings,
-  Info,
-  Shield,
-  Layers
+  Layers,
+  ShieldAlert
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -30,181 +25,134 @@ interface SidebarProps {
   onSelectModule: (id: ModuleId) => void;
 }
 
-const ICON_MAP: Record<string, React.ElementType> = {
-  LayoutDashboard,
-  RefreshCw,
-  FileText,
-  FileStack,
-  Image: ImageIcon,
-  Film,
-  Music,
-  Archive,
-  Code2,
-  Sparkles,
-  ScanText,
-  GraduationCap,
-  ShieldCheck,
-  Workflow,
-  FolderSearch,
-  Sliders,
-  History,
-  Settings,
-  Info
-};
+interface NavItem {
+  id: ModuleId;
+  label: string;
+  icon: React.ElementType;
+  badge?: string;
+  badgeType?: 'purple' | 'amber' | 'emerald';
+}
+
+const DASHBOARD_GROUP: NavItem[] = [
+  { id: 'home', label: 'Home Dashboard', icon: Home },
+  { id: 'universal-converter', label: 'Universal Converter', icon: RefreshCw }
+];
+
+const STUDIOS_GROUP: NavItem[] = [
+  { id: 'documents', label: 'Document Studio', icon: FileText },
+  { id: 'pdf-tools', label: 'PDF Studio', icon: FileStack },
+  { id: 'images', label: 'Image Studio', icon: ImageIcon },
+  { id: 'videos', label: 'Video Studio', icon: Film },
+  { id: 'audio', label: 'Audio Studio', icon: Music },
+  { id: 'archives', label: 'Archive Studio', icon: Archive },
+  { id: 'developer-tools', label: 'Developer Studio', icon: Code2 },
+  { id: 'ai-studio', label: 'Offline AI Studio', icon: Sparkles, badge: 'Offline', badgeType: 'purple' },
+  { id: 'ocr-studio', label: 'OCR Studio', icon: ScanText }
+];
+
+const PRODUCTIVITY_GROUP: NavItem[] = [
+  { id: 'student-studio', label: 'Student Studio', icon: GraduationCap, badge: 'Pro', badgeType: 'amber' },
+  { id: 'security', label: 'Security & Privacy', icon: ShieldCheck },
+  { id: 'automation', label: 'Automation & Watcher', icon: Workflow },
+  { id: 'settings', label: 'Settings', icon: Settings }
+];
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule }) => {
+  const renderItem = (item: NavItem) => {
+    const Icon = item.icon;
+    const isActive = activeModule === item.id;
+
+    return (
+      <button
+        key={item.id}
+        onClick={() => onSelectModule(item.id)}
+        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+          isActive
+            ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25 font-semibold'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+        }`}
+      >
+        <div className="flex items-center space-x-2.5">
+          <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+          <span>{item.label}</span>
+        </div>
+
+        {item.badge && (
+          <span
+            className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+              item.badgeType === 'amber'
+                ? 'bg-amber-100 text-amber-700'
+                : 'bg-purple-100 text-purple-700'
+            }`}
+          >
+            {item.badge}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
-    <aside className="w-64 bg-slate-950/95 border-r border-slate-800/80 flex flex-col h-screen select-none relative z-20">
-      {/* Brand Header */}
-      <div className="p-4 border-b border-slate-800/80 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-purple-500 flex items-center justify-center shadow-lg shadow-brand-500/25 ring-1 ring-white/20">
-            <Layers className="w-5 h-5 text-white" />
+    <aside className="w-64 bg-white border-r border-slate-200 flex flex-col justify-between select-none z-20 shrink-0">
+      <div className="p-4 space-y-5 overflow-y-auto">
+        {/* Brand Header */}
+        <div className="flex items-center space-x-3 px-1 pt-1">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+            <Layers className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="font-bold text-sm tracking-tight text-white flex items-center gap-1.5">
-              FileForge
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-brand-500/20 text-brand-300 font-mono font-semibold border border-brand-500/30">
+            <div className="flex items-center space-x-1.5">
+              <span className="font-extrabold text-slate-900 tracking-tight text-sm">FileForge</span>
+              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/60">
                 v0.3.0
               </span>
-            </h1>
-            <p className="text-[11px] text-slate-400 font-medium">Offline Processing Studio</p>
+            </div>
+            <p className="text-[10px] text-slate-400 font-medium leading-none mt-0.5">
+              Offline Processing Studio
+            </p>
           </div>
         </div>
-      </div>
 
-      {/* Navigation List */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
-        {/* Core Tools */}
+        {/* Dashboard & Converter */}
         <div className="space-y-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-1.5">
+          <p className="px-3 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
             Dashboard & Converter
+          </p>
+          <div className="space-y-0.5 mt-1.5">
+            {DASHBOARD_GROUP.map(renderItem)}
           </div>
-          {MODULE_NAVIGATION.filter((m) => m.category === 'core').map((item) => {
-            const Icon = ICON_MAP[item.icon] || FileText;
-            const isActive = activeModule === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectModule(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-600/30'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-900/80'
-                }`}
-              >
-                <div className="flex items-center space-x-2.5">
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </div>
-              </button>
-            );
-          })}
         </div>
 
-        {/* Studios */}
+        {/* Active Studios */}
         <div className="space-y-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-1.5">
+          <p className="px-3 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
             Active Studios
+          </p>
+          <div className="space-y-0.5 mt-1.5">
+            {STUDIOS_GROUP.map(renderItem)}
           </div>
-          {MODULE_NAVIGATION.filter((m) => m.category === 'studios').map((item) => {
-            const Icon = ICON_MAP[item.icon] || FileText;
-            const isActive = activeModule === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectModule(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-600/30'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-900/80'
-                }`}
-              >
-                <div className="flex items-center space-x-2.5">
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </div>
-                {item.badge && (
-                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-medium">
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
         </div>
 
-        {/* Productivity Suite */}
+        {/* Productivity & Security */}
         <div className="space-y-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-1.5">
+          <p className="px-3 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
             Productivity & Security
+          </p>
+          <div className="space-y-0.5 mt-1.5">
+            {PRODUCTIVITY_GROUP.map(renderItem)}
           </div>
-          {MODULE_NAVIGATION.filter((m) => m.category === 'productivity').map((item) => {
-            const Icon = ICON_MAP[item.icon] || FileText;
-            const isActive = activeModule === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectModule(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-600/30'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-900/80'
-                }`}
-              >
-                <div className="flex items-center space-x-2.5">
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </div>
-                {item.badge && (
-                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium">
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Application System */}
-        <div className="space-y-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-1.5">
-            System & Logs
-          </div>
-          {MODULE_NAVIGATION.filter((m) => m.category === 'system').map((item) => {
-            const Icon = ICON_MAP[item.icon] || FileText;
-            const isActive = activeModule === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectModule(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-600/30'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-900/80'
-                }`}
-              >
-                <div className="flex items-center space-x-2.5">
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </div>
-              </button>
-            );
-          })}
         </div>
       </div>
 
-      {/* Bottom Offline Shield Status */}
-      <div className="p-3 border-t border-slate-800/80 bg-slate-950/80">
-        <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-emerald-500/30 text-emerald-400 text-xs shadow-sm">
+      {/* Bottom Vault Status */}
+      <div className="p-3 border-t border-slate-100 bg-slate-50/50">
+        <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200/80 shadow-xs">
           <div className="flex items-center space-x-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="font-semibold text-[11px] text-slate-200">100% Offline Vault</span>
+            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <ShieldAlert className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="text-xs font-semibold text-slate-700">100% Offline Vault</span>
           </div>
-          <Shield className="w-3.5 h-3.5 text-emerald-400" />
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
         </div>
       </div>
     </aside>

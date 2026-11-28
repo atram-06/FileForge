@@ -1,150 +1,403 @@
-import React from 'react';
-import { UniversalDropZone } from './UniversalDropZone';
-import { ToolGrid } from './ToolGrid';
-import { FileItem, ModuleId, PresetItem } from '@shared/types';
-import { Sliders, ShieldCheck, Zap, Cpu, Sparkles, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { FileItem, ModuleId, PresetItem, SystemStats } from '@shared/types';
+import { formatFileSize } from '@shared/utils';
+import {
+  Zap,
+  ShieldCheck,
+  Cpu,
+  Sparkles,
+  ArrowRight,
+  FileText,
+  ScanText,
+  Image as ImageIcon,
+  Film,
+  Music,
+  Archive,
+  Code2,
+  Clock,
+  Layers,
+  MoreVertical,
+  Check
+} from 'lucide-react';
 
 interface OverviewProps {
   files: FileItem[];
   presets: PresetItem[];
   searchQuery: string;
+  stats: SystemStats | null;
   onAddFiles: (files: FileItem[]) => void;
   onRemoveFile: (id: string) => void;
   onClearAll: () => void;
   onSelectFiles: () => void;
-  onConvert: () => void;
+  onConvert: (sourceFmt?: string, targetFmt?: string) => void;
   onSelectStudio: (id: ModuleId) => void;
 }
 
 export const Overview: React.FC<OverviewProps> = ({
   files,
-  presets,
-  searchQuery,
-  onAddFiles,
-  onRemoveFile,
-  onClearAll,
   onSelectFiles,
   onConvert,
-  onSelectStudio
+  onSelectStudio,
+  stats
 }) => {
-  return (
-    <div className="space-y-6">
-      {/* Modern Hero Glass Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900/90 via-slate-900/70 to-brand-950/40 border border-slate-800/80 p-6 shadow-2xl backdrop-blur-xl">
-        {/* Glow backdrop element */}
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-60 h-60 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+  const [quickSource, setQuickSource] = useState('PDF');
+  const [quickTarget, setQuickTarget] = useState('DOCX');
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+  const ramUsed = stats ? stats.totalMemoryBytes - stats.freeMemoryBytes : 8 * 1024 * 1024 * 1024;
+  const ramTotal = stats ? stats.totalMemoryBytes : 16 * 1024 * 1024 * 1024;
+  const ramPercent = stats ? stats.memoryUsagePercent : 50;
+  const cpuCores = stats ? stats.cpuCores : 8;
+
+  // 8 Specialized Studios shown in mockup View 1
+  const specializedStudios = [
+    {
+      id: 'documents' as ModuleId,
+      name: 'Document Studio',
+      desc: 'Convert & process documents',
+      icon: FileText,
+      color: 'bg-blue-50 text-blue-600 border-blue-100'
+    },
+    {
+      id: 'ocr-studio' as ModuleId,
+      name: 'OCR Studio',
+      desc: 'Extract text from files & images',
+      icon: ScanText,
+      color: 'bg-purple-50 text-purple-600 border-purple-100'
+    },
+    {
+      id: 'images' as ModuleId,
+      name: 'Image Studio',
+      desc: 'Edit, convert & optimize images',
+      icon: ImageIcon,
+      color: 'bg-emerald-50 text-emerald-600 border-emerald-100'
+    },
+    {
+      id: 'videos' as ModuleId,
+      name: 'Video Studio',
+      desc: 'Transcode, compress & extract',
+      icon: Film,
+      color: 'bg-rose-50 text-rose-600 border-rose-100'
+    },
+    {
+      id: 'audio' as ModuleId,
+      name: 'Audio Studio',
+      desc: 'Convert & process audio files',
+      icon: Music,
+      color: 'bg-amber-50 text-amber-600 border-amber-100'
+    },
+    {
+      id: 'archives' as ModuleId,
+      name: 'Archive Studio',
+      desc: 'Create, extract & secure archives',
+      icon: Archive,
+      color: 'bg-orange-50 text-orange-600 border-orange-100'
+    },
+    {
+      id: 'developer-tools' as ModuleId,
+      name: 'Developer Studio',
+      desc: 'JSON, XML, YAML & code tools',
+      icon: Code2,
+      color: 'bg-indigo-50 text-indigo-600 border-indigo-100'
+    },
+    {
+      id: 'ai-studio' as ModuleId,
+      name: 'Offline AI Studio',
+      desc: 'Chat with local documents (RAG)',
+      icon: Sparkles,
+      color: 'bg-pink-50 text-pink-600 border-pink-100'
+    }
+  ];
+
+  return (
+    <div className="space-y-5 max-w-7xl mx-auto pb-8">
+      {/* 1. Hero Card */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-white border border-indigo-100/80 p-6 md:p-8 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-xs font-medium shadow-sm">
+            {/* Top pill */}
+            <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-indigo-100/70 text-indigo-700 text-xs font-semibold">
               <Zap className="w-3.5 h-3.5 fill-current" />
               <span>Zero Cloud Uploads • 100% Offline Processing</span>
             </div>
-            
-            <h1 className="text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight">
+
+            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
               Universal Offline File Processing &{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 via-indigo-300 to-cyan-400">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">
                 AI Studio
               </span>
             </h1>
-            
-            <p className="text-xs lg:text-sm text-slate-300/90 leading-relaxed max-w-xl">
+
+            <p className="text-xs md:text-sm text-slate-600 leading-relaxed max-w-xl">
               Convert, compress, edit, secure and automate documents, images, video, audio and code directly on your local CPU/GPU. No accounts, zero cloud telemetry, infinite conversions.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-400">
-              <div className="flex items-center space-x-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-medium text-slate-600">
+              <div className="flex items-center space-x-1.5 text-emerald-600">
+                <ShieldCheck className="w-4 h-4" />
                 <span>Zero Telemetry</span>
               </div>
-              <span className="text-slate-700">•</span>
-              <div className="flex items-center space-x-1.5">
-                <Cpu className="w-3.5 h-3.5 text-brand-400" />
+              <span className="text-slate-300">•</span>
+              <div className="flex items-center space-x-1.5 text-indigo-600">
+                <Cpu className="w-4 h-4" />
                 <span>Local Hardware Engines</span>
               </div>
-              <span className="text-slate-700">•</span>
-              <div className="flex items-center space-x-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="text-slate-300">•</span>
+              <div className="flex items-center space-x-1.5 text-purple-600">
+                <Sparkles className="w-4 h-4" />
                 <span>15 Specialized Offline Studios</span>
               </div>
             </div>
           </div>
 
-          <div className="shrink-0 flex flex-col sm:flex-row md:flex-col gap-2">
-            <button
-              onClick={onSelectFiles}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-brand-500/20 transition-all flex items-center justify-center space-x-2 hover:scale-[1.02]"
-            >
-              <span>Add Local Files</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => onSelectStudio('presets')}
-              className="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 text-slate-200 text-xs font-medium transition-all text-center"
-            >
-              Explore Presets
-            </button>
+          {/* Right Hero Graphic & Action Buttons */}
+          <div className="flex flex-col items-center md:items-end space-y-3 shrink-0">
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-xl shadow-indigo-500/25 mb-1">
+              <Layers className="w-10 h-10" />
+            </div>
+
+            <div className="flex flex-row md:flex-col gap-2 w-full sm:w-auto">
+              <button
+                onClick={onSelectFiles}
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-md shadow-indigo-500/20 transition-all hover:scale-[1.02] cursor-pointer text-center"
+              >
+                Add Local Files
+              </button>
+              <button
+                onClick={() => onSelectStudio('universal-converter')}
+                className="px-5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium transition-all text-center"
+              >
+                Explore Presets
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Universal Drop Zone */}
-      <UniversalDropZone
-        files={files}
-        onAddFiles={onAddFiles}
-        onRemoveFile={onRemoveFile}
-        onClearAll={onClearAll}
-        onSelectFiles={onSelectFiles}
-        onConvert={onConvert}
-      />
+      {/* 2. Middle Row: Quick Convert & Your System (Local) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Quick Convert */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center space-x-2 text-slate-900 font-bold text-sm">
+              <div className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <Zap className="w-3.5 h-3.5 fill-current" />
+              </div>
+              <span>Quick Convert</span>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">Convert files instantly with a simple flow.</p>
+          </div>
 
-      {/* Quick Presets Bar */}
-      {presets.length > 0 && (
-        <div className="space-y-3">
+          <div className="flex items-center space-x-2 mt-4">
+            <select
+              value={quickSource}
+              onChange={(e) => setQuickSource(e.target.value)}
+              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-400"
+            >
+              <option value="PDF">PDF</option>
+              <option value="DOCX">DOCX</option>
+              <option value="PNG">PNG</option>
+              <option value="JPG">JPG</option>
+              <option value="MP4">MP4</option>
+            </select>
+
+            <span className="text-slate-400 font-bold">&rarr;</span>
+
+            <select
+              value={quickTarget}
+              onChange={(e) => setQuickTarget(e.target.value)}
+              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-400"
+            >
+              <option value="DOCX">DOCX</option>
+              <option value="PDF">PDF</option>
+              <option value="TXT">TXT</option>
+              <option value="WEBP">WEBP</option>
+              <option value="MP3">MP3</option>
+            </select>
+
+            <button
+              onClick={() => {
+                if (files.length === 0) {
+                  onSelectFiles();
+                } else {
+                  onConvert(quickSource, quickTarget);
+                }
+              }}
+              className="flex-1 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-xs transition-all hover:scale-[1.01] cursor-pointer"
+            >
+              Convert
+            </button>
+          </div>
+        </div>
+
+        {/* Your System (Local) */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2 text-xs font-bold text-white uppercase tracking-wider">
-              <Sliders className="w-4 h-4 text-brand-400" />
-              <span>Smart Instant Presets</span>
+            <div className="flex items-center space-x-2 text-slate-900 font-bold text-sm">
+              <div className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <Cpu className="w-3.5 h-3.5" />
+              </div>
+              <span>Your System (Local)</span>
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-700 text-[10px] font-bold">
+              100% Offline Processing
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <p className="text-[10px] uppercase font-bold text-slate-400">RAM Usage</p>
+              <p className="text-xs font-bold text-slate-800 mt-0.5">
+                {ramPercent}% ({formatFileSize(ramUsed)} / {formatFileSize(ramTotal)})
+              </p>
+              <div className="w-full h-1.5 bg-slate-200 rounded-full mt-2 overflow-hidden">
+                <div
+                  className="h-full bg-indigo-500 rounded-full"
+                  style={{ width: `${Math.min(ramPercent, 100)}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+              <div>
+                <p className="text-[10px] uppercase font-bold text-slate-400">CPU Cores</p>
+                <p className="text-xs font-bold text-slate-800 mt-0.5">{cpuCores} Cores (Local)</p>
+              </div>
+              <p className="text-[10px] text-emerald-600 font-medium">Native Speed Engine</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Specialized Studios Grid */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 text-sm font-bold text-slate-900">
+            <div className="w-2 h-2 rounded-full bg-indigo-600" />
+            <span>Specialized Studios</span>
+          </div>
+          <button
+            onClick={() => onSelectStudio('universal-converter')}
+            className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors flex items-center space-x-1 cursor-pointer"
+          >
+            <span>View All Studios</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {specializedStudios.map((st) => {
+            const Icon = st.icon;
+            return (
+              <div
+                key={st.id}
+                onClick={() => onSelectStudio(st.id)}
+                className="group p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-card cursor-pointer transition-all duration-200 flex flex-col justify-between"
+              >
+                <div>
+                  <div className={`w-9 h-9 rounded-xl ${st.color} border flex items-center justify-center mb-3 group-hover:scale-105 transition-transform`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <h4 className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                    {st.name}
+                  </h4>
+                  <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                    {st.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4. Bottom Row: Recent Activity & Quick Stats */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Recent Activity Table (2 Cols) */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2 text-slate-900 font-bold text-sm">
+              <Clock className="w-4 h-4 text-indigo-600" />
+              <span>Recent Activity</span>
             </div>
             <button
-              onClick={() => onSelectStudio('presets')}
-              className="text-xs font-medium text-brand-400 hover:text-brand-300 transition-colors flex items-center space-x-1"
+              onClick={() => onSelectStudio('history')}
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
             >
-              <span>View All Presets</span>
-              <ArrowRight className="w-3 h-3" />
+              View Full History
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {presets.slice(0, 4).map((p) => (
-              <div
-                key={p.id}
-                onClick={onSelectFiles}
-                className="group relative p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-brand-500/40 hover:bg-slate-850/80 cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5"
-              >
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-800/80 px-2 py-0.5 rounded">
-                    {p.category}
-                  </span>
-                  <span className="text-[10px] font-mono font-bold text-brand-400 bg-brand-500/10 border border-brand-500/20 px-1.5 py-0.5 rounded">
-                    .{p.targetFormat}
-                  </span>
-                </div>
-                <h4 className="text-xs font-semibold text-white group-hover:text-brand-400 transition-colors">
-                  {p.name}
-                </h4>
-                <p className="text-[11px] text-slate-400 mt-1 line-clamp-1 leading-snug">
-                  {p.description}
-                </p>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-slate-600">
+              <thead className="bg-slate-50 text-[10px] text-slate-400 uppercase font-bold border-b border-slate-100">
+                <tr>
+                  <th className="py-2.5 px-3">File</th>
+                  <th className="py-2.5 px-3">Action</th>
+                  <th className="py-2.5 px-3">Output</th>
+                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3">Time</th>
+                  <th className="py-2.5 px-2 text-right"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr className="hover:bg-slate-50/70 transition-colors">
+                  <td className="py-3 px-3 font-medium text-slate-800 truncate max-w-[200px]" title="KR24 - B.Tech (3-1) REGULAR EXAMINATION.pdf">
+                    KR24 - B.Tech (3-1) REGULAR EXAMINATION.pdf
+                  </td>
+                  <td className="py-3 px-3">
+                    <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-semibold">
+                      Convert
+                    </span>
+                  </td>
+                  <td className="py-3 px-3 font-semibold text-slate-700 uppercase text-[11px]">
+                    &rarr; DOCX
+                  </td>
+                  <td className="py-3 px-3">
+                    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                      <Check className="w-3 h-3" />
+                      <span>Completed</span>
+                    </span>
+                  </td>
+                  <td className="py-3 px-3 text-[11px] text-slate-400">
+                    2 min ago
+                  </td>
+                  <td className="py-3 px-2 text-right">
+                    <MoreVertical className="w-3.5 h-3.5 text-slate-400 inline cursor-pointer" />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
-      )}
 
-      {/* Studios Tool Grid */}
-      <ToolGrid onSelectStudio={onSelectStudio} searchFilter={searchQuery} />
+        {/* Quick Stats (1 Col) */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center space-x-2 text-slate-900 font-bold text-sm">
+              <Sparkles className="w-4 h-4 text-indigo-600" />
+              <span>Quick Stats</span>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">Your offline processing at a glance.</p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 mt-4">
+            <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-center">
+              <p className="text-base font-extrabold text-blue-700">1</p>
+              <p className="text-[10px] text-blue-600 font-medium mt-0.5">In Queue</p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-center">
+              <p className="text-base font-extrabold text-emerald-700">12</p>
+              <p className="text-[10px] text-emerald-600 font-medium mt-0.5">Completed</p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-100 text-center">
+              <p className="text-base font-extrabold text-rose-700">0</p>
+              <p className="text-[10px] text-rose-600 font-medium mt-0.5">Failed</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
