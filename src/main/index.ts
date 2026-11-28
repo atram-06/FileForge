@@ -60,7 +60,7 @@ function createWindow(): BrowserWindow {
       preload: path.join(__dirname, '../preload/index.cjs'),
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: true
+      sandbox: false
     }
   });
 
@@ -76,6 +76,19 @@ function createWindow(): BrowserWindow {
     try {
       fs.writeFileSync(path.join(process.cwd(), 'fail_load.log'), `${code}: ${desc} (${url})`);
     } catch {}
+  });
+
+  mainWindow.webContents.on('console-message', (_e, level, message, line, sourceId) => {
+    try {
+      fs.appendFileSync(path.join(process.cwd(), 'renderer.log'), `[L${level}] ${message} (${sourceId}:${line})\n`);
+    } catch {}
+  });
+
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i')) {
+      mainWindow?.webContents.toggleDevTools();
+      event.preventDefault();
+    }
   });
 
   mainWindow.on('closed', () => {

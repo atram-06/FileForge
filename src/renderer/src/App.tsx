@@ -148,8 +148,8 @@ export const App: React.FC = () => {
       }
     } else {
       setNotification({
-        message: `Offline pipeline simulated for ${files.length} file(s) in preview mode.`,
-        type: 'success'
+        message: 'Offline native bridge not connected. Please restart FileForge.',
+        type: 'error'
       });
     }
   };

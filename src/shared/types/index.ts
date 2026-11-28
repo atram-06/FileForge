@@ -111,6 +111,7 @@ export interface FileForgeAPI {
   cancelConversion: (jobId: string) => Promise<boolean>;
   onConversionProgress: (callback: (data: { jobId: string; progress: number; status: string; error?: string }) => void) => () => void;
   openExternalUrl: (url: string) => Promise<void>;
+  getPathForFile?: (file: File) => string;
 }
 
 declare global {

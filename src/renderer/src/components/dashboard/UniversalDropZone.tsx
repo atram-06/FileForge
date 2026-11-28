@@ -41,10 +41,20 @@ export const UniversalDropZone: React.FC<UniversalDropZoneProps> = ({
       for (let i = 0; i < e.dataTransfer.files.length; i++) {
         const f = e.dataTransfer.files[i];
         const ext = f.name.includes('.') ? f.name.split('.').pop()?.toLowerCase() || '' : '';
+        let realPath = '';
+        if (window.fileForge?.getPathForFile) {
+          try {
+            realPath = window.fileForge.getPathForFile(f);
+          } catch {}
+        }
+        if (!realPath) {
+          realPath = (f as { path?: string }).path || f.name;
+        }
+
         droppedList.push({
           id: `file_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
           name: f.name,
-          path: (f as { path?: string }).path || f.name,
+          path: realPath,
           size: f.size,
           extension: ext,
           mimeType: f.type,
