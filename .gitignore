@@ -1,0 +1,93 @@
+# Logs and Runtime Data
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Node / Dependency Directories
+node_modules/
+.pnp/
+.pnp.js
+
+# Build and Distribution Outputs
+dist/
+dist-electron/
+release/
+out/
+build/
+*.exe
+*.msi
+*.zip
+*.tar.gz
+*.dmg
+*.AppImage
+
+# Testing and Coverage
+coverage/
+.nyc_output/
+*.lcov
+test-results/
+playwright-report/
+
+# Python Virtual Environments & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.mypy_cache/
+
+# Local Database and User State (Never commit user files)
+*.sqlite
+*.sqlite3
+*.db
+fileforge-data/
+userData/
+*.local
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.pfx
+
+# IDE and Editor Cache
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-workspace
+*.sublime-project
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary and Process Files
+temp/
+tmp/
+*.tmp
+*.bak
+scratch/
+
+# Large Model Weights (Distribute separately / offline storage)
+ai/models/weights/
+*.bin
+*.onnx
+*.gguf
+*.safetensors

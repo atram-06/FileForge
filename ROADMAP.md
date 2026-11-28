@@ -1,0 +1,88 @@
+# FileForge Development Roadmap
+
+## Version Overview
+
+### v0.0.1 — Project Foundation (Current)
+- [x] Project architecture and persistent documentation suite
+- [x] Git repository initialization on `main` branch
+- [x] Electron + React + TypeScript + Tailwind CSS application setup
+- [x] 19-module responsive dashboard with sidebar navigation
+- [x] Context-isolated IPC layer and typed communication bridge
+- [x] Universal drag-and-drop file ingestion zone with multi-file support
+- [x] Conversion Engine Registry and Base Engine interface definition
+- [x] SQLite local database schema and configuration
+- [x] Automated test framework (Vitest) and CI workflows
+- [ ] Verified v0.0.1 tag and GitHub release
+
+### v0.1.0 — Basic File Converter
+- Document conversions: PDF to DOCX, DOCX to PDF, TXT to PDF, PDF to TXT
+- Image conversions: JPG to PNG, PNG to JPG, WEBP bidirectional, Images to PDF, PDF to Images
+- File format detection via magic byte signatures
+- Output directory selector and custom naming templates
+- Real-time conversion progress reporting and cancellation
+- Local conversion history tracking in SQLite
+- Basic file preview generation
+
+### v0.2.0 — PDF & Document Studio
+- PDF operations: Merge, Split, Compress (target file size), Rotate, Rearrange, Extract, Delete pages
+- PDF security: Watermark injection, page numbering, metadata stripping
+- Office conversions: PowerPoint to PDF, Excel to PDF, Markdown to PDF
+- Side-by-side comparison and print-ready optimizations
+- Student study pack compilation and lecture note splitting
+
+### v0.3.0 — Universal File Converter
+- Video tools: Format conversion (MP4, MKV, AVI, WEBM), compression, trimming, audio extraction, GIF creation
+- Audio tools: Format conversion (MP3, WAV, FLAC, AAC, OGG), bitrate adjustments, volume normalization
+- Archive studio: ZIP, TAR, GZ, 7Z creation and safe extraction (anti-zip bomb protections)
+- Developer studio: JSON/XML/YAML/CSV cross-conversion, base64, hash generation, syntax-highlighted code export
+- Batch conversion queues with concurrency controls
+
+### v0.4.0 — Security & Smart File Manager
+- File encryption and decryption (AES-256-GCM)
+- Permanent PDF redaction and metadata/EXIF scrubbing
+- Digital signature validation
+- Duplicate file detector (SHA-256 content hashing)
+- Bulk file renamer with pattern matching
+- File integrity verifier and disk space visualizer
+
+### v0.5.0 — Automation & Professional Productivity
+- Visual drag-and-drop workflow builder (React Flow)
+- Multi-step chained pipelines (e.g. DOCX -> PDF -> Merge -> Compress -> Move)
+- Automatic folder monitoring and background watchers
+- System tray integration and global keyboard shortcuts
+- Smart presets: College admissions, government forms, job portals, social media
+
+### v0.6.0 — Offline AI & OCR Studio
+- Local OCR engine (Tesseract / PaddleOCR) with multilingual text recognition
+- Scanned PDF to searchable PDF conversion
+- Local LLM integration (Ollama / llama.cpp) for offline document Q&A
+- Local RAG pipeline with source page citation
+- Offline audio transcription and subtitle generator (Whisper.cpp)
+- AI background removal and scan enhancement
+
+### v0.7.0 — Performance & Advanced Features
+- Hardware acceleration (GPU encoding via NVENC / AMF / QSV where available)
+- Streaming file processors for multi-gigabyte files
+- Worker thread pool optimization
+- Crash recovery and task resumption
+- Plugin SDK for community engine extensions
+
+### v0.8.0 — Testing & Public Beta
+- End-to-end integration test suite
+- Chaos testing: corrupted files, unicode paths, zero-byte inputs, low memory
+- Windows installer (NSIS) and portable standalone package
+- Beta testing release distribution
+
+### v0.9.0 — Production Release Candidate
+- Accessibility audit (WCAG AA compliance)
+- Comprehensive user documentation and video guides
+- Final security and license compliance review
+
+### v1.0.0 — Official Public Release
+- Production-grade public launch on GitHub
+- Signed Windows EXE installer and portable binaries
+- Complete developer guides and contribution templates
+
+### v2.0.0 — Future Expansion
+- Native macOS (Apple Silicon / Intel) and Linux builds
+- Community plugin marketplace
