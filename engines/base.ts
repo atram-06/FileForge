@@ -1,4 +1,14 @@
+import path from 'path';
+import fs from 'fs';
 import { EngineInfo, FileItem } from '../src/shared/types';
+
+export function getEngineWorkerPath(subpath: string): string {
+  const fromCwd = path.resolve(process.cwd(), subpath);
+  if (fs.existsSync(fromCwd)) return fromCwd;
+  const fromDir = path.resolve(__dirname, '../../', subpath);
+  if (fs.existsSync(fromDir)) return fromDir;
+  return fromCwd;
+}
 
 export interface ConversionOptions {
   quality?: number;

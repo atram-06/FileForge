@@ -1,7 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { spawn } from 'child_process';
-import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener } from '../base';
+import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener, getEngineWorkerPath } from '../base';
 import { FileItem, EngineInfo } from '../../src/shared/types';
 
 export class MediaEngine implements IConversionEngine {
@@ -55,7 +55,7 @@ export class MediaEngine implements IConversionEngine {
     const dst = targetFormat.toLowerCase();
     const outputDir = path.dirname(inputFile.path);
     const baseName = path.basename(inputFile.path, path.extname(inputFile.path));
-    const scriptPath = path.resolve(__dirname, 'mediaWorker.py');
+    const scriptPath = getEngineWorkerPath('engines/media/mediaWorker.py');
 
     let action = 'video_transcode';
     const videoFormats = ['mp4', 'mkv', 'avi', 'webm', 'mov'];

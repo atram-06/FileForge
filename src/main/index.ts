@@ -10,6 +10,20 @@ import { MediaEngine } from '../../engines/media';
 import { ArchiveEngine } from '../../engines/archives';
 import { DeveloperEngine } from '../../engines/developer';
 
+import fs from 'fs';
+
+process.on('uncaughtException', (err) => {
+  try {
+    fs.writeFileSync(path.join(process.cwd(), 'crash.log'), err.stack || String(err));
+  } catch {}
+});
+
+process.on('unhandledRejection', (reason) => {
+  try {
+    fs.writeFileSync(path.join(process.cwd(), 'rejection.log'), String(reason));
+  } catch {}
+});
+
 let mainWindow: BrowserWindow | null = null;
 
 function initializeEngines(): void {
@@ -43,7 +57,7 @@ function createWindow(): BrowserWindow {
     backgroundColor: '#020617',
     title: 'FileForge — Universal Offline File Processing Studio',
     webPreferences: {
-      preload: path.join(__dirname, '../preload/index.js'),
+      preload: path.join(__dirname, '../preload/index.cjs'),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true
@@ -57,6 +71,12 @@ function createWindow(): BrowserWindow {
   } else {
     mainWindow.loadFile(path.join(__dirname, '../../dist/index.html'));
   }
+
+  mainWindow.webContents.on('did-fail-load', (_e, code, desc, url) => {
+    try {
+      fs.writeFileSync(path.join(process.cwd(), 'fail_load.log'), `${code}: ${desc} (${url})`);
+    } catch {}
+  });
 
   mainWindow.on('closed', () => {
     mainWindow = null;

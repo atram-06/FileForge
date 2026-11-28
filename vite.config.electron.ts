@@ -10,7 +10,7 @@ export default defineConfig({
         'main/index': path.resolve(__dirname, 'src/main/index.ts'),
         'preload/index': path.resolve(__dirname, 'src/preload/index.ts')
       },
-      formats: ['es']
+      formats: ['cjs']
     },
     rollupOptions: {
       external: [
@@ -24,10 +24,11 @@ export default defineConfig({
         'events',
         'stream',
         'util',
-        'url'
+        'url',
+        'sql.js'
       ],
       output: {
-        entryFileNames: '[name].js'
+        entryFileNames: '[name].cjs'
       }
     }
   },

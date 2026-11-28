@@ -1,7 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { spawn } from 'child_process';
-import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener } from '../base';
+import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener, getEngineWorkerPath } from '../base';
 import { FileItem, EngineInfo } from '../../src/shared/types';
 
 export class PdfEngine implements IConversionEngine {
@@ -70,7 +70,7 @@ export class PdfEngine implements IConversionEngine {
     const startTime = Date.now();
     const outputDir = path.dirname(inputFile.path);
     const baseName = path.basename(inputFile.path, path.extname(inputFile.path));
-    const scriptPath = path.resolve(__dirname, 'pdfWorker.py');
+    const scriptPath = getEngineWorkerPath('engines/pdf/pdfWorker.py');
 
     let action = 'compress';
     const dst = targetFormat.toLowerCase();

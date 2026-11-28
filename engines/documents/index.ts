@@ -1,7 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { spawn } from 'child_process';
-import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener } from '../base';
+import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener, getEngineWorkerPath } from '../base';
 import { FileItem, EngineInfo } from '../../src/shared/types';
 
 export class DocumentEngine implements IConversionEngine {
@@ -56,7 +56,7 @@ export class DocumentEngine implements IConversionEngine {
     const baseName = path.basename(inputFile.path, path.extname(inputFile.path));
     const outputPath = path.join(outputDir, `${baseName}_converted.${dst}`);
 
-    const scriptPath = path.resolve(__dirname, 'documentWorker.py');
+    const scriptPath = getEngineWorkerPath('engines/documents/documentWorker.py');
 
     return new Promise((resolve) => {
       const proc = spawn('python', [scriptPath, conversionType, inputFile.path, outputPath]);

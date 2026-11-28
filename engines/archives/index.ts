@@ -1,7 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { spawn } from 'child_process';
-import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener } from '../base';
+import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener, getEngineWorkerPath } from '../base';
 import { FileItem, EngineInfo } from '../../src/shared/types';
 
 export class ArchiveEngine implements IConversionEngine {
@@ -40,7 +40,7 @@ export class ArchiveEngine implements IConversionEngine {
     const dst = targetFormat.toLowerCase();
     const outputDir = path.dirname(inputFile.path);
     const baseName = path.basename(inputFile.path, path.extname(inputFile.path));
-    const scriptPath = path.resolve(__dirname, 'archiveWorker.py');
+    const scriptPath = getEngineWorkerPath('engines/archives/archiveWorker.py');
 
     let action = 'create';
     let expectedOutput = path.join(outputDir, `${baseName}_archive.zip`);

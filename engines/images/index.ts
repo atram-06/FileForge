@@ -1,7 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { spawn } from 'child_process';
-import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener } from '../base';
+import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener, getEngineWorkerPath } from '../base';
 import { FileItem, EngineInfo } from '../../src/shared/types';
 
 export class ImageEngine implements IConversionEngine {
@@ -41,7 +41,7 @@ export class ImageEngine implements IConversionEngine {
     const dst = targetFormat.toLowerCase();
     const outputDir = path.dirname(inputFile.path);
     const baseName = path.basename(inputFile.path, path.extname(inputFile.path));
-    const scriptPath = path.resolve(__dirname, 'imageWorker.py');
+    const scriptPath = getEngineWorkerPath('engines/images/imageWorker.py');
 
     let args: string[] = [];
     let expectedOutputPath = '';

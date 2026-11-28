@@ -61,19 +61,18 @@ Modern web-based file converters require users to upload sensitive contracts, ac
 
 | Input Format | Output Formats | Processing Engine | Availability |
 | :--- | :--- | :--- | :--- |
-| **PDF** | DOCX, TXT, Images (PNG/JPG) | pdf2docx / PyMuPDF | v0.1.0 |
-| **DOCX** | PDF, TXT, Markdown | python-docx / LibreOffice Headless | v0.1.0 |
-| **TXT** | PDF, DOCX | Native PDF Generator | v0.1.0 |
-| **PNG / JPG** | WEBP, BMP, ICO, PDF, PNG, JPG | Native Engine / Pillow | v0.1.0 |
-| **WEBP** | PNG, JPG, BMP | Native Engine / Pillow | v0.1.0 |
-| **PDF (Manipulate)**| Merged, Split, Compressed, Watermarked | PyMuPDF / pypdf | v0.2.0 |
-| **XLSX / CSV** | CSV, XLSX, PDF | openpyxl / Native Engine | v0.2.0 |
-| **PPTX** | PDF, Images | python-pptx / LibreOffice | v0.2.0 |
-| **Markdown** | HTML, PDF, DOCX | Native Parser / Pandoc | v0.2.0 |
-| **MP4 / MKV / AVI** | MP4, WEBM, GIF, MP3, WAV | FFmpeg | v0.3.0 |
-| **MP3 / WAV / FLAC** | MP3, WAV, AAC, OGG | FFmpeg | v0.3.0 |
-| **ZIP / TAR / 7Z** | Unpacked Directory, Compressed Archive | Native Archive Engine / 7-Zip | v0.3.0 |
-| **JSON / XML / YAML**| JSON, XML, YAML, CSV | Native TypeScript Engine | v0.3.0 |
+| **PDF** | DOCX, TXT, Images (PNG/JPG) | PyMuPDF / python-docx | **v0.1.0 (Available)** |
+| **DOCX** | PDF, TXT | python-docx / PyMuPDF | **v0.1.0 (Available)** |
+| **TXT** | PDF, DOCX | PyMuPDF Paginated Generator | **v0.1.0 (Available)** |
+| **PNG / JPG** | WEBP, BMP, ICO, PDF, PNG, JPG | Pillow Engine | **v0.1.0 (Available)** |
+| **WEBP** | PNG, JPG, BMP | Pillow Engine | **v0.1.0 (Available)** |
+| **PDF (Manipulate)**| Merged, Split, Compressed, Watermarked, Numbered, Rotated, 2-Up Print | PyMuPDF Studio Worker | **v0.2.0 (Available)** |
+| **XLSX / CSV** | CSV, XLSX, Paginated PDF Table | openpyxl / pandas / PyMuPDF | **v0.2.0 (Available)** |
+| **Markdown** | Formatted PDF (Headers, Bullets, Code) | PyMuPDF Layout Engine | **v0.2.0 (Available)** |
+| **MP4 / MKV / AVI** | MP4, WEBM, Animated GIF, MP3, WAV | FFmpeg Transcoder | **v0.3.0 (Available)** |
+| **MP3 / WAV / FLAC** | MP3, WAV, AAC, OGG, Normalized Volume | FFmpeg Audio Stream Engine | **v0.3.0 (Available)** |
+| **ZIP / TAR / GZ** | Unpacked Directory, Safe Compressed Archive | Native Archive Engine (Anti-Bomb) | **v0.3.0 (Available)** |
+| **JSON / XML / YAML**| JSON, XML, YAML, CSV, Code PDF, Checksums | PyYAML / pandas / ElementTree / Hashlib | **v0.3.0 (Available)** |
 
 ---
 
@@ -158,8 +157,8 @@ npm run typecheck
 # Build application packages
 npm run build
 
-# Start desktop development environment
-npm run dev
+# Run desktop application
+npm start
 ```
 
 ---
@@ -167,9 +166,9 @@ npm run dev
 ## 8. Version Roadmap
 
 - [x] **v0.0.1 — Project Foundation** *(Released)*: Electron + React + TypeScript + Tailwind UI scaffold, secure IPC, SQLite state layer, engine registry, and CI/CD pipelines.
-- [ ] **v0.1.0 — Basic File Converter**: Offline document (PDF, DOCX, TXT) and image (PNG, JPG, WEBP) conversion engines.
-- [ ] **v0.2.0 — PDF & Document Studio**: Merge, split, compress, watermark, page rearrange, Excel/PPT to PDF, and student tools.
-- [ ] **v0.3.0 — Universal File Converter**: Video & audio transcoding, archive tools, developer utilities, and batch conversion queues.
+- [x] **v0.1.0 — Basic File Converter** *(Released)*: Offline document (PDF, DOCX, TXT) and image (PNG, JPG, WEBP) conversion engines.
+- [x] **v0.2.0 — PDF & Document Studio** *(Released)*: Merge, split, compress, watermark, page numbering, rotation, Markdown/Excel to PDF, and student print optimization.
+- [x] **v0.3.0 — Universal File Converter** *(Released)*: Video & audio transcoding (FFmpeg), safe archive tools (ZIP, TAR, GZ with bomb defense), developer utilities (JSON, XML, YAML, CSV, code syntax PDF, checksums), and batch conversion queues.
 - [ ] **v0.4.0 — Security & Smart File Manager**: AES-256 encryption, EXIF removal, duplicate file finder, and redaction.
 - [ ] **v0.5.0 — Automation & Productivity**: Drag-and-drop workflow builder, folder monitoring, and system tray integration.
 - [ ] **v0.6.0 — Offline AI & OCR Studio**: Local OCR (Tesseract), local LLM Q&A, and Whisper audio transcription.
