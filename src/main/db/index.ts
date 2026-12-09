@@ -10,7 +10,8 @@ import {
   HistoryStats,
   HistoryStatus,
   PresetItem,
-  ToolUsageStat
+  ToolUsageStat,
+  WorkflowDefinition
 } from '../../shared/types';
 import { DEFAULT_PRESETS } from '../../shared/constants';
 import { getLegacyDatabaseCandidates, resolveStoragePaths } from '../storage/paths';
@@ -24,6 +25,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   historyRetentionDays: 0,
   theme: 'light',
   startWithSystem: false,
+  minimizeToTray: false,
+  desktopNotificationsEnabled: true,
   checkForUpdates: true,
   showResourceUsage: true,
   language: 'English (United States)'
@@ -91,6 +94,14 @@ function createSchema(db: Database): void {
     CREATE TABLE IF NOT EXISTS settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS automation_workflows (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL,
+      definitionJson TEXT NOT NULL,
+      updatedAt INTEGER NOT NULL
     );
   `);
 
@@ -770,6 +781,11 @@ function getAppSettingsInternal(db: Database): AppSettings {
     defaultOutputDir: map.defaultOutputDir || resolveStoragePaths().defaultOutputDir,
     theme: (map.theme as 'light' | 'dark') || DEFAULT_SETTINGS.theme,
     startWithSystem: map.startWithSystem === 'true',
+    minimizeToTray: map.minimizeToTray === 'true',
+    desktopNotificationsEnabled:
+      map.desktopNotificationsEnabled !== undefined
+        ? map.desktopNotificationsEnabled === 'true'
+        : DEFAULT_SETTINGS.desktopNotificationsEnabled,
     checkForUpdates: map.checkForUpdates !== undefined ? map.checkForUpdates === 'true' : DEFAULT_SETTINGS.checkForUpdates,
     showResourceUsage:
       map.showResourceUsage !== undefined ? map.showResourceUsage === 'true' : DEFAULT_SETTINGS.showResourceUsage,
@@ -828,4 +844,118 @@ export async function getStoredPresets(): Promise<PresetItem[]> {
       dpi: obj.dpi ? Number(obj.dpi) : undefined
     };
   });
+}
+
+export function getDefaultWorkflowPresets(): WorkflowDefinition[] {
+  const now = Date.now();
+  return [
+    {
+      id: 'wf-preset-images-pdf-compress',
+      name: 'Images → Compressed PDF → Rename',
+      description: 'Combines dropped images into a single PDF, compresses it for sharing/submission, and applies a dated filename.',
+      isPreset: true,
+      watchEnabled: false,
+      watchExtensions: ['jpg', 'jpeg', 'png', 'webp'],
+      scheduleEnabled: false,
+      scheduleIntervalMinutes: 60,
+      notifyOnComplete: true,
+      steps: [
+        { id: 's1', type: 'convert', label: 'Convert Images to PDF', enabled: true, config: { targetFormat: 'pdf', mergePdf: true } },
+        { id: 's2', type: 'pdf_compress', label: 'Compress PDF (Balanced)', enabled: true, config: { level: 'medium' } },
+        { id: 's3', type: 'rename', label: 'Rename Final PDF', enabled: true, config: { template: 'document_{date}_{n}' } }
+      ],
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: 'wf-preset-image-webp-organize',
+      name: 'Auto Image WebP Optimizer & Organizer',
+      description: 'Converts PNG/JPG photos to compressed WebP (Quality 82) and files them into dated subfolders.',
+      isPreset: true,
+      watchEnabled: false,
+      watchExtensions: ['png', 'jpg', 'jpeg'],
+      scheduleEnabled: false,
+      scheduleIntervalMinutes: 30,
+      notifyOnComplete: true,
+      steps: [
+        { id: 's1', type: 'convert', label: 'Convert to WebP', enabled: true, config: { targetFormat: 'webp', quality: 82 } },
+        { id: 's2', type: 'organize', label: 'Organize by Date Folder', enabled: true, config: { mode: 'by_date' } }
+      ],
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: 'wf-preset-audio-mp3-archive',
+      name: 'Audio Normalize → MP3 → Organize',
+      description: 'Converts WAV/FLAC/M4A recordings into loudness-normalized 192kbps MP3 and organizes into Audio folders.',
+      isPreset: true,
+      watchEnabled: false,
+      watchExtensions: ['wav', 'flac', 'm4a', 'ogg'],
+      scheduleEnabled: false,
+      scheduleIntervalMinutes: 60,
+      notifyOnComplete: true,
+      steps: [
+        { id: 's1', type: 'convert', label: 'Convert & Normalize Audio to MP3', enabled: true, config: { targetFormat: 'mp3', bitrate: '192k', normalizeAudio: true } },
+        { id: 's2', type: 'organize', label: 'Organize by File Type', enabled: true, config: { mode: 'by_type' } }
+      ],
+      createdAt: now,
+      updatedAt: now
+    }
+  ];
+}
+
+export async function getAutomationWorkflows(): Promise<WorkflowDefinition[]> {
+  const db = await initializeDatabase();
+  const res = db.exec('SELECT definitionJson FROM automation_workflows ORDER BY updatedAt DESC;');
+  if (!res || res.length === 0 || res[0].values.length === 0) {
+    const defaults = getDefaultWorkflowPresets();
+    for (const wf of defaults) {
+      db.run(
+        `INSERT OR IGNORE INTO automation_workflows (id, name, description, definitionJson, updatedAt) VALUES (?, ?, ?, ?, ?);`,
+        [wf.id, wf.name, wf.description, JSON.stringify(wf), wf.updatedAt]
+      );
+    }
+    persistDatabase();
+    return defaults;
+  }
+
+  const list: WorkflowDefinition[] = [];
+  for (const row of res[0].values) {
+    try {
+      const parsed = JSON.parse(String(row[0])) as WorkflowDefinition;
+      list.push(parsed);
+    } catch {
+      // Skip malformed row
+    }
+  }
+  return list;
+}
+
+export async function saveAutomationWorkflow(workflow: WorkflowDefinition): Promise<WorkflowDefinition> {
+  const db = await initializeDatabase();
+  const now = Date.now();
+  const clean: WorkflowDefinition = {
+    ...workflow,
+    id: workflow.id || `wf-${crypto.randomUUID()}`,
+    name: (workflow.name || 'Untitled Workflow').trim(),
+    description: (workflow.description || '').trim(),
+    createdAt: workflow.createdAt || now,
+    updatedAt: now
+  };
+  db.run(
+    `INSERT OR REPLACE INTO automation_workflows (id, name, description, definitionJson, updatedAt) VALUES (?, ?, ?, ?, ?);`,
+    [clean.id, clean.name, clean.description, JSON.stringify(clean), clean.updatedAt]
+  );
+  persistDatabase();
+  return clean;
+}
+
+export async function deleteAutomationWorkflow(id: string): Promise<boolean> {
+  const db = await initializeDatabase();
+  db.run('DELETE FROM automation_workflows WHERE id = ?;', [id]);
+  const deleted = db.getRowsModified() > 0;
+  if (deleted) {
+    persistDatabase();
+  }
+  return deleted;
 }

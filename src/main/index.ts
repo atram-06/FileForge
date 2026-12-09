@@ -1,7 +1,7 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, Menu, nativeImage, Tray } from 'electron';
 import path from 'path';
 import { registerIpcHandlers } from './ipc';
-import { initializeDatabase } from './db';
+import { getAppSettings, initializeDatabase } from './db';
 import { EngineRegistry } from '../../engines/registry';
 import { DocumentEngine } from '../../engines/documents';
 import { ImageEngine } from '../../engines/images';
@@ -11,6 +11,7 @@ import { ArchiveEngine } from '../../engines/archives';
 import { DeveloperEngine } from '../../engines/developer';
 import { ImageEnhanceEngine } from '../../engines/enhance';
 import { SecurityEngine } from '../../engines/security';
+import { AutomationManager } from './automation/manager';
 
 import fs from 'fs';
 import { resolveStoragePaths, cleanupTempDirectory } from './storage/paths';
@@ -33,6 +34,89 @@ process.on('unhandledRejection', (reason) => {
 });
 
 let mainWindow: BrowserWindow | null = null;
+let appTray: Tray | null = null;
+let isQuitting = false;
+
+function createTrayIcon() {
+  // 16x16 BGRA raw buffer: indigo badge with stylized white 'F'
+  const size = 16;
+  const buf = Buffer.alloc(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      const isF =
+        (x >= 4 && x <= 6 && y >= 3 && y <= 12) ||
+        (y >= 3 && y <= 5 && x >= 4 && x <= 11) ||
+        (y >= 7 && y <= 8 && x >= 4 && x <= 10);
+      if (isF) {
+        buf[idx] = 255; // B
+        buf[idx + 1] = 255; // G
+        buf[idx + 2] = 255; // R
+        buf[idx + 3] = 255; // A
+      } else {
+        buf[idx] = 229; // B (Indigo-ish)
+        buf[idx + 1] = 70; // G
+        buf[idx + 2] = 79; // R
+        buf[idx + 3] = 255; // A
+      }
+    }
+  }
+  return nativeImage.createFromBuffer(buf, { width: size, height: size });
+}
+
+function setupSystemTray(): void {
+  if (appTray) return;
+  try {
+    appTray = new Tray(createTrayIcon());
+    appTray.setToolTip('FileForge — Offline File Processing Studio');
+
+    const updateMenu = () => {
+      if (!appTray) return;
+      const snap = AutomationManager.getInstance().getQueueSnapshot();
+      const menu = Menu.buildFromTemplate([
+        {
+          label: 'Open FileForge',
+          click: () => {
+            if (!mainWindow || mainWindow.isDestroyed()) {
+              mainWindow = createWindow();
+              registerIpcHandlers(mainWindow);
+            } else {
+              mainWindow.show();
+              mainWindow.focus();
+            }
+          }
+        },
+        {
+          label: snap.watchersPaused ? 'Resume Folder Watchers' : 'Pause Folder Watchers',
+          click: async () => {
+            await AutomationManager.getInstance().setWatchersPaused(!snap.watchersPaused);
+            updateMenu();
+          }
+        },
+        { type: 'separator' },
+        {
+          label: 'Quit FileForge',
+          click: () => {
+            isQuitting = true;
+            app.quit();
+          }
+        }
+      ]);
+      appTray.setContextMenu(menu);
+    };
+
+    updateMenu();
+    AutomationManager.getInstance().onQueueChange(updateMenu);
+    appTray.on('double-click', () => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    });
+  } catch (err) {
+    console.warn('Tray initialization skipped:', err);
+  }
+}
 
 function initializeEngines(): void {
   const registry = EngineRegistry.getInstance();
@@ -101,6 +185,23 @@ function createWindow(): BrowserWindow {
     }
   });
 
+  mainWindow.on('close', (event) => {
+    if (isQuitting) return;
+    // Defer async lookup cleanly; synchronously check cached preference if stored via window property
+    if ((mainWindow as unknown as { __minimizeToTray?: boolean }).__minimizeToTray) {
+      event.preventDefault();
+      mainWindow?.hide();
+    }
+  });
+
+  void getAppSettings()
+    .then((s) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        (mainWindow as unknown as { __minimizeToTray?: boolean }).__minimizeToTray = Boolean(s.minimizeToTray);
+      }
+    })
+    .catch(() => {});
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
@@ -121,6 +222,20 @@ app.whenReady().then(async () => {
 
   const win = createWindow();
   registerIpcHandlers(win);
+  setupSystemTray();
+
+  const automation = AutomationManager.getInstance();
+  void automation.syncWatchers();
+  automation.startScheduler();
+
+  app.on('before-quit', () => {
+    isQuitting = true;
+    automation.shutdown();
+    if (appTray) {
+      appTray.destroy();
+      appTray = null;
+    }
+  });
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -131,6 +246,7 @@ app.whenReady().then(async () => {
 
 app.on('window-all-closed', () => {
   try {
+    AutomationManager.getInstance().shutdown();
     cleanupTempDirectory(resolveStoragePaths().tempDir);
   } catch {
     // Ignore cleanup error

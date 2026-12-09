@@ -4,7 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { spawn } from 'child_process';
 import { IPC_CHANNELS } from '../../shared/constants';
-import { AppSettings, FileItem, HistoryQueryOptions, SystemStats } from '../../shared/types';
+import { AppSettings, FileItem, HistoryQueryOptions, SystemStats, WorkflowDefinition } from '../../shared/types';
 import { getFileExtension, sanitizePath, generateJobId } from '../../shared/utils';
 import { FormatDetector } from '../../../engines/formatDetector';
 import { EngineRegistry } from '../../../engines/registry';
@@ -12,14 +12,17 @@ import { getEngineWorkerPath } from '../../../engines/base';
 import {
   addHistoryRecord,
   clearAllHistory,
+  deleteAutomationWorkflow,
   deleteHistoryRecord,
   deleteHistoryRecords,
   getAppSettings,
+  getAutomationWorkflows,
   getHistoryRecords,
   getHistoryStats,
   getStoredPresets,
   inferOperationName,
   restoreHistoryFromJson,
+  saveAutomationWorkflow,
   serializeHistoryRecords,
   updateAppSettings
 } from '../db';
@@ -32,6 +35,7 @@ import {
   listAIModels
 } from '../models/manager';
 import { deleteFilesConfirmed } from '../filemanager';
+import { AutomationManager } from '../automation/manager';
 
 const activeControllers = new Map<string, AbortController>();
 
@@ -68,6 +72,16 @@ function runWorkerJsonCommand(scriptSubpath: string, args: string[]): Promise<Re
 }
 
 export function registerIpcHandlers(mainWindow: BrowserWindow): void {
+  const automation = AutomationManager.getInstance();
+  const unsubscribeAutomation = automation.onQueueChange(() => {
+    if (!mainWindow.isDestroyed()) {
+      mainWindow.webContents.send(IPC_CHANNELS.AUTOMATION_TASK_EVENT, automation.getQueueSnapshot());
+    }
+  });
+  mainWindow.on('closed', () => {
+    unsubscribeAutomation();
+  });
+
   // System stats handler
   ipcMain.handle(IPC_CHANNELS.GET_SYSTEM_STATS, async (): Promise<SystemStats> => {
     const cpus = os.cpus();
@@ -268,7 +282,11 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   });
 
   ipcMain.handle(IPC_CHANNELS.UPDATE_SETTINGS, async (_event, partial: Partial<AppSettings>) => {
-    return await updateAppSettings(partial || {});
+    const updated = await updateAppSettings(partial || {});
+    if (!mainWindow.isDestroyed()) {
+      (mainWindow as unknown as { __minimizeToTray?: boolean }).__minimizeToTray = Boolean(updated.minimizeToTray);
+    }
+    return updated;
   });
 
   // Conversion job dispatcher
@@ -668,6 +686,67 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
 
   ipcMain.handle(IPC_CHANNELS.FM_DELETE_FILES, async (_event, paths: string[], confirmed: boolean) => {
     return deleteFilesConfirmed(Array.isArray(paths) ? paths : [], Boolean(confirmed));
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTOMATION_GET_WORKFLOWS, async () => {
+    return await getAutomationWorkflows();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTOMATION_SAVE_WORKFLOW, async (_event, workflow: WorkflowDefinition) => {
+    const saved = await saveAutomationWorkflow({
+      ...workflow,
+      watchFolder: workflow.watchFolder ? sanitizePath(workflow.watchFolder) : undefined,
+      outputFolder: workflow.outputFolder ? sanitizePath(workflow.outputFolder) : undefined
+    });
+    await automation.syncWatchers();
+    return saved;
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTOMATION_DELETE_WORKFLOW, async (_event, id: string) => {
+    const deleted = await deleteAutomationWorkflow(id);
+    await automation.syncWatchers();
+    return deleted;
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTOMATION_RUN_WORKFLOW, async (_event, workflowId: string, inputFiles?: string[]) => {
+    const workflows = await getAutomationWorkflows();
+    const wf = workflows.find((w) => w.id === workflowId);
+    if (!wf) return { success: false, error: 'Workflow not found' };
+
+    let filesToRun = Array.isArray(inputFiles) ? inputFiles.map((p) => sanitizePath(p)) : [];
+    if (filesToRun.length === 0 && wf.watchFolder && fs.existsSync(wf.watchFolder)) {
+      const folder = path.resolve(wf.watchFolder);
+      filesToRun = fs
+        .readdirSync(folder)
+        .map((n) => path.join(folder, n))
+        .filter((p) => !automation.shouldIgnoreWatchedFile(wf, p));
+    }
+
+    if (filesToRun.length === 0) {
+      return { success: false, error: 'Select input files or ensure the configured folder contains matching files' };
+    }
+    const task = await automation.enqueueWorkflow(wf, filesToRun, 'manual');
+    return { success: true, task };
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTOMATION_GET_QUEUE, async () => {
+    return automation.getQueueSnapshot();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTOMATION_CANCEL_TASK, async (_event, taskId: string) => {
+    return automation.cancelTask(taskId);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTOMATION_RETRY_TASK, async (_event, taskId: string) => {
+    return await automation.retryTask(taskId);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTOMATION_CLEAR_COMPLETED, async () => {
+    return automation.clearCompletedTasks();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTOMATION_TOGGLE_WATCHERS_PAUSED, async (_event, paused: boolean) => {
+    return await automation.setWatchersPaused(Boolean(paused));
   });
 
   ipcMain.handle(IPC_CHANNELS.OPEN_EXTERNAL_URL, async (_event, url: string) => {

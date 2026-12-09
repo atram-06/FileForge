@@ -150,7 +150,7 @@ def split_pdf(input_path, output_dir, split_mode="every_page", page_range=None, 
 def compress_pdf(input_path, output_path, profile="balanced"):
     send_progress(15, "Analyzing PDF structure for compression...")
     doc = fitz.open(input_path)
-    if str(profile).lower() in ("fast", "high_compression", "aggressive"):
+    if str(profile).lower() in ("fast", "high", "high_compression", "aggressive"):
         send_progress(45, "Rewriting and downsampling embedded images...")
         doc.rewrite_images(dpi_threshold=150, dpi_target=96, quality=65)
     send_progress(70, "Optimizing stream objects, fonts, and compressed cross-references...")
@@ -160,8 +160,7 @@ def compress_pdf(input_path, output_path, profile="balanced"):
         clean=True,
         deflate=True,
         deflate_images=True,
-        deflate_fonts=True,
-        linear=True
+        deflate_fonts=True
     )
     doc.close()
 

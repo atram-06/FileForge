@@ -4,8 +4,8 @@
 - **Project Title:** FileForge — Universal Offline File Processing & AI Studio
 - **Tagline:** Convert. Edit. Compress. Secure. Automate. All Offline.
 - **Repository Name:** FileForge
-- **Current Version:** `v0.4.0` (Security & Smart File Manager)
-- **Last Completed Version:** `v0.4.0`
+- **Current Version:** `v0.5.0` (Automation & Productivity)
+- **Last Completed Version:** `v0.5.0`
 - **Current Git Branch:** `main`
 - **Development Status:** `active`
 
@@ -24,7 +24,7 @@
 | **v0.3.3** | Complete Functional Stability Update | **Complete** | 2026-12-10 | [v0.3.3 Release](https://github.com/atram-06/FileForge/releases/tag/v0.3.3) |
 | **v0.3.4** | Offline Image Enhancement Studio | **Complete** | 2026-12-10 | [v0.3.4 Release](https://github.com/atram-06/FileForge/releases/tag/v0.3.4) |
 | **v0.4.0** | Security & Smart File Manager | **Complete** | 2026-12-10 | [v0.4.0 Release](https://github.com/atram-06/FileForge/releases/tag/v0.4.0) |
-| **v0.5.0** | Automation & Professional Productivity | Planned | — | — |
+| **v0.5.0** | Automation & Productivity | **Complete** | 2026-12-10 | [v0.5.0 Release](https://github.com/atram-06/FileForge/releases/tag/v0.5.0) |
 | **v0.6.0** | Offline AI & OCR Studio | Planned | — | — |
 | **v0.7.0** | Performance & Advanced Features | Planned | — | — |
 | **v0.8.0** | Testing & Public Beta | Planned | — | — |

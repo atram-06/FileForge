@@ -319,16 +319,48 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ defaultOutputDir, on
             )}
 
             {activeTab === 'automation' && (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div className="border-b border-slate-100 pb-4">
-                  <h3 className="text-sm font-bold text-slate-900">Automation & Folder Watcher</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Automation, System Tray & Notifications</h3>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Scheduled workflows and explicit folder monitoring will be introduced in v0.5.0.
+                    Configure background execution behavior. No folders are ever monitored unless explicitly configured inside Automation Studio.
                   </p>
                 </div>
-                <p className="text-xs text-slate-600">
-                  No background folders are monitored unless explicitly configured by the user.
-                </p>
+
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <div>
+                    <p className="text-xs font-bold text-slate-900">Minimize to System Tray on Close</p>
+                    <p className="text-[11px] text-slate-500">
+                      Keeps active folder watchers & scheduled local workflows running when closing the window.
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(settings.minimizeToTray)}
+                    onChange={(e) => void updateField('minimizeToTray', e.target.checked)}
+                    className="w-4 h-4 accent-indigo-600"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <div>
+                    <p className="text-xs font-bold text-slate-900">Desktop Completion Notifications</p>
+                    <p className="text-[11px] text-slate-500">
+                      Show native OS notifications when background automation tasks finish or encounter an error.
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.desktopNotificationsEnabled !== false}
+                    onChange={(e) => void updateField('desktopNotificationsEnabled', e.target.checked)}
+                    className="w-4 h-4 accent-indigo-600"
+                  />
+                </label>
+
+                <div className="p-3 rounded-xl bg-indigo-50/50 border border-indigo-200 text-[11px] text-slate-700 space-y-1">
+                  <p className="font-bold text-indigo-900">Keyboard Shortcuts</p>
+                  <p>Ctrl+O: Select Files · Ctrl+H: History · Ctrl+Shift+A: Automation · Ctrl+,: Settings · Ctrl+/: Show Shortcuts</p>
+                </div>
               </div>
             )}
           </div>

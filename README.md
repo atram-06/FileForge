@@ -50,7 +50,7 @@ Modern web-based file converters require users to upload sensitive contracts, ac
 | **09** | **OCR Studio** | Optical Character Recognition for scanned documents, receipts, and images with export to searchable PDF, TXT, and DOCX. |
 | **10** | **Security & Privacy** | AES-256 authenticated file encryption/decryption, PDF redaction, EXIF location scrubbing, and digital signature verification. |
 | **11** | **Student Studio** | Academic study material compiler, unit-wise notes splitter, black-and-white print optimization, and assignment upload presets. |
-| **12** | **Automation Studio** | Drag-and-drop visual pipeline builder (React Flow) and automatic folder watcher for unattended conversions. |
+| **12** | **Automation Studio** | Visual drag-and-drop workflow builder, reusable pipeline presets, scoped folder watcher with loop prevention, task queue, local scheduler, tray & keyboard shortcuts. |
 | **13** | **Smart File Manager** | Content-based duplicate detector (SHA-256), incorrect extension detector, bulk file renamer, and storage space visualizer. |
 | **14** | **Smart Presets** | Instant one-click profiles for college portals, government job exams, passport photos, WhatsApp, and email attachments. |
 | **15** | **System Integration** | Windows context menu integration, system tray minimization, keyboard shortcuts, and portable executable support. |

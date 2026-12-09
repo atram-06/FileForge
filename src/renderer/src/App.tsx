@@ -11,6 +11,7 @@ import { DeveloperStudioView } from './components/studios/DeveloperStudioView';
 import { ImageEnhancerView } from './components/studios/ImageEnhancerView';
 import { SecurityStudioView } from './components/studios/SecurityStudioView';
 import { SmartFileManagerView } from './components/studios/SmartFileManagerView';
+import { AutomationView } from './components/studios/AutomationView';
 import { OCRStudioView } from './components/studios/OCRStudioView';
 import { SettingsView } from './components/settings/SettingsView';
 import { HistoryView } from './components/history/HistoryView';
@@ -23,6 +24,7 @@ export const App: React.FC = () => {
   const [presets, setPresets] = useState<PresetItem[]>(DEFAULT_PRESETS);
   const [systemStats, setSystemStats] = useState<SystemStats | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [notification, setNotification] = useState<{
     message: string;
     type: 'info' | 'success' | 'error';
@@ -84,6 +86,55 @@ export const App: React.FC = () => {
       return () => unsubscribe();
     }
   }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) {
+        if (e.key === 'Escape' && showShortcutsModal) {
+          setShowShortcutsModal(false);
+        }
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (key === 'o') {
+        e.preventDefault();
+        void handleSelectFiles();
+      } else if (key === 'h') {
+        e.preventDefault();
+        setActiveModule('history');
+      } else if (key === ',') {
+        e.preventDefault();
+        setActiveModule('settings');
+      } else if (e.shiftKey && key === 'a') {
+        e.preventDefault();
+        setActiveModule('automation');
+      } else if (e.shiftKey && key === 's') {
+        e.preventDefault();
+        setActiveModule('security');
+      } else if (key === '/') {
+        e.preventDefault();
+        setShowShortcutsModal((v) => !v);
+      } else if (key === '1') {
+        e.preventDefault();
+        setActiveModule('home');
+      } else if (key === '2') {
+        e.preventDefault();
+        setActiveModule('universal-converter');
+      } else if (key === '3') {
+        e.preventDefault();
+        setActiveModule('pdf-tools');
+      } else if (key === '4') {
+        e.preventDefault();
+        setActiveModule('image-enhancer');
+      } else if (key === '5') {
+        e.preventDefault();
+        setActiveModule('automation');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showShortcutsModal]);
 
   const handleSelectFiles = async () => {
     if (window.fileForge) {
@@ -328,6 +379,12 @@ export const App: React.FC = () => {
             />
           ) : activeModule === 'file-manager' ? (
             <SmartFileManagerView onNotify={(message, type) => setNotification({ message, type })} />
+          ) : activeModule === 'automation' ? (
+            <AutomationView
+              files={files}
+              onSelectFiles={handleSelectFiles}
+              onNotify={(message, type) => setNotification({ message, type })}
+            />
           ) : activeModule === 'ocr-studio' ? (
             <OCRStudioView
               files={files}
@@ -363,6 +420,32 @@ export const App: React.FC = () => {
             />
           )}
         </main>
+
+        {showShortcutsModal && (
+          <div className="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h2 className="text-sm font-black text-slate-900">Keyboard Shortcuts</h2>
+                <button
+                  type="button"
+                  onClick={() => setShowShortcutsModal(false)}
+                  className="text-xs font-bold text-slate-500 hover:text-slate-900 cursor-pointer"
+                >
+                  Close (Esc)
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="font-mono font-bold text-indigo-700">Ctrl + O</div><div className="text-slate-600">Select input files</div>
+                <div className="font-mono font-bold text-indigo-700">Ctrl + H</div><div className="text-slate-600">Activity History</div>
+                <div className="font-mono font-bold text-indigo-700">Ctrl + Shift + A</div><div className="text-slate-600">Automation Studio</div>
+                <div className="font-mono font-bold text-indigo-700">Ctrl + Shift + S</div><div className="text-slate-600">Security & Privacy</div>
+                <div className="font-mono font-bold text-indigo-700">Ctrl + ,</div><div className="text-slate-600">Settings</div>
+                <div className="font-mono font-bold text-indigo-700">Ctrl + 1..5</div><div className="text-slate-600">Quick studio switch</div>
+                <div className="font-mono font-bold text-indigo-700">Ctrl + /</div><div className="text-slate-600">Toggle this dialog</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <StatusBar stats={systemStats} fileCount={files.length} />
       </div>

@@ -160,9 +160,63 @@ export interface AppSettings {
   defaultOutputDir?: string;
   theme?: 'light' | 'dark';
   startWithSystem?: boolean;
+  minimizeToTray?: boolean;
+  desktopNotificationsEnabled?: boolean;
   checkForUpdates?: boolean;
   showResourceUsage?: boolean;
   language?: string;
+}
+
+export type WorkflowStepType =
+  | 'convert'
+  | 'pdf_merge'
+  | 'pdf_compress'
+  | 'image_compress'
+  | 'image_enhance'
+  | 'rename'
+  | 'organize'
+  | 'encrypt';
+
+export interface WorkflowStep {
+  id: string;
+  type: WorkflowStepType;
+  label: string;
+  enabled: boolean;
+  config: Record<string, unknown>;
+}
+
+export interface WorkflowDefinition {
+  id: string;
+  name: string;
+  description: string;
+  isPreset?: boolean;
+  watchEnabled: boolean;
+  watchFolder?: string;
+  watchExtensions?: string[];
+  outputFolder?: string;
+  scheduleEnabled: boolean;
+  scheduleIntervalMinutes: number;
+  notifyOnComplete: boolean;
+  steps: WorkflowStep[];
+  createdAt: number;
+  updatedAt: number;
+  lastRunAt?: number;
+}
+
+export interface AutomationTask {
+  id: string;
+  workflowId: string;
+  workflowName: string;
+  trigger: 'manual' | 'watcher' | 'scheduled';
+  inputFiles: string[];
+  status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
+  progress: number;
+  currentStep?: string;
+  outputPaths: string[];
+  error?: string;
+  createdAt: number;
+  startedAt?: number;
+  completedAt?: number;
 }
 
 export interface PdfInfoResult {
@@ -259,6 +313,16 @@ export interface FileForgeAPI {
   organizeFolder: (rootDir: string, mode: 'by_type' | 'by_date', dryRun: boolean) => Promise<{ success: boolean; dryRun?: boolean; plannedCount?: number; movedCount?: number; plan?: Array<{ fileName: string; targetFolder: string; fromPath: string; toPath: string }>; error?: string }>;
   deleteFilesConfirmed: (paths: string[], confirmed: boolean) => Promise<{ deletedCount: number; errors: string[] }>;
   openExternalUrl: (url: string) => Promise<void>;
+  getWorkflows: () => Promise<WorkflowDefinition[]>;
+  saveWorkflow: (workflow: WorkflowDefinition) => Promise<WorkflowDefinition>;
+  deleteWorkflow: (id: string) => Promise<boolean>;
+  runWorkflow: (workflowId: string, inputFiles?: string[]) => Promise<{ success: boolean; task?: AutomationTask; error?: string }>;
+  getAutomationQueue: () => Promise<{ tasks: AutomationTask[]; watchersPaused: boolean; activeWatchCount: number }>;
+  cancelAutomationTask: (taskId: string) => Promise<boolean>;
+  retryAutomationTask: (taskId: string) => Promise<{ success: boolean; task?: AutomationTask; error?: string }>;
+  clearCompletedAutomationTasks: () => Promise<number>;
+  toggleWatchersPaused: (paused: boolean) => Promise<{ paused: boolean; activeWatchCount: number }>;
+  onAutomationTaskEvent: (callback: (payload: { tasks: AutomationTask[]; watchersPaused: boolean; activeWatchCount: number }) => void) => () => void;
   getPathForFile?: (file: File) => string;
 }
 

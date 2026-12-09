@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, IpcRendererEvent, webUtils } from 'electron';
-import type { AppSettings, FileForgeAPI, HistoryQueryOptions } from '../shared/types';
+import type { AppSettings, AutomationTask, FileForgeAPI, HistoryQueryOptions, WorkflowDefinition } from '../shared/types';
 
 // Inlined IPC channel names to ensure zero external chunk dependencies in preload
 const IPC_CHANNELS = {
@@ -41,7 +41,17 @@ const IPC_CHANNELS = {
   FM_BULK_RENAME: 'fileforge:fm-bulk-rename',
   FM_ORGANIZE_FOLDER: 'fileforge:fm-organize-folder',
   FM_DELETE_FILES: 'fileforge:fm-delete-files',
-  OPEN_EXTERNAL_URL: 'fileforge:open-external-url'
+  OPEN_EXTERNAL_URL: 'fileforge:open-external-url',
+  AUTOMATION_GET_WORKFLOWS: 'fileforge:automation-get-workflows',
+  AUTOMATION_SAVE_WORKFLOW: 'fileforge:automation-save-workflow',
+  AUTOMATION_DELETE_WORKFLOW: 'fileforge:automation-delete-workflow',
+  AUTOMATION_RUN_WORKFLOW: 'fileforge:automation-run-workflow',
+  AUTOMATION_GET_QUEUE: 'fileforge:automation-get-queue',
+  AUTOMATION_CANCEL_TASK: 'fileforge:automation-cancel-task',
+  AUTOMATION_RETRY_TASK: 'fileforge:automation-retry-task',
+  AUTOMATION_CLEAR_COMPLETED: 'fileforge:automation-clear-completed',
+  AUTOMATION_TOGGLE_WATCHERS_PAUSED: 'fileforge:automation-toggle-watchers-paused',
+  AUTOMATION_TASK_EVENT: 'fileforge:automation-task-event'
 } as const;
 
 const api: FileForgeAPI = {
@@ -105,6 +115,32 @@ const api: FileForgeAPI = {
   deleteFilesConfirmed: (paths: string[], confirmed: boolean) =>
     ipcRenderer.invoke(IPC_CHANNELS.FM_DELETE_FILES, paths, confirmed),
   openExternalUrl: (url: string) => ipcRenderer.invoke(IPC_CHANNELS.OPEN_EXTERNAL_URL, url),
+  getWorkflows: () => ipcRenderer.invoke(IPC_CHANNELS.AUTOMATION_GET_WORKFLOWS),
+  saveWorkflow: (workflow: WorkflowDefinition) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTOMATION_SAVE_WORKFLOW, workflow),
+  deleteWorkflow: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.AUTOMATION_DELETE_WORKFLOW, id),
+  runWorkflow: (workflowId: string, inputFiles?: string[]) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTOMATION_RUN_WORKFLOW, workflowId, inputFiles),
+  getAutomationQueue: () => ipcRenderer.invoke(IPC_CHANNELS.AUTOMATION_GET_QUEUE),
+  cancelAutomationTask: (taskId: string) => ipcRenderer.invoke(IPC_CHANNELS.AUTOMATION_CANCEL_TASK, taskId),
+  retryAutomationTask: (taskId: string) => ipcRenderer.invoke(IPC_CHANNELS.AUTOMATION_RETRY_TASK, taskId),
+  clearCompletedAutomationTasks: () => ipcRenderer.invoke(IPC_CHANNELS.AUTOMATION_CLEAR_COMPLETED),
+  toggleWatchersPaused: (paused: boolean) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTOMATION_TOGGLE_WATCHERS_PAUSED, paused),
+  onAutomationTaskEvent: (
+    callback: (payload: { tasks: AutomationTask[]; watchersPaused: boolean; activeWatchCount: number }) => void
+  ) => {
+    const handler = (
+      _event: IpcRendererEvent,
+      payload: { tasks: AutomationTask[]; watchersPaused: boolean; activeWatchCount: number }
+    ) => {
+      callback(payload);
+    };
+    ipcRenderer.on(IPC_CHANNELS.AUTOMATION_TASK_EVENT, handler);
+    return () => {
+      ipcRenderer.removeListener(IPC_CHANNELS.AUTOMATION_TASK_EVENT, handler);
+    };
+  },
   getPathForFile: (file: File) => {
     try {
       if (webUtils && typeof webUtils.getPathForFile === 'function') {

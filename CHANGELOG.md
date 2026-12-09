@@ -4,6 +4,15 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-10
+
+### Added & Fixed
+- **Visual Drag-and-Drop Workflow Builder (`src/renderer/src/components/studios/AutomationView.tsx`):** Reorderable pipeline steps (drag handles + accessible up/down controls), inline step options, reusable SQLite workflow persistence, 3 built-in presets (`Images -> Compressed PDF -> Rename`, `Auto Image WebP Optimizer`, `Audio Normalize -> MP3 -> Organize`), and workflow JSON export/import.
+- **Scoped Folder Watcher, Task Queue & Local Scheduler (`src/main/automation/manager.ts`, `src/main/db/index.ts`, `src/main/ipc/index.ts`):** Explicit user-configured folder monitoring (`fs.watch` with 650ms batch debounce), infinite-loop prevention (generated-output tracking, output-directory isolation, signature tracking, `.tmp`/`.ffenc`/hidden filtering), background task queue with progress/cancel/retry, interval-based local scheduler, desktop completion notifications, and automatic SQLite history logging.
+- **System Tray & Global Keyboard Shortcuts (`src/main/index.ts`, `src/renderer/src/App.tsx`, `SettingsView.tsx`):** Electron `Tray` with quick show/pause-watchers/quit actions, persisted `minimizeToTray` and `desktopNotificationsEnabled` settings, plus global keyboard shortcuts (`Ctrl+O`, `Ctrl+H`, `Ctrl+Shift+A`, `Ctrl+Shift+S`, `Ctrl+,`, `Ctrl+1..5`, `Ctrl+/` cheatsheet modal).
+- **PDF Compression Compatibility Fix (`engines/pdf/pdfWorker.py`):** Removed deprecated `linear=True` flag removed in PyMuPDF 1.27+ (`code=4: Linearisation is no longer supported`) so `compress_pdf` succeeds cleanly across all profiles.
+- **Tests (`tests/unit/automation.test.ts`):** Added real-engine pipeline execution (`Images -> PDF -> Compress -> Rename` + SQLite history logging), SQLite workflow CRUD/preset verification, loop-prevention checks, and interval scheduler tests.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added

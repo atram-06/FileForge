@@ -91,4 +91,14 @@ This document preserves the verified state, audit findings, implementation plan,
   - `engines/filemanager/fileManagerWorker.py` & `src/main/filemanager/index.ts` & `SmartFileManagerView.tsx`: Exact SHA-256 duplicate finder, perceptual dHash duplicate image finder, storage analyzer, bulk renamer with dry-run preview, folder organizer, and explicit confirmation-gated deletion.
 - **Tests Executed:** `npm run typecheck`, `npm test` (14 files, 56/56 passed), `npm run build` (passed).
 - **Offline Status:** 100% offline.
-- **Remaining Limitations:** Next milestone is `v0.5.0 — Automation & Productivity`.
+- **Remaining Limitations:** Completed and tagged `v0.4.0`.
+
+### v0.5.0 — Automation & Productivity
+- **Features Implemented:**
+  - `src/main/automation/manager.ts` & `src/main/db/index.ts`: Multi-step workflow execution engine, background task queue (`enqueueWorkflow`, `cancelTask`, `retryTask`, `clearCompletedTasks`), scoped `fs.watch` folder monitoring with infinite-loop protection (generated output tracking, output directory isolation, signature tracking, temp/hidden filtering), interval local task scheduler, desktop completion notifications, and SQLite workflow persistence + 3 presets.
+  - `src/main/index.ts`, `src/main/ipc/index.ts`, `src/preload/index.ts`: Electron System Tray with show/pause-watchers/quit menu, `minimizeToTray` lifecycle hook, and automation IPC handlers.
+  - `AutomationView.tsx`, `SettingsView.tsx`, `App.tsx`: Visual drag-and-drop workflow builder (with accessible up/down controls), JSON export/import, live queue panel, notification/tray preferences, and global keyboard shortcuts (`Ctrl+O`, `Ctrl+H`, `Ctrl+Shift+A`, `Ctrl+Shift+S`, `Ctrl+,`, `Ctrl+1..5`, `Ctrl+/` modal).
+- **Bugs Fixed:** Removed deprecated `linear=True` in `engines/pdf/pdfWorker.py` (`compress_pdf`) incompatible with PyMuPDF 1.27+.
+- **Tests Executed:** `npm run typecheck`, `npm test` (15 files, 59/59 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
+- **Offline Status:** 100% offline.
+- **Remaining Limitations:** Next milestone is `v0.6.0 — Offline AI & OCR Studio`.

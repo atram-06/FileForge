@@ -27,8 +27,8 @@
 | Complete Functional Stability Update | v0.3.3 | Tested | Tested | Offline Ready | All v0.0.1–v0.3.0 engines & controls repaired and verified |
 | Offline Image Enhancement Studio | v0.3.4 | Tested | Tested | Offline Ready | Basic & OpenCV/GrabCut/Lanczos+EdgeSR work offline with zero downloads; optional ONNX models managed truthfully |
 | Security & Smart File Manager | v0.4.0 | Tested | Tested | Offline Ready | AES-256-GCM, permanent PDF/image redaction, metadata scrub, duplicates, storage, bulk rename, organizer verified |
-| Automation & Productivity | v0.5.0 | In Progress | Not Started | Offline Ready | Next milestone |
-| Offline AI & OCR Studio | v0.6.0 | Not Started | Not Started | Offline Ready | — |
+| Automation & Productivity | v0.5.0 | Tested | Tested | Offline Ready | Drag-drop pipeline builder, presets, scoped folder watcher w/ loop guard, task queue, scheduler, tray & shortcuts verified |
+| Offline AI & OCR Studio | v0.6.0 | In Progress | Not Started | Offline Ready | Next milestone |
 | Performance & Advanced Features | v0.7.0 | Not Started | Not Started | Offline Ready | — |
 | Testing & Public Beta | v0.8.0 | Not Started | Not Started | Offline Ready | — |
 | Release Candidate | v0.9.0 | Not Started | Not Started | Offline Ready | — |

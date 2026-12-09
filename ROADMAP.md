@@ -50,12 +50,12 @@
 - [x] Duplicate file detector (SHA-256) & perceptual duplicate image finder (dHash)
 - [x] Bulk file renamer, folder organizer, and storage analyzer
 
-### v0.5.0 — Automation & Professional Productivity
-- Visual drag-and-drop workflow builder (React Flow)
-- Multi-step chained pipelines (e.g. DOCX -> PDF -> Merge -> Compress -> Move)
-- Automatic folder monitoring and background watchers
-- System tray integration and global keyboard shortcuts
-- Smart presets: College admissions, government forms, job portals, social media
+### v0.5.0 — Automation & Productivity (Complete)
+- [x] Visual drag-and-drop workflow builder & reusable SQLite workflow presets/export/import
+- [x] Multi-step chained pipelines (Images -> PDF -> Compress -> Rename / Organize / Encrypt)
+- [x] Explicitly configured folder monitoring with infinite-loop prevention & local scheduler
+- [x] Background task queue, desktop notifications, System Tray integration & minimize-to-tray
+- [x] Global keyboard shortcuts (`Ctrl+O`, `Ctrl+H`, `Ctrl+Shift+A`, `Ctrl+1..5`, `Ctrl+/`)
 
 ### v0.6.0 — Offline AI & OCR Studio
 - Local OCR engine (Tesseract / PaddleOCR) with multilingual text recognition
