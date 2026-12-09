@@ -8,7 +8,7 @@ import { GenericStudioView } from './components/studios/GenericStudioView';
 import { OCRStudioView } from './components/studios/OCRStudioView';
 import { SettingsView } from './components/settings/SettingsView';
 import { HistoryView } from './components/history/HistoryView';
-import { FileItem, ModuleId, PresetItem, SystemStats } from '@shared/types';
+import { FileItem, HistoryRecord, ModuleId, PresetItem, SystemStats } from '@shared/types';
 import { DEFAULT_PRESETS } from '@shared/constants';
 
 export const App: React.FC = () => {
@@ -117,6 +117,38 @@ export const App: React.FC = () => {
 
   const handleClearAll = () => {
     setFiles([]);
+  };
+
+  const handleRepeatOperation = async (record: HistoryRecord) => {
+    if (!window.fileForge) return;
+    let parsedOptions: Record<string, unknown> | undefined;
+    if (record.settingsJson) {
+      try {
+        parsedOptions = JSON.parse(record.settingsJson) as Record<string, unknown>;
+      } catch {
+        parsedOptions = undefined;
+      }
+    }
+    const fileItem: FileItem = {
+      id: `repeat_${Date.now()}`,
+      name: record.inputFileName,
+      path: record.inputPath,
+      size: record.originalSizeBytes,
+      extension: record.sourceFormat,
+      lastModified: Date.now(),
+      status: 'processing'
+    };
+    const resp = await window.fileForge.startConversion({
+      file: fileItem,
+      targetFormat: record.targetFormat,
+      options: parsedOptions
+    });
+    setNotification({
+      message: resp.success
+        ? `Repeating ${record.operationName} on ${record.inputFileName}...`
+        : resp.error || 'Could not repeat operation.',
+      type: resp.success ? 'info' : 'error'
+    });
   };
 
   const handleStartConversion = async (targetFormatOverride?: string) => {
@@ -228,9 +260,15 @@ export const App: React.FC = () => {
               onStartOCR={(_options) => handleStartConversion('txt')}
             />
           ) : activeModule === 'settings' ? (
-            <SettingsView defaultOutputDir={systemStats?.defaultOutputDir} />
+            <SettingsView
+              defaultOutputDir={systemStats?.defaultOutputDir}
+              onNotify={(message, type) => setNotification({ message, type })}
+            />
           ) : activeModule === 'history' ? (
-            <HistoryView />
+            <HistoryView
+              onRepeatOperation={handleRepeatOperation}
+              onNotify={(message, type) => setNotification({ message, type })}
+            />
           ) : (
             <GenericStudioView
               moduleId={activeModule}

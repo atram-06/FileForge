@@ -37,8 +37,8 @@
 | Feature | Version | Implementation Status | Test Status | Offline Status | Known Issues |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Git, Privacy & Device Data Isolation | v0.3.1 | Tested | Tested | Offline Ready | Previous commit `e4b892a` preserved in Git history without rewriting; all current code clean |
-| Complete Local History & Activity Tracking | v0.3.2 | In Progress | Not Started | Offline Ready | Next milestone |
-| Complete Functional Stability Update | v0.3.3 | Not Started | Not Started | Offline Ready | — |
+| Complete Local History & Activity Tracking | v0.3.2 | Tested | Tested | Offline Ready | All dashboard stats, filters, export, backup/restore, retention & tracking controls verified |
+| Complete Functional Stability Update | v0.3.3 | In Progress | Not Started | Offline Ready | Next milestone |
 | Offline Image Enhancement Studio | v0.3.4 | Not Started | Not Started | Offline Ready | — |
 | Security & Smart File Manager | v0.4.0 | Not Started | Not Started | Offline Ready | — |
 | Automation & Productivity | v0.5.0 | Not Started | Not Started | Offline Ready | — |

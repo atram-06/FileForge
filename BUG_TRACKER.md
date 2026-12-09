@@ -16,14 +16,14 @@
 - **BUG-013 (High / IPC & Cancellation):** `CANCEL_CONVERSION` IPC handler is a no-op stub (`return true`) and never terminates active worker processes; failed/cancelled operations are not saved to SQLite history.
 
 ### UI & Non-Functional Controls
-- **BUG-014 (High / Dashboard):** `Overview.tsx` and `UniversalConverterView.tsx` display fabricated static activity rows and fake Quick Stats (`1 In Queue`, `12 Completed`, `0 Failed`) instead of querying SQLite.
-- **BUG-015 (High / SettingsView):** `Performance`, `Storage`, `Privacy & Security`, and `Automation` tabs all render the `General Settings` form; settings are not persisted in SQLite.
 - **BUG-016 (High / Studio Controls):** `UniversalConverterView.tsx` and `GenericStudioView.tsx` option toggles/tabs (`profile`, `preserveLayout`, `extractImages`, `activeTab`, `mergeOutput`) are disconnected from conversion execution; `OCRStudioView` runs plain `txt` conversion instead of OCR.
-- **BUG-017 (Medium / Navigation):** Sidebar omits `History`, `Smart File Manager`, `Smart Presets`, `Batch Processing`, and `About FileForge`; `Header.tsx` notification bell has no click action.
+- **BUG-017 (Medium / Navigation):** Sidebar omits `Smart File Manager`, `Smart Presets`, `Batch Processing`, and `About FileForge`; `Header.tsx` notification bell has no click action.
 
 ---
 
 ## Resolved Issues
+- **BUG-015 (v0.3.2):** Implemented real tab switching and SQLite settings persistence across `SettingsView.tsx` (`General`, `Storage`, `Privacy & Security`, `Performance`, `Automation`).
+- **BUG-014 (v0.3.2):** Replaced static dashboard stats and activity with live SQLite `getHistoryStats()` and `getHistory()` queries.
 - **BUG-005 (v0.3.1):** Moved SQLite fallback outside repository, added atomic temp-file + rename persistence, added deduplicating legacy DB migration, and hardened `.gitignore`.
 - **BUG-004 (v0.3.1):** Redirected all main/renderer runtime logs to `app.getPath('userData')/logs` and added temp folder cleanup on exit.
 - **BUG-003 (v0.3.1):** Removed hardcoded personal filenames and Windows user paths from `Overview.tsx`, `UniversalConverterView.tsx`, and `SettingsView.tsx`.

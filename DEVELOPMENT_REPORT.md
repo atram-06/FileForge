@@ -50,3 +50,13 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Tests Executed:** `npm run typecheck`, `npm test` (10 files, 37/37 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
 - **Offline Status:** 100% offline.
 - **Remaining Limitations:** Previous commit `e4b892a` in Git history retains the old sample filename string (not rewritten per no-force-push rule); full v0.3.2 history schema/filters and v0.3.3 engine repairs are queued next.
+
+### v0.3.2 — Complete Local History & Activity Tracking
+- **Features Implemented:**
+  - `src/main/db/index.ts`: Extended `conversion_history` schema with automatic `ALTER TABLE` migration (`operationName`, `startedAt`, `completedAt`, `storageSavedBytes`, `settingsJson`, `appVersion`, `errorMessage`, `cancelled` status), rich query/filter/sort, `getHistoryStats()` (daily/weekly/monthly, storage saved, frequent tools, 7-day series), single/bulk/clear delete, CSV/JSON export, backup/restore deduplication, retention pruning, and tracking toggle.
+  - `src/main/ipc/index.ts` & `src/preload/index.ts`: Added full history, settings, export/backup/restore, and `openFile` IPC endpoints; logged success, failure, and cancellation outcomes.
+  - `HistoryView.tsx`, `Overview.tsx`, `SettingsView.tsx`, `Sidebar.tsx`, `App.tsx`: Full History management UI with details modal, repeat/retry operation, open file/location, live dashboard stats, and persisted privacy/retention settings.
+- **Bugs Fixed:** `BUG-014`, `BUG-015` (and added `Activity History` to Sidebar).
+- **Tests Executed:** `npm run typecheck`, `npm test` (11 files, 42/42 passed), `npm run build` (passed).
+- **Offline Status:** 100% offline.
+- **Remaining Limitations:** v0.3.3 engine repairs (document/PDF/image/media/archive/developer/batch) and live process kill cancellation are next.

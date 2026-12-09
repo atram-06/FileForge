@@ -2,7 +2,7 @@
 
 ## Test Execution Summary
 
-- **Current Version:** `v0.3.1`
+- **Current Version:** `v0.3.2`
 - **Test Framework:** Vitest + Python Functional Test Runner
 - **Platform Tested:** Windows 10/11 x64 (Node.js v22.18.0, Python v3.13.3)
 
@@ -30,3 +30,4 @@
 | TS-018 | Functional FFmpeg Audio | Real WAV to MP3 audio transcode via bundled FFmpeg | PASSED |
 | TS-019 | Production Build | Vite React client bundle & Vite Electron main/preload bundle | PASSED |
 | TS-020 | Privacy & Device Isolation | Cross-device SQLite isolation, repo-external paths, deduplicating legacy migration, temp cleanup | PASSED (4/4) |
+| TS-021 | Local History & Analytics | Extended metadata, filters/sorting, real stats, non-destructive delete, CSV/JSON export & restore, retention/tracking toggle, schema upgrade | PASSED (5/5) |

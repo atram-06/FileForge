@@ -4,6 +4,16 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-12-10
+
+### Added & Fixed
+- **Extended SQLite History Schema (`src/main/db/index.ts`):** Added automatic schema migration for `operationName`, `startedAt`, `completedAt`, `storageSavedBytes`, `settingsJson`, `appVersion`, `errorMessage`, and `cancelled` status without losing existing records.
+- **Complete History Management IPC (`src/main/ipc/index.ts`, `src/preload/index.ts`):** Added `getHistory` (query/filter/sort), `getHistoryStats`, `deleteHistoryRecord`, `deleteHistoryRecords`, `exportHistory` (CSV/JSON), `backupHistory`, `restoreHistory` (deduplicating), `openFile`, `getSettings`, and `updateSettings`.
+- **Full History Page (`src/renderer/src/components/history/HistoryView.tsx`):** Search by filename/operation, date/format/status filters, sorting, operation details modal, open converted file, open folder, repeat/retry operation, single/bulk/clear delete, CSV/JSON export, manual backup/restore, retention period, and tracking toggle.
+- **Real Dashboard Analytics (`src/renderer/src/components/dashboard/Overview.tsx`):** Live SQLite totals (success, failed, cancelled, storage saved, files converted/enhanced), daily/weekly/monthly counts, 7-day bar breakdown, and frequently used tools.
+- **Persistent Settings & Navigation (`SettingsView.tsx`, `Sidebar.tsx`):** Persisted settings across tabs (`General`, `Storage`, `Privacy & Security`, etc.) in SQLite and added `Activity History` to the sidebar.
+- **Tests (`tests/unit/historyTracking.test.ts`):** Added 5 test suites covering metadata, filtering/sorting, stats, non-destructive deletion, CSV/JSON export/restore, retention/tracking disable, and legacy schema upgrade (42/42 passing).
+
 ## [0.3.1] - 2026-12-10
 
 ### Fixed & Changed

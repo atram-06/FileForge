@@ -39,7 +39,7 @@
 
 - [x] **v0.3.0 — Universal File Converter**
 - [x] **v0.3.1 — Git, Privacy & Device Data Fix:** Strict separation of source code from device-specific SQLite history, runtime logs, temp directories, and atomic deduplicating DB migration.
-- [ ] **v0.3.2 — Complete Local History & Activity Tracking**
+- [x] **v0.3.2 — Complete Local History & Activity Tracking:** Full operation metadata, live SQLite dashboard analytics, search/filter/sort, CSV/JSON export, backup/restore, retention & tracking controls.
 - [ ] **v0.3.3 — Complete Functional Stability Update**
 - [ ] **v0.3.4 — Offline Image Enhancement Studio**
 

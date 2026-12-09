@@ -1,14 +1,29 @@
-import { ipcMain, dialog, shell, BrowserWindow } from 'electron';
+import { app, ipcMain, dialog, shell, BrowserWindow } from 'electron';
 import os from 'os';
 import path from 'path';
 import fs from 'fs';
 import { IPC_CHANNELS } from '../../shared/constants';
-import { FileItem, SystemStats } from '../../shared/types';
+import { AppSettings, FileItem, HistoryQueryOptions, SystemStats } from '../../shared/types';
 import { getFileExtension, sanitizePath, generateJobId } from '../../shared/utils';
 import { FormatDetector } from '../../../engines/formatDetector';
 import { EngineRegistry } from '../../../engines/registry';
-import { getHistoryRecords, clearAllHistory, getStoredPresets, addHistoryRecord } from '../db';
+import {
+  addHistoryRecord,
+  clearAllHistory,
+  deleteHistoryRecord,
+  deleteHistoryRecords,
+  getAppSettings,
+  getHistoryRecords,
+  getHistoryStats,
+  getStoredPresets,
+  inferOperationName,
+  restoreHistoryFromJson,
+  serializeHistoryRecords,
+  updateAppSettings
+} from '../db';
 import { resolveStoragePaths } from '../storage/paths';
+
+const cancelledJobs = new Set<string>();
 
 export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   // System stats handler
@@ -82,10 +97,27 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
 
   // Open file or directory in native Windows Explorer
   ipcMain.handle(IPC_CHANNELS.OPEN_PATH_IN_EXPLORER, async (_event, targetPath: string): Promise<boolean> => {
+    if (!targetPath || typeof targetPath !== 'string') return false;
     const safePath = sanitizePath(targetPath);
     if (!fs.existsSync(safePath)) return false;
     shell.showItemInFolder(safePath);
     return true;
+  });
+
+  // Open converted file with OS default application
+  ipcMain.handle(IPC_CHANNELS.OPEN_FILE, async (_event, targetPath: string) => {
+    if (!targetPath || typeof targetPath !== 'string') {
+      return { success: false, error: 'Invalid file path' };
+    }
+    const safePath = sanitizePath(targetPath);
+    if (!fs.existsSync(safePath)) {
+      return { success: false, error: 'Output file no longer exists on disk.' };
+    }
+    const openErr = await shell.openPath(safePath);
+    if (openErr) {
+      return { success: false, error: openErr };
+    }
+    return { success: true };
   });
 
   // Engine information
@@ -100,12 +132,101 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   });
 
   // History management
-  ipcMain.handle(IPC_CHANNELS.GET_HISTORY, async () => {
-    return await getHistoryRecords();
+  ipcMain.handle(IPC_CHANNELS.GET_HISTORY, async (_event, query?: HistoryQueryOptions) => {
+    return await getHistoryRecords(query);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.GET_HISTORY_STATS, async () => {
+    return await getHistoryStats();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.DELETE_HISTORY_RECORD, async (_event, id: string) => {
+    if (!id || typeof id !== 'string') return false;
+    return await deleteHistoryRecord(id);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.DELETE_HISTORY_RECORDS, async (_event, ids: string[]) => {
+    if (!Array.isArray(ids)) return 0;
+    return await deleteHistoryRecords(ids.filter((id) => typeof id === 'string'));
   });
 
   ipcMain.handle(IPC_CHANNELS.CLEAR_HISTORY, async () => {
     return await clearAllHistory();
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.EXPORT_HISTORY,
+    async (_event, format: 'csv' | 'json', query?: HistoryQueryOptions) => {
+      const safeFmt = format === 'csv' ? 'csv' : 'json';
+      const records = await getHistoryRecords(query);
+      const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+        title: `Export FileForge History (${safeFmt.toUpperCase()})`,
+        defaultPath: `fileforge-history-${new Date().toISOString().slice(0, 10)}.${safeFmt}`,
+        filters: [
+          safeFmt === 'csv'
+            ? { name: 'CSV Spreadsheet', extensions: ['csv'] }
+            : { name: 'JSON File', extensions: ['json'] }
+        ]
+      });
+
+      if (canceled || !filePath) {
+        return { success: false, error: 'Export cancelled' };
+      }
+
+      const content = serializeHistoryRecords(records, safeFmt);
+      fs.writeFileSync(sanitizePath(filePath), content, 'utf-8');
+      return { success: true, filePath: sanitizePath(filePath), count: records.length };
+    }
+  );
+
+  ipcMain.handle(IPC_CHANNELS.BACKUP_HISTORY, async () => {
+    const records = await getHistoryRecords();
+    const { backupsDir } = resolveStoragePaths();
+    const defaultName = `fileforge-history-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+      title: 'Backup FileForge Local History',
+      defaultPath: path.join(backupsDir, defaultName),
+      filters: [{ name: 'FileForge History Backup (JSON)', extensions: ['json'] }]
+    });
+
+    if (canceled || !filePath) {
+      return { success: false, error: 'Backup cancelled' };
+    }
+
+    const content = serializeHistoryRecords(records, 'json');
+    fs.writeFileSync(sanitizePath(filePath), content, 'utf-8');
+    return { success: true, filePath: sanitizePath(filePath), count: records.length };
+  });
+
+  ipcMain.handle(IPC_CHANNELS.RESTORE_HISTORY, async () => {
+    const { backupsDir } = resolveStoragePaths();
+    const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+      title: 'Restore FileForge History Backup',
+      defaultPath: backupsDir,
+      properties: ['openFile'],
+      filters: [{ name: 'FileForge History Backup (JSON)', extensions: ['json'] }]
+    });
+
+    if (canceled || filePaths.length === 0) {
+      return { success: false, error: 'Restore cancelled' };
+    }
+
+    try {
+      const raw = fs.readFileSync(sanitizePath(filePaths[0]), 'utf-8');
+      const res = await restoreHistoryFromJson(raw);
+      return { success: true, importedCount: res.importedCount, totalInBackup: res.totalInBackup };
+    } catch (err: unknown) {
+      return { success: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  });
+
+  // Settings management
+  ipcMain.handle(IPC_CHANNELS.GET_SETTINGS, async () => {
+    return await getAppSettings();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.UPDATE_SETTINGS, async (_event, partial: Partial<AppSettings>) => {
+    return await updateAppSettings(partial || {});
   });
 
   // Conversion job dispatcher
@@ -113,24 +234,89 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     IPC_CHANNELS.START_CONVERSION,
     async (_event, payload: { file: FileItem; targetFormat: string; options?: Record<string, unknown> }) => {
       const jobId = generateJobId();
+      const startedAt = Date.now();
       const { file, targetFormat } = payload;
-      const srcFormat = getFileExtension(file.name);
+      const srcFormat = getFileExtension(file.name) || file.extension || 'unknown';
+      const appVersion = app ? app.getVersion() : '0.3.2';
+      const settingsJson = payload.options ? JSON.stringify(payload.options) : undefined;
 
       // Search engine in registry
       const registry = EngineRegistry.getInstance();
       const engine = registry.findEngineFor(srcFormat, targetFormat);
 
       if (!engine) {
+        const errMsg = `No registered conversion engine supports "${srcFormat.toUpperCase()}" -> "${targetFormat.toUpperCase()}".`;
+        try {
+          await addHistoryRecord({
+            id: jobId,
+            operationName: inferOperationName('unknown', srcFormat, targetFormat),
+            inputFileName: file.name,
+            inputPath: file.path,
+            outputFileName: '',
+            outputPath: '',
+            engineId: 'unmatched',
+            sourceFormat: srcFormat,
+            targetFormat,
+            originalSizeBytes: file.size || 0,
+            outputSizeBytes: 0,
+            durationMs: Date.now() - startedAt,
+            startedAt,
+            completedAt: Date.now(),
+            createdAt: Date.now(),
+            settingsJson,
+            appVersion,
+            status: 'failed',
+            errorMessage: errMsg
+          });
+        } catch (dbErr) {
+          console.error('Failed to record failed conversion history:', dbErr);
+        }
+
         return {
           success: false,
           jobId,
-          error: `No registered conversion engine supports "${srcFormat.toUpperCase()}" -> "${targetFormat.toUpperCase()}".`
+          error: errMsg
         };
       }
+
+      const operationName = inferOperationName(engine.id, srcFormat, targetFormat);
 
       // Start asynchronous conversion
       setTimeout(async () => {
         try {
+          if (cancelledJobs.has(jobId)) {
+            cancelledJobs.delete(jobId);
+            const completedAt = Date.now();
+            await addHistoryRecord({
+              id: jobId,
+              operationName,
+              inputFileName: file.name,
+              inputPath: file.path,
+              outputFileName: '',
+              outputPath: '',
+              engineId: engine.id,
+              sourceFormat: srcFormat,
+              targetFormat,
+              originalSizeBytes: file.size || 0,
+              outputSizeBytes: 0,
+              durationMs: completedAt - startedAt,
+              startedAt,
+              completedAt,
+              createdAt: completedAt,
+              settingsJson,
+              appVersion,
+              status: 'cancelled',
+              errorMessage: 'Cancelled by user'
+            });
+            mainWindow.webContents.send(IPC_CHANNELS.CONVERSION_PROGRESS, {
+              jobId,
+              progress: 0,
+              status: 'Cancelled',
+              error: 'Cancelled by user'
+            });
+            return;
+          }
+
           mainWindow.webContents.send(IPC_CHANNELS.CONVERSION_PROGRESS, {
             jobId,
             progress: 10,
@@ -145,37 +331,72 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
             });
           });
 
-          if (result.success && result.outputPath) {
-            try {
-              await addHistoryRecord({
-                id: jobId,
-                inputFileName: file.name,
-                inputPath: file.path,
-                outputFileName: path.basename(result.outputPath),
-                outputPath: result.outputPath,
-                engineId: engine.id,
-                sourceFormat: srcFormat,
-                targetFormat,
-                originalSizeBytes: file.size,
-                outputSizeBytes: result.outputSizeBytes || 0,
-                durationMs: result.durationMs,
-                createdAt: Date.now(),
-                status: 'success'
-              });
-            } catch (dbErr) {
-              console.error('Failed to record conversion history in SQLite:', dbErr);
-            }
+          const completedAt = Date.now();
+          const wasCancelled = cancelledJobs.delete(jobId);
+          const status = wasCancelled ? 'cancelled' : result.success ? 'success' : 'failed';
+
+          try {
+            await addHistoryRecord({
+              id: jobId,
+              operationName,
+              inputFileName: file.name,
+              inputPath: file.path,
+              outputFileName: result.outputPath ? path.basename(result.outputPath) : '',
+              outputPath: result.outputPath || '',
+              engineId: engine.id,
+              sourceFormat: srcFormat,
+              targetFormat,
+              originalSizeBytes: file.size || 0,
+              outputSizeBytes: result.outputSizeBytes || 0,
+              durationMs: result.durationMs || completedAt - startedAt,
+              startedAt,
+              completedAt,
+              createdAt: completedAt,
+              settingsJson,
+              appVersion,
+              status,
+              errorMessage: wasCancelled ? 'Cancelled by user' : result.error
+            });
+          } catch (dbErr) {
+            console.error('Failed to record conversion history in SQLite:', dbErr);
           }
 
           mainWindow.webContents.send(IPC_CHANNELS.CONVERSION_PROGRESS, {
             jobId,
-            progress: 100,
-            status: result.success ? 'Conversion completed' : 'Conversion failed',
-            error: result.error,
+            progress: result.success ? 100 : 0,
+            status: wasCancelled ? 'Cancelled' : result.success ? 'Conversion completed' : 'Conversion failed',
+            error: wasCancelled ? 'Cancelled by user' : result.error,
             outputPath: result.outputPath
           });
         } catch (err: unknown) {
+          const completedAt = Date.now();
           const errMsg = err instanceof Error ? err.message : String(err);
+          try {
+            await addHistoryRecord({
+              id: jobId,
+              operationName,
+              inputFileName: file.name,
+              inputPath: file.path,
+              outputFileName: '',
+              outputPath: '',
+              engineId: engine.id,
+              sourceFormat: srcFormat,
+              targetFormat,
+              originalSizeBytes: file.size || 0,
+              outputSizeBytes: 0,
+              durationMs: completedAt - startedAt,
+              startedAt,
+              completedAt,
+              createdAt: completedAt,
+              settingsJson,
+              appVersion,
+              status: 'failed',
+              errorMessage: errMsg
+            });
+          } catch {
+            // Ignore secondary DB failure
+          }
+
           mainWindow.webContents.send(IPC_CHANNELS.CONVERSION_PROGRESS, {
             jobId,
             progress: 0,
@@ -189,7 +410,10 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     }
   );
 
-  ipcMain.handle(IPC_CHANNELS.CANCEL_CONVERSION, async () => {
+  ipcMain.handle(IPC_CHANNELS.CANCEL_CONVERSION, async (_event, jobId: string) => {
+    if (jobId) {
+      cancelledJobs.add(jobId);
+    }
     return true;
   });
 

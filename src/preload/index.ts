@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, IpcRendererEvent, webUtils } from 'electron';
-import type { FileForgeAPI, FileItem } from '../shared/types';
+import type { AppSettings, FileForgeAPI, HistoryQueryOptions } from '../shared/types';
 
 // Inlined IPC channel names to ensure zero external chunk dependencies in preload
 const IPC_CHANNELS = {
@@ -7,10 +7,19 @@ const IPC_CHANNELS = {
   SELECT_FILES: 'fileforge:select-files',
   SELECT_OUTPUT_FOLDER: 'fileforge:select-output-folder',
   OPEN_PATH_IN_EXPLORER: 'fileforge:open-path-in-explorer',
+  OPEN_FILE: 'fileforge:open-file',
   GET_ENGINES: 'fileforge:get-engines',
   GET_PRESETS: 'fileforge:get-presets',
   GET_HISTORY: 'fileforge:get-history',
+  GET_HISTORY_STATS: 'fileforge:get-history-stats',
+  DELETE_HISTORY_RECORD: 'fileforge:delete-history-record',
+  DELETE_HISTORY_RECORDS: 'fileforge:delete-history-records',
   CLEAR_HISTORY: 'fileforge:clear-history',
+  EXPORT_HISTORY: 'fileforge:export-history',
+  BACKUP_HISTORY: 'fileforge:backup-history',
+  RESTORE_HISTORY: 'fileforge:restore-history',
+  GET_SETTINGS: 'fileforge:get-settings',
+  UPDATE_SETTINGS: 'fileforge:update-settings',
   START_CONVERSION: 'fileforge:start-conversion',
   CANCEL_CONVERSION: 'fileforge:cancel-conversion',
   CONVERSION_PROGRESS: 'fileforge:conversion-progress',
@@ -22,16 +31,26 @@ const api: FileForgeAPI = {
   selectFiles: (options) => ipcRenderer.invoke(IPC_CHANNELS.SELECT_FILES, options),
   selectOutputFolder: () => ipcRenderer.invoke(IPC_CHANNELS.SELECT_OUTPUT_FOLDER),
   openPathInExplorer: (targetPath) => ipcRenderer.invoke(IPC_CHANNELS.OPEN_PATH_IN_EXPLORER, targetPath),
+  openFile: (targetPath) => ipcRenderer.invoke(IPC_CHANNELS.OPEN_FILE, targetPath),
   getEngines: () => ipcRenderer.invoke(IPC_CHANNELS.GET_ENGINES),
   getPresets: () => ipcRenderer.invoke(IPC_CHANNELS.GET_PRESETS),
-  getHistory: () => ipcRenderer.invoke(IPC_CHANNELS.GET_HISTORY),
+  getHistory: (query?: HistoryQueryOptions) => ipcRenderer.invoke(IPC_CHANNELS.GET_HISTORY, query),
+  getHistoryStats: () => ipcRenderer.invoke(IPC_CHANNELS.GET_HISTORY_STATS),
+  deleteHistoryRecord: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.DELETE_HISTORY_RECORD, id),
+  deleteHistoryRecords: (ids: string[]) => ipcRenderer.invoke(IPC_CHANNELS.DELETE_HISTORY_RECORDS, ids),
   clearHistory: () => ipcRenderer.invoke(IPC_CHANNELS.CLEAR_HISTORY),
+  exportHistory: (format: 'csv' | 'json', query?: HistoryQueryOptions) =>
+    ipcRenderer.invoke(IPC_CHANNELS.EXPORT_HISTORY, format, query),
+  backupHistory: () => ipcRenderer.invoke(IPC_CHANNELS.BACKUP_HISTORY),
+  restoreHistory: () => ipcRenderer.invoke(IPC_CHANNELS.RESTORE_HISTORY),
+  getSettings: () => ipcRenderer.invoke(IPC_CHANNELS.GET_SETTINGS),
+  updateSettings: (partial: Partial<AppSettings>) => ipcRenderer.invoke(IPC_CHANNELS.UPDATE_SETTINGS, partial),
   startConversion: (payload) => ipcRenderer.invoke(IPC_CHANNELS.START_CONVERSION, payload),
   cancelConversion: (jobId) => ipcRenderer.invoke(IPC_CHANNELS.CANCEL_CONVERSION, jobId),
   onConversionProgress: (callback) => {
     const handler = (
       _event: IpcRendererEvent,
-      data: { jobId: string; progress: number; status: string; error?: string }
+      data: { jobId: string; progress: number; status: string; error?: string; outputPath?: string }
     ) => {
       callback(data);
     };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FileItem, HistoryRecord, ModuleId, PresetItem, SystemStats } from '@shared/types';
+import { FileItem, HistoryRecord, HistoryStats, ModuleId, PresetItem, SystemStats } from '@shared/types';
 import { formatFileSize } from '@shared/utils';
 import {
   Zap,
@@ -17,7 +17,10 @@ import {
   Clock,
   Layers,
   Check,
-  XCircle
+  XCircle,
+  Ban,
+  HardDrive,
+  TrendingUp
 } from 'lucide-react';
 
 interface OverviewProps {
@@ -54,29 +57,39 @@ export const Overview: React.FC<OverviewProps> = ({
   const [quickSource, setQuickSource] = useState('PDF');
   const [quickTarget, setQuickTarget] = useState('DOCX');
   const [recentHistory, setRecentHistory] = useState<HistoryRecord[]>([]);
+  const [historyStats, setHistoryStats] = useState<HistoryStats | null>(null);
 
   useEffect(() => {
     let active = true;
-    async function loadRecent() {
-      if (!window.fileForge?.getHistory) return;
+    async function loadDashboardData() {
+      if (!window.fileForge) return;
       try {
-        const records = await window.fileForge.getHistory();
-        if (active && Array.isArray(records)) {
-          setRecentHistory(records);
+        const [records, statsRes] = await Promise.all([
+          window.fileForge.getHistory({ limit: 6 }),
+          window.fileForge.getHistoryStats ? window.fileForge.getHistoryStats() : Promise.resolve(null)
+        ]);
+        if (active) {
+          if (Array.isArray(records)) setRecentHistory(records);
+          if (statsRes) setHistoryStats(statsRes);
         }
       } catch {
         // Ignore history fetch errors in preview
       }
     }
-    loadRecent();
+    loadDashboardData();
     return () => {
       active = false;
     };
   }, [files.length]);
 
-  const completedCount = recentHistory.filter((r) => r.status === 'success').length;
-  const failedCount = recentHistory.filter((r) => r.status === 'failed').length;
+  const totalOps = historyStats?.totalOperations ?? recentHistory.length;
+  const completedCount = historyStats?.successfulOperations ?? recentHistory.filter((r) => r.status === 'success').length;
+  const failedCount = historyStats?.failedOperations ?? recentHistory.filter((r) => r.status === 'failed').length;
+  const cancelledCount = historyStats?.cancelledOperations ?? recentHistory.filter((r) => r.status === 'cancelled').length;
+  const storageSaved = historyStats?.storageSavedBytes ?? 0;
+  const filesEnhanced = historyStats?.filesEnhanced ?? 0;
   const latestItems = recentHistory.slice(0, 5);
+  const maxDaily = Math.max(1, ...(historyStats?.dailySeries.map((d) => d.count) ?? [1]));
 
   const ramUsed = stats ? stats.totalMemoryBytes - stats.freeMemoryBytes : 8 * 1024 * 1024 * 1024;
   const ramTotal = stats ? stats.totalMemoryBytes : 16 * 1024 * 1024 * 1024;
@@ -381,22 +394,27 @@ export const Overview: React.FC<OverviewProps> = ({
                 <tbody className="divide-y divide-slate-100">
                   {latestItems.map((item) => (
                     <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-3 font-medium text-slate-800 truncate max-w-[200px]" title={item.inputFileName}>
+                      <td className="py-3 px-3 font-medium text-slate-800 truncate max-w-[180px]" title={item.inputFileName}>
                         {item.inputFileName}
                       </td>
                       <td className="py-3 px-3">
                         <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-semibold">
-                          {item.sourceFormat.toUpperCase()}
+                          {item.operationName || item.sourceFormat.toUpperCase()}
                         </span>
                       </td>
                       <td className="py-3 px-3 font-semibold text-slate-700 uppercase text-[11px]">
-                        &rarr; {item.targetFormat}
+                        {item.sourceFormat} &rarr; {item.targetFormat}
                       </td>
                       <td className="py-3 px-3">
                         {item.status === 'success' ? (
                           <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
                             <Check className="w-3 h-3" />
                             <span>Completed</span>
+                          </span>
+                        ) : item.status === 'cancelled' ? (
+                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">
+                            <Ban className="w-3 h-3" />
+                            <span>Cancelled</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">
@@ -416,32 +434,84 @@ export const Overview: React.FC<OverviewProps> = ({
           </div>
         </div>
 
-        {/* Quick Stats (1 Col) */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+        {/* Quick Stats & Device Activity (1 Col) */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
           <div>
-            <div className="flex items-center space-x-2 text-slate-900 font-bold text-sm">
-              <Sparkles className="w-4 h-4 text-indigo-600" />
-              <span>Quick Stats</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2 text-slate-900 font-bold text-sm">
+                <TrendingUp className="w-4 h-4 text-indigo-600" />
+                <span>Device Activity Stats</span>
+              </div>
+              <span className="text-[10px] font-semibold text-slate-400">Queue: {files.length}</span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">Your local device processing at a glance.</p>
+            <p className="text-xs text-slate-500 mt-1">Real SQLite metrics from this device only.</p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 mt-4">
-            <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-center">
-              <p className="text-base font-extrabold text-blue-700">{files.length}</p>
-              <p className="text-[10px] text-blue-600 font-medium mt-0.5">In Queue</p>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+              <p className="text-sm font-extrabold text-indigo-700">{totalOps}</p>
+              <p className="text-[10px] text-indigo-600 font-medium">Total Ops</p>
             </div>
-
-            <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-center">
-              <p className="text-base font-extrabold text-emerald-700">{completedCount}</p>
-              <p className="text-[10px] text-emerald-600 font-medium mt-0.5">Completed</p>
+            <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+              <p className="text-sm font-extrabold text-emerald-700">{completedCount}</p>
+              <p className="text-[10px] text-emerald-600 font-medium">Converted ({filesEnhanced} Enh.)</p>
             </div>
-
-            <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-100 text-center">
-              <p className="text-base font-extrabold text-rose-700">{failedCount}</p>
-              <p className="text-[10px] text-rose-600 font-medium mt-0.5">Failed</p>
+            <div className="p-2.5 rounded-xl bg-rose-50/60 border border-rose-100">
+              <p className="text-sm font-extrabold text-rose-700">{failedCount}</p>
+              <p className="text-[10px] text-rose-600 font-medium">Failed ({cancelledCount} Canc.)</p>
+            </div>
+            <div className="p-2.5 rounded-xl bg-purple-50/60 border border-purple-100">
+              <div className="flex items-center space-x-1">
+                <HardDrive className="w-3 h-3 text-purple-600" />
+                <p className="text-sm font-extrabold text-purple-700">{formatFileSize(storageSaved)}</p>
+              </div>
+              <p className="text-[10px] text-purple-600 font-medium">Storage Saved</p>
             </div>
           </div>
+
+          {/* Daily / Weekly / Monthly Breakdown */}
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+            <div>
+              <p className="text-xs font-bold text-slate-800">{historyStats?.dailyCount ?? 0}</p>
+              <p className="text-[10px] text-slate-400">Today</p>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-slate-800">{historyStats?.weeklyCount ?? 0}</p>
+              <p className="text-[10px] text-slate-400">7 Days</p>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-slate-800">{historyStats?.monthlyCount ?? 0}</p>
+              <p className="text-[10px] text-slate-400">30 Days</p>
+            </div>
+          </div>
+
+          {/* 7-Day Activity Mini Chart & Top Tools */}
+          {historyStats && historyStats.dailySeries.length > 0 && (
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="flex items-end justify-between h-10 gap-1">
+                {historyStats.dailySeries.map((day) => (
+                  <div key={day.date} className="flex-1 flex flex-col items-center justify-end h-full" title={`${day.date}: ${day.count} ops`}>
+                    <div
+                      className="w-full rounded-t bg-indigo-500/80 min-h-[2px]"
+                      style={{ height: `${Math.max(8, Math.round((day.count / maxDaily) * 100))}%` }}
+                    />
+                  </div>
+                ))}
+              </div>
+              {historyStats.frequentlyUsedTools.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {historyStats.frequentlyUsedTools.slice(0, 3).map((t) => (
+                    <span
+                      key={`${t.operationName}-${t.engineId}`}
+                      className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium"
+                    >
+                      {t.operationName} ({t.count})
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
