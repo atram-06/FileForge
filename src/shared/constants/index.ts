@@ -21,6 +21,10 @@ export const IPC_CHANNELS = {
   START_CONVERSION: 'fileforge:start-conversion',
   CANCEL_CONVERSION: 'fileforge:cancel-conversion',
   CONVERSION_PROGRESS: 'fileforge:conversion-progress',
+  GET_PDF_INFO: 'fileforge:get-pdf-info',
+  LIST_ARCHIVE: 'fileforge:list-archive',
+  RUN_DEV_UTILITY: 'fileforge:run-dev-utility',
+  CHECK_OUTPUT_EXISTS: 'fileforge:check-output-exists',
   OPEN_EXTERNAL_URL: 'fileforge:open-external-url'
 } as const;
 

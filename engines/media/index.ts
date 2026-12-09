@@ -1,45 +1,42 @@
-import path from 'path';
-import fs from 'fs';
-import { spawn } from 'child_process';
-import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener, getEngineWorkerPath } from '../base';
+import {
+  IConversionEngine,
+  ConversionOptions,
+  ConversionResult,
+  ProgressListener,
+  probePythonModules,
+  resolveOutputPath,
+  runPythonWorker
+} from '../base';
 import { FileItem, EngineInfo } from '../../src/shared/types';
+
+const VIDEO_FORMATS = ['mp4', 'mkv', 'avi', 'webm', 'mov'];
+const AUDIO_FORMATS = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a'];
 
 export class MediaEngine implements IConversionEngine {
   readonly id = 'media-studio-engine';
   readonly name = 'Media Studio Engine';
   readonly category = 'multimedia';
-  readonly supportedInputFormats = [
-    // Video
-    'mp4', 'mkv', 'avi', 'webm', 'mov', 'gif',
-    // Audio
-    'mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a'
-  ];
+  readonly supportedInputFormats = [...VIDEO_FORMATS, 'gif', ...AUDIO_FORMATS];
   readonly supportedOutputFormats = [
-    'mp4', 'mkv', 'webm', 'gif',
-    'mp3', 'wav', 'flac', 'aac', 'ogg'
+    'mp4', 'mkv', 'avi', 'webm', 'mov', 'gif',
+    'mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a',
+    'thumbnail', 'jpg', 'png'
   ];
 
-  async checkDependencies(): Promise<{ available: boolean; status: 'ready' | 'missing'; version?: string }> {
-    return { available: true, status: 'ready', version: 'FFmpeg (Bundled static)' };
+  async checkDependencies() {
+    return probePythonModules(['imageio_ffmpeg'], 'FFmpeg (imageio-ffmpeg)');
   }
 
   canConvert(sourceFormat: string, targetFormat: string): boolean {
     const src = sourceFormat.toLowerCase();
     const dst = targetFormat.toLowerCase();
 
-    const videoFormats = ['mp4', 'mkv', 'avi', 'webm', 'mov'];
-    const audioFormats = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a'];
-
-    // Video to video
-    if (videoFormats.includes(src) && videoFormats.includes(dst)) return true;
-    // Video to GIF
-    if (videoFormats.includes(src) && dst === 'gif') return true;
-    // GIF to Video
-    if (src === 'gif' && videoFormats.includes(dst)) return true;
-    // Video to Audio extraction
-    if (videoFormats.includes(src) && audioFormats.includes(dst)) return true;
-    // Audio to Audio
-    if (audioFormats.includes(src) && audioFormats.includes(dst)) return true;
+    if (VIDEO_FORMATS.includes(src) && VIDEO_FORMATS.includes(dst)) return true;
+    if (VIDEO_FORMATS.includes(src) && dst === 'gif') return true;
+    if (VIDEO_FORMATS.includes(src) && ['thumbnail', 'jpg', 'png'].includes(dst)) return true;
+    if (src === 'gif' && VIDEO_FORMATS.includes(dst)) return true;
+    if (VIDEO_FORMATS.includes(src) && AUDIO_FORMATS.includes(dst)) return true;
+    if (AUDIO_FORMATS.includes(src) && AUDIO_FORMATS.includes(dst)) return true;
 
     return false;
   }
@@ -53,103 +50,64 @@ export class MediaEngine implements IConversionEngine {
     const startTime = Date.now();
     const src = inputFile.extension.toLowerCase();
     const dst = targetFormat.toLowerCase();
-    const outputDir = path.dirname(inputFile.path);
-    const baseName = path.basename(inputFile.path, path.extname(inputFile.path));
-    const scriptPath = getEngineWorkerPath('engines/media/mediaWorker.py');
 
-    let action = 'video_transcode';
-    const videoFormats = ['mp4', 'mkv', 'avi', 'webm', 'mov'];
-    const audioFormats = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a'];
-
-    if (videoFormats.includes(src) && dst === 'gif') {
-      action = 'video_to_gif';
-    } else if (src === 'gif' && videoFormats.includes(dst)) {
-      action = 'gif_to_video';
-    } else if (videoFormats.includes(src) && audioFormats.includes(dst)) {
-      action = 'extract_audio';
-    } else if (audioFormats.includes(src) && audioFormats.includes(dst)) {
-      action = 'audio_convert';
-    } else {
-      action = 'video_compress';
+    if (!this.canConvert(src, dst)) {
+      return {
+        success: false,
+        durationMs: Date.now() - startTime,
+        error: `Unsupported media conversion: ${src.toUpperCase()} -> ${dst.toUpperCase()}`
+      };
     }
 
-    const outputPath = path.join(outputDir, `${baseName}_converted.${dst}`);
+    let action = String(options?.mediaAction || '');
+    let outExt = dst;
+
+    if (!action) {
+      if (VIDEO_FORMATS.includes(src) && ['thumbnail', 'jpg', 'png'].includes(dst)) {
+        action = 'extract_thumbnail';
+        outExt = dst === 'png' ? 'png' : 'jpg';
+      } else if (options?.audioPath && VIDEO_FORMATS.includes(src)) {
+        action = 'merge_av';
+      } else if (VIDEO_FORMATS.includes(src) && dst === 'gif') {
+        action = 'video_to_gif';
+      } else if (src === 'gif' && VIDEO_FORMATS.includes(dst)) {
+        action = 'gif_to_video';
+      } else if (VIDEO_FORMATS.includes(src) && AUDIO_FORMATS.includes(dst)) {
+        action = 'extract_audio';
+      } else if (AUDIO_FORMATS.includes(src) && AUDIO_FORMATS.includes(dst)) {
+        action = options?.normalize ? 'audio_normalize' : 'audio_convert';
+      } else {
+        action = options?.compress ? 'video_compress' : 'video_transcode';
+      }
+    } else if (action === 'extract_thumbnail' && dst === 'thumbnail') {
+      outExt = 'jpg';
+    }
+
+    const outputPath = resolveOutputPath(inputFile.path, '_converted', outExt, options);
     const optionsJson = JSON.stringify(options || {});
 
-    return new Promise((resolve) => {
-      const proc = spawn('python', [scriptPath, action, inputFile.path, outputPath, optionsJson]);
-      let resultData: { success: boolean; outputPath?: string; outputSize?: number; error?: string } | null = null;
-      let stderrText = '';
-
-      proc.stdout.on('data', (chunk) => {
-        const text = chunk.toString();
-        const lines = text.split('\n');
-        for (const line of lines) {
-          if (line.startsWith('PROGRESS:')) {
-            try {
-              const data = JSON.parse(line.replace('PROGRESS:', ''));
-              if (onProgress) {
-                onProgress(data.progress, data.stage);
-              }
-            } catch {}
-          } else if (line.startsWith('RESULT:')) {
-            try {
-              resultData = JSON.parse(line.replace('RESULT:', ''));
-            } catch {}
-          }
-        }
-      });
-
-      proc.stderr.on('data', (chunk) => {
-        stderrText += chunk.toString();
-      });
-
-      proc.on('close', (code) => {
-        const duration = Date.now() - startTime;
-        if (code === 0 && resultData && resultData.success) {
-          const finalPath = resultData.outputPath || outputPath;
-          let finalSize = resultData.outputSize || 0;
-          if (!finalSize && fs.existsSync(finalPath)) {
-            try {
-              finalSize = fs.statSync(finalPath).size;
-            } catch {
-              finalSize = 0;
-            }
-          }
-          resolve({
-            success: true,
-            outputPath: finalPath,
-            outputSizeBytes: finalSize,
-            durationMs: duration
-          });
-        } else {
-          resolve({
-            success: false,
-            durationMs: duration,
-            error: resultData?.error || stderrText || `FFmpeg task failed with exit code ${code}`
-          });
-        }
-      });
-
-      proc.on('error', (err) => {
-        resolve({
-          success: false,
-          durationMs: Date.now() - startTime,
-          error: `Failed to spawn media worker: ${err.message}`
-        });
-      });
-    });
+    return runPythonWorker(
+      'engines/media/mediaWorker.py',
+      [action, inputFile.path, outputPath, optionsJson],
+      startTime,
+      outputPath,
+      options,
+      onProgress
+    );
   }
 
   async getInfo(): Promise<EngineInfo> {
+    const deps = await this.checkDependencies();
     return {
       id: this.id,
       name: this.name,
       category: this.category,
       supportedInputFormats: [...this.supportedInputFormats],
       supportedOutputFormats: [...this.supportedOutputFormats],
-      isAvailable: true,
-      dependencyStatus: 'ready'
+      isAvailable: deps.available,
+      version: deps.version,
+      dependencyStatus: deps.status,
+      dependencyMessage: deps.message
     };
   }
 }

@@ -60,3 +60,18 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Tests Executed:** `npm run typecheck`, `npm test` (11 files, 42/42 passed), `npm run build` (passed).
 - **Offline Status:** 100% offline.
 - **Remaining Limitations:** v0.3.3 engine repairs (document/PDF/image/media/archive/developer/batch) and live process kill cancellation are next.
+
+### v0.3.3 — Complete Functional Stability Update
+- **Features Implemented:**
+  - `engines/base.ts`: Unified `runPythonWorker`, `resolveOutputPath`, `probePythonModules`, and real `AbortSignal` process tree cancellation.
+  - `engines/documents/`: Full Document matrix (`PDF<->DOCX`, `PDF->TXT`, `TXT<->PDF`, `TXT<->DOCX`, `DOCX->TXT`, `MD->PDF/DOCX`, `HTML->PDF`, `PPTX->PDF`, `CSV<->XLSX`, `XLSX/CSV->PDF`) via PyMuPDF `Story` + `python-docx` + `pandas`.
+  - `engines/pdf/` & `PDFStudioView.tsx`: Multi-file merge with reordering & page counts, split modes (`every_page`, `every_n`, `range`, `extract_pages`, `custom_ranges`), page validation, delete/rearrange/duplicate pages, extract images/text/tables, edit metadata, AES-256 protect & password-verified unlock, 2-Up/4-Up grayscale print optimize, and page preview thumbnails.
+  - `engines/images/`: SVG rasterization, TIFF/GIF/ICO/WEBP/JPG/PNG/BMP, resize, aspect ratio, crop, rotate, flip, EXIF removal, multi-image PDF, PDF-to-images.
+  - `engines/media/`: Live FFmpeg progress, trim, resolution scale, CRF/bitrate, loudness normalization, thumbnail extraction, A/V merge, codec error reporting.
+  - `engines/archives/`: Fixed `.gz`/`.tar.gz`, added preview & selective extract, compression levels, `os.path.commonpath` traversal defense, symlink block, zip-bomb defense.
+  - `engines/developer/` & `DeveloperStudioView.tsx`: Fixed `yaml<->xml`, `defusedxml`, inline JSON/XML/YAML formatters/validators, Base64/URL, Code-to-PDF, SHA-256/512/MD5 verification.
+  - `BatchProcessingView.tsx`, `UniversalConverterView.tsx`, `GenericStudioView.tsx`, `Header.tsx`, `Sidebar.tsx`, `App.tsx`: Full UI/options wiring, batch queue pause/resume/cancel/retry, output destination picker.
+- **Bugs Fixed:** `BUG-006` through `BUG-016`.
+- **Tests Executed:** `npm run typecheck`, `npm test` (12 files, 49/49 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
+- **Offline Status:** 100% offline.
+- **Remaining Limitations:** Next milestone is `v0.3.4 — Offline Image Enhancement Studio`.

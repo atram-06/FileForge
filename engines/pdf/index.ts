@@ -1,8 +1,44 @@
-import path from 'path';
-import fs from 'fs';
-import { spawn } from 'child_process';
-import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener, getEngineWorkerPath } from '../base';
+import {
+  IConversionEngine,
+  ConversionOptions,
+  ConversionResult,
+  ProgressListener,
+  probePythonModules,
+  resolveOutputPath,
+  runPythonWorker
+} from '../base';
 import { FileItem, EngineInfo } from '../../src/shared/types';
+
+const VALID_PDF_ACTIONS = [
+  'merged-pdf',
+  'merge',
+  'split-pdf',
+  'split',
+  'compressed-pdf',
+  'compress',
+  'watermarked-pdf',
+  'watermark',
+  'numbered-pdf',
+  'page-numbers',
+  'rotated-pdf',
+  'rotate',
+  'print-optimized-pdf',
+  'print-optimize',
+  'delete-pages',
+  'rearrange',
+  'duplicate-pages',
+  'extracted-images',
+  'extract-images',
+  'extract-text',
+  'extracted-tables',
+  'extract-tables',
+  'edit-metadata',
+  'protect',
+  'unlock',
+  'xlsx',
+  'csv',
+  'txt'
+];
 
 export class PdfEngine implements IConversionEngine {
   readonly id = 'pdf-studio-engine';
@@ -17,47 +53,31 @@ export class PdfEngine implements IConversionEngine {
     'numbered-pdf',
     'rotated-pdf',
     'print-optimized-pdf',
+    'delete-pages',
+    'rearrange',
+    'duplicate-pages',
     'extracted-images',
+    'extract-text',
     'extracted-tables',
+    'edit-metadata',
+    'protect',
+    'unlock',
     'pdf',
     'xlsx',
-    'csv'
+    'csv',
+    'txt'
   ];
 
-  async checkDependencies(): Promise<{ available: boolean; status: 'ready' | 'missing'; version?: string }> {
-    return { available: true, status: 'ready', version: 'PyMuPDF + pandas + openpyxl' };
+  async checkDependencies() {
+    return probePythonModules(['fitz', 'pandas', 'openpyxl'], 'PyMuPDF + pandas + openpyxl');
   }
 
   canConvert(sourceFormat: string, targetFormat: string): boolean {
     const src = sourceFormat.toLowerCase();
     const dst = targetFormat.toLowerCase();
 
-    if (src === 'pdf') {
-      const validActions = [
-        'merged-pdf',
-        'merge',
-        'split-pdf',
-        'split',
-        'compressed-pdf',
-        'compress',
-        'watermarked-pdf',
-        'watermark',
-        'numbered-pdf',
-        'page-numbers',
-        'rotated-pdf',
-        'rotate',
-        'print-optimized-pdf',
-        'print-optimize',
-        'extracted-images',
-        'extracted-tables',
-        'xlsx',
-        'csv'
-      ];
-      if (validActions.includes(dst)) return true;
-    }
-
+    if (src === 'pdf' && VALID_PDF_ACTIONS.includes(dst)) return true;
     if ((src === 'xlsx' || src === 'csv') && dst === 'pdf') return true;
-
     return false;
   }
 
@@ -68,131 +88,118 @@ export class PdfEngine implements IConversionEngine {
     onProgress?: ProgressListener
   ): Promise<ConversionResult> {
     const startTime = Date.now();
-    const outputDir = path.dirname(inputFile.path);
-    const baseName = path.basename(inputFile.path, path.extname(inputFile.path));
-    const scriptPath = getEngineWorkerPath('engines/pdf/pdfWorker.py');
-
-    let action = 'compress';
+    const src = inputFile.extension.toLowerCase();
     const dst = targetFormat.toLowerCase();
-    let expectedOutput = path.join(outputDir, `${baseName}_compressed.pdf`);
+
+    // Properly handle spreadsheet -> PDF if routed through PdfEngine
+    if ((src === 'xlsx' || src === 'csv') && dst === 'pdf') {
+      const outPath = resolveOutputPath(inputFile.path, '_converted', 'pdf', options);
+      return runPythonWorker(
+        'engines/documents/documentWorker.py',
+        ['excel_to_pdf', inputFile.path, outPath],
+        startTime,
+        outPath,
+        options,
+        onProgress
+      );
+    }
+
+    let expectedOutput = '';
     let args: string[] = [];
 
     if (dst.includes('merge')) {
-      action = 'merge';
-      expectedOutput = path.join(outputDir, `${baseName}_merged.pdf`);
-      args = [action, JSON.stringify([inputFile.path]), expectedOutput];
+      expectedOutput = resolveOutputPath(inputFile.path, '_merged', 'pdf', options);
+      const inputPaths = Array.isArray(options?.inputPaths) && options.inputPaths.length > 0
+        ? (options.inputPaths as string[])
+        : [inputFile.path];
+      args = ['merge', JSON.stringify(inputPaths), expectedOutput];
     } else if (dst.includes('split')) {
-      action = 'split';
-      expectedOutput = path.join(outputDir, `${baseName}_split`);
-      args = [action, inputFile.path, expectedOutput, 'every_page'];
+      expectedOutput = resolveOutputPath(inputFile.path, '_split', '', options);
+      const splitMode = String(options?.splitMode || 'every_page');
+      const pageRange = String(options?.pageRange || '');
+      const splitEveryN = String(options?.splitEveryN || 2);
+      args = ['split', inputFile.path, expectedOutput, splitMode, pageRange, splitEveryN];
     } else if (dst.includes('watermark')) {
-      action = 'watermark';
-      expectedOutput = path.join(outputDir, `${baseName}_watermarked.pdf`);
+      expectedOutput = resolveOutputPath(inputFile.path, '_watermarked', 'pdf', options);
       const text = String(options?.watermarkText || 'CONFIDENTIAL');
-      args = [action, inputFile.path, expectedOutput, text];
+      const opacity = String(options?.opacity ?? 0.3);
+      args = ['watermark', inputFile.path, expectedOutput, text, opacity];
     } else if (dst.includes('number')) {
-      action = 'page_numbers';
-      expectedOutput = path.join(outputDir, `${baseName}_numbered.pdf`);
-      args = [action, inputFile.path, expectedOutput];
+      expectedOutput = resolveOutputPath(inputFile.path, '_numbered', 'pdf', options);
+      const position = String(options?.position || 'bottom-right');
+      args = ['page_numbers', inputFile.path, expectedOutput, position];
     } else if (dst.includes('rotate')) {
-      action = 'rotate';
-      expectedOutput = path.join(outputDir, `${baseName}_rotated.pdf`);
+      expectedOutput = resolveOutputPath(inputFile.path, '_rotated', 'pdf', options);
       const deg = String(options?.rotateDegrees || 90);
-      args = [action, inputFile.path, expectedOutput, deg];
+      const pageRange = String(options?.pageRange || '');
+      args = ['rotate', inputFile.path, expectedOutput, deg, pageRange];
+    } else if (dst === 'delete-pages') {
+      expectedOutput = resolveOutputPath(inputFile.path, '_trimmed', 'pdf', options);
+      args = ['delete_pages', inputFile.path, expectedOutput, String(options?.pageRange || '')];
+    } else if (dst === 'rearrange') {
+      expectedOutput = resolveOutputPath(inputFile.path, '_rearranged', 'pdf', options);
+      args = ['rearrange', inputFile.path, expectedOutput, String(options?.pageRange || '')];
+    } else if (dst === 'duplicate-pages') {
+      expectedOutput = resolveOutputPath(inputFile.path, '_duplicated', 'pdf', options);
+      args = ['duplicate_pages', inputFile.path, expectedOutput, String(options?.pageRange || '1')];
     } else if (dst.includes('image')) {
-      action = 'extract_images';
-      expectedOutput = path.join(outputDir, `${baseName}_extracted_images`);
-      args = [action, inputFile.path, expectedOutput];
+      expectedOutput = resolveOutputPath(inputFile.path, '_extracted_images', '', options);
+      args = ['extract_images', inputFile.path, expectedOutput];
+    } else if (dst === 'extract-text' || dst === 'txt') {
+      expectedOutput = resolveOutputPath(inputFile.path, '_text', 'txt', options);
+      args = ['extract_text', inputFile.path, expectedOutput];
     } else if (dst.includes('table') || dst === 'xlsx' || dst === 'csv') {
-      action = 'extract_tables';
       const ext = dst === 'xlsx' ? 'xlsx' : 'csv';
-      expectedOutput = path.join(outputDir, `${baseName}_tables.${ext}`);
-      args = [action, inputFile.path, expectedOutput];
+      expectedOutput = resolveOutputPath(inputFile.path, '_tables', ext, options);
+      args = ['extract_tables', inputFile.path, expectedOutput];
+    } else if (dst === 'edit-metadata') {
+      expectedOutput = resolveOutputPath(inputFile.path, '_metadata', 'pdf', options);
+      args = ['edit_metadata', inputFile.path, expectedOutput, JSON.stringify(options?.metadata || {})];
+    } else if (dst === 'protect') {
+      expectedOutput = resolveOutputPath(inputFile.path, '_protected', 'pdf', options);
+      args = ['protect', inputFile.path, expectedOutput, String(options?.password || '')];
+    } else if (dst === 'unlock') {
+      expectedOutput = resolveOutputPath(inputFile.path, '_unlocked', 'pdf', options);
+      args = ['unlock', inputFile.path, expectedOutput, String(options?.password || '')];
     } else if (dst.includes('print')) {
-      action = 'print_optimize';
-      expectedOutput = path.join(outputDir, `${baseName}_study_print.pdf`);
-      args = [action, inputFile.path, expectedOutput];
+      expectedOutput = resolveOutputPath(inputFile.path, '_study_print', 'pdf', options);
+      const nup = String(options?.nup || 2);
+      const grayscale = options?.grayscale !== false ? 'true' : 'false';
+      args = ['print_optimize', inputFile.path, expectedOutput, nup, grayscale];
+    } else if (dst.includes('compress')) {
+      expectedOutput = resolveOutputPath(inputFile.path, '_compressed', 'pdf', options);
+      const profile = String(options?.profile || 'balanced');
+      args = ['compress', inputFile.path, expectedOutput, profile];
     } else {
-      // Default compress
-      action = 'compress';
-      expectedOutput = path.join(outputDir, `${baseName}_compressed.pdf`);
-      args = [action, inputFile.path, expectedOutput];
+      return {
+        success: false,
+        durationMs: Date.now() - startTime,
+        error: `Unsupported PDF operation: ${targetFormat}`
+      };
     }
 
-    return new Promise((resolve) => {
-      const proc = spawn('python', [scriptPath, ...args]);
-      let resultData: { success: boolean; outputPath?: string; outputSize?: number; error?: string } | null = null;
-      let stderrText = '';
-
-      proc.stdout.on('data', (chunk) => {
-        const text = chunk.toString();
-        const lines = text.split('\n');
-        for (const line of lines) {
-          if (line.startsWith('PROGRESS:')) {
-            try {
-              const data = JSON.parse(line.replace('PROGRESS:', ''));
-              if (onProgress) {
-                onProgress(data.progress, data.stage);
-              }
-            } catch {}
-          } else if (line.startsWith('RESULT:')) {
-            try {
-              resultData = JSON.parse(line.replace('RESULT:', ''));
-            } catch {}
-          }
-        }
-      });
-
-      proc.stderr.on('data', (chunk) => {
-        stderrText += chunk.toString();
-      });
-
-      proc.on('close', (code) => {
-        const duration = Date.now() - startTime;
-        if (code === 0 && resultData && resultData.success) {
-          const finalPath = resultData.outputPath || expectedOutput;
-          let finalSize = resultData.outputSize || 0;
-          if (!finalSize && fs.existsSync(finalPath)) {
-            try {
-              finalSize = fs.statSync(finalPath).size;
-            } catch {
-              finalSize = 0;
-            }
-          }
-          resolve({
-            success: true,
-            outputPath: finalPath,
-            outputSizeBytes: finalSize,
-            durationMs: duration
-          });
-        } else {
-          resolve({
-            success: false,
-            durationMs: duration,
-            error: resultData?.error || stderrText || `PDF action failed with exit code ${code}`
-          });
-        }
-      });
-
-      proc.on('error', (err) => {
-        resolve({
-          success: false,
-          durationMs: Date.now() - startTime,
-          error: `Failed to spawn Python process: ${err.message}`
-        });
-      });
-    });
+    return runPythonWorker(
+      'engines/pdf/pdfWorker.py',
+      args,
+      startTime,
+      expectedOutput,
+      options,
+      onProgress
+    );
   }
 
   async getInfo(): Promise<EngineInfo> {
+    const deps = await this.checkDependencies();
     return {
       id: this.id,
       name: this.name,
       category: this.category,
       supportedInputFormats: [...this.supportedInputFormats],
       supportedOutputFormats: [...this.supportedOutputFormats],
-      isAvailable: true,
-      dependencyStatus: 'ready'
+      isAvailable: deps.available,
+      version: deps.version,
+      dependencyStatus: deps.status,
+      dependencyMessage: deps.message
     };
   }
 }

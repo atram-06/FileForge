@@ -1,6 +1,7 @@
 export type ModuleId =
   | 'home'
   | 'universal-converter'
+  | 'batch'
   | 'documents'
   | 'pdf-tools'
   | 'images'
@@ -163,6 +164,31 @@ export interface AppSettings {
   language?: string;
 }
 
+export interface PdfInfoResult {
+  success: boolean;
+  pageCount?: number;
+  isEncrypted?: boolean;
+  metadata?: Record<string, string>;
+  previews?: Array<{ page: number; dataUrl: string; width: number; height: number }>;
+  error?: string;
+}
+
+export interface ArchiveEntryInfo {
+  name: string;
+  size: number;
+  compressedSize: number;
+  isDir: boolean;
+}
+
+export interface DevUtilityResult {
+  success: boolean;
+  valid?: boolean;
+  output?: string;
+  matchedAlgorithm?: string | null;
+  hashes?: { file: string; size_bytes: number; sha256: string; sha512: string; md5: string };
+  error?: string;
+}
+
 export interface FileForgeAPI {
   getSystemStats: () => Promise<SystemStats>;
   selectFiles: (options?: { allowMultiple?: boolean; filters?: { name: string; extensions: string[] }[] }) => Promise<FileItem[]>;
@@ -183,7 +209,11 @@ export interface FileForgeAPI {
   updateSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   startConversion: (job: { file: FileItem; targetFormat: string; options?: Record<string, unknown> }) => Promise<{ success: boolean; jobId: string; error?: string }>;
   cancelConversion: (jobId: string) => Promise<boolean>;
-  onConversionProgress: (callback: (data: { jobId: string; progress: number; status: string; error?: string; outputPath?: string }) => void) => () => void;
+  onConversionProgress: (callback: (data: { jobId: string; progress: number; status: string; error?: string; outputPath?: string; outputFiles?: string[]; cancelled?: boolean }) => void) => () => void;
+  getPdfInfo: (filePath: string, maxPages?: number) => Promise<PdfInfoResult>;
+  listArchive: (filePath: string) => Promise<{ success: boolean; entries?: ArchiveEntryInfo[]; error?: string }>;
+  runDevUtility: (action: string, content: string, extra?: string) => Promise<DevUtilityResult>;
+  checkOutputExists: (targetPath: string) => Promise<boolean>;
   openExternalUrl: (url: string) => Promise<void>;
   getPathForFile?: (file: File) => string;
 }

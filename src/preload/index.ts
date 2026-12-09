@@ -23,6 +23,10 @@ const IPC_CHANNELS = {
   START_CONVERSION: 'fileforge:start-conversion',
   CANCEL_CONVERSION: 'fileforge:cancel-conversion',
   CONVERSION_PROGRESS: 'fileforge:conversion-progress',
+  GET_PDF_INFO: 'fileforge:get-pdf-info',
+  LIST_ARCHIVE: 'fileforge:list-archive',
+  RUN_DEV_UTILITY: 'fileforge:run-dev-utility',
+  CHECK_OUTPUT_EXISTS: 'fileforge:check-output-exists',
   OPEN_EXTERNAL_URL: 'fileforge:open-external-url'
 } as const;
 
@@ -50,7 +54,7 @@ const api: FileForgeAPI = {
   onConversionProgress: (callback) => {
     const handler = (
       _event: IpcRendererEvent,
-      data: { jobId: string; progress: number; status: string; error?: string; outputPath?: string }
+      data: { jobId: string; progress: number; status: string; error?: string; outputPath?: string; outputFiles?: string[]; cancelled?: boolean }
     ) => {
       callback(data);
     };
@@ -59,6 +63,12 @@ const api: FileForgeAPI = {
       ipcRenderer.removeListener(IPC_CHANNELS.CONVERSION_PROGRESS, handler);
     };
   },
+  getPdfInfo: (filePath: string, maxPages?: number) =>
+    ipcRenderer.invoke(IPC_CHANNELS.GET_PDF_INFO, filePath, maxPages),
+  listArchive: (filePath: string) => ipcRenderer.invoke(IPC_CHANNELS.LIST_ARCHIVE, filePath),
+  runDevUtility: (action: string, content: string, extra?: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RUN_DEV_UTILITY, action, content, extra),
+  checkOutputExists: (targetPath: string) => ipcRenderer.invoke(IPC_CHANNELS.CHECK_OUTPUT_EXISTS, targetPath),
   openExternalUrl: (url: string) => ipcRenderer.invoke(IPC_CHANNELS.OPEN_EXTERNAL_URL, url),
   getPathForFile: (file: File) => {
     try {

@@ -10,11 +10,13 @@ interface HeaderProps {
   onSelectFiles: () => void;
   stats: SystemStats | null;
   onOpenSettings?: () => void;
+  onOpenHistory?: () => void;
 }
 
 const MODULE_TITLES: Record<string, string> = {
   home: 'Home',
   'universal-converter': 'Universal Converter',
+  batch: 'Batch Processing',
   documents: 'Document Studio',
   'pdf-tools': 'PDF Studio',
   images: 'Image Studio',
@@ -37,7 +39,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchChange,
   onSelectFiles,
   stats,
-  onOpenSettings
+  onOpenSettings,
+  onOpenHistory
 }) => {
   const currentTitle = MODULE_TITLES[activeModule] || 'Studio';
 
@@ -95,8 +98,10 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Secondary Icons */}
         <button
-          className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-          title="Notifications"
+          type="button"
+          onClick={onOpenHistory}
+          className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+          title="Activity & Notifications"
         >
           <Bell className="w-4 h-4" />
         </button>

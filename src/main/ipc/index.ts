@@ -2,11 +2,13 @@ import { app, ipcMain, dialog, shell, BrowserWindow } from 'electron';
 import os from 'os';
 import path from 'path';
 import fs from 'fs';
+import { spawn } from 'child_process';
 import { IPC_CHANNELS } from '../../shared/constants';
 import { AppSettings, FileItem, HistoryQueryOptions, SystemStats } from '../../shared/types';
 import { getFileExtension, sanitizePath, generateJobId } from '../../shared/utils';
 import { FormatDetector } from '../../../engines/formatDetector';
 import { EngineRegistry } from '../../../engines/registry';
+import { getEngineWorkerPath } from '../../../engines/base';
 import {
   addHistoryRecord,
   clearAllHistory,
@@ -23,7 +25,39 @@ import {
 } from '../db';
 import { resolveStoragePaths } from '../storage/paths';
 
-const cancelledJobs = new Set<string>();
+const activeControllers = new Map<string, AbortController>();
+
+function runWorkerJsonCommand(scriptSubpath: string, args: string[]): Promise<Record<string, unknown>> {
+  return new Promise((resolve) => {
+    const scriptPath = getEngineWorkerPath(scriptSubpath);
+    const proc = spawn('python', [scriptPath, ...args], { windowsHide: true });
+    let out = '';
+    let err = '';
+    proc.stdout.on('data', (c) => {
+      out += c.toString();
+    });
+    proc.stderr.on('data', (c) => {
+      err += c.toString();
+    });
+    proc.on('close', () => {
+      const lines = out.split('\n').map((l) => l.trim()).filter(Boolean);
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].startsWith('RESULT:')) {
+          try {
+            resolve(JSON.parse(lines[i].replace('RESULT:', '')) as Record<string, unknown>);
+            return;
+          } catch {
+            // Fall through
+          }
+        }
+      }
+      resolve({ success: false, error: err.trim() || 'Worker command returned no result' });
+    });
+    proc.on('error', (e) => {
+      resolve({ success: false, error: e.message });
+    });
+  });
+}
 
 export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   // System stats handler
@@ -280,12 +314,14 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
       }
 
       const operationName = inferOperationName(engine.id, srcFormat, targetFormat);
+      const controller = new AbortController();
+      activeControllers.set(jobId, controller);
 
       // Start asynchronous conversion
       setTimeout(async () => {
         try {
-          if (cancelledJobs.has(jobId)) {
-            cancelledJobs.delete(jobId);
+          if (controller.signal.aborted) {
+            activeControllers.delete(jobId);
             const completedAt = Date.now();
             await addHistoryRecord({
               id: jobId,
@@ -312,6 +348,7 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
               jobId,
               progress: 0,
               status: 'Cancelled',
+              cancelled: true,
               error: 'Cancelled by user'
             });
             return;
@@ -323,16 +360,22 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
             status: 'Initializing local engine...'
           });
 
-          const result = await engine.convert(file, targetFormat, payload.options, (progress, stage) => {
-            mainWindow.webContents.send(IPC_CHANNELS.CONVERSION_PROGRESS, {
-              jobId,
-              progress,
-              status: stage
-            });
-          });
+          const result = await engine.convert(
+            file,
+            targetFormat,
+            { ...(payload.options || {}), abortSignal: controller.signal },
+            (progress, stage) => {
+              mainWindow.webContents.send(IPC_CHANNELS.CONVERSION_PROGRESS, {
+                jobId,
+                progress,
+                status: stage
+              });
+            }
+          );
 
+          activeControllers.delete(jobId);
           const completedAt = Date.now();
-          const wasCancelled = cancelledJobs.delete(jobId);
+          const wasCancelled = Boolean(result.cancelled || controller.signal.aborted);
           const status = wasCancelled ? 'cancelled' : result.success ? 'success' : 'failed';
 
           try {
@@ -365,10 +408,13 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
             jobId,
             progress: result.success ? 100 : 0,
             status: wasCancelled ? 'Cancelled' : result.success ? 'Conversion completed' : 'Conversion failed',
+            cancelled: wasCancelled,
             error: wasCancelled ? 'Cancelled by user' : result.error,
-            outputPath: result.outputPath
+            outputPath: result.outputPath,
+            outputFiles: result.outputFiles
           });
         } catch (err: unknown) {
+          activeControllers.delete(jobId);
           const completedAt = Date.now();
           const errMsg = err instanceof Error ? err.message : String(err);
           try {
@@ -404,17 +450,44 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
             error: errMsg
           });
         }
-      }, 50);
+      }, 30);
 
       return { success: true, jobId };
     }
   );
 
   ipcMain.handle(IPC_CHANNELS.CANCEL_CONVERSION, async (_event, jobId: string) => {
-    if (jobId) {
-      cancelledJobs.add(jobId);
+    const controller = activeControllers.get(jobId);
+    if (controller) {
+      controller.abort();
+      return true;
     }
-    return true;
+    return false;
+  });
+
+  ipcMain.handle(IPC_CHANNELS.GET_PDF_INFO, async (_event, filePath: string, maxPages = 12) => {
+    if (!filePath || typeof filePath !== 'string') return { success: false, error: 'Invalid PDF path' };
+    const safePath = sanitizePath(filePath);
+    if (!fs.existsSync(safePath)) return { success: false, error: 'PDF file not found' };
+    return await runWorkerJsonCommand('engines/pdf/pdfWorker.py', ['info', safePath, String(maxPages)]);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.LIST_ARCHIVE, async (_event, filePath: string) => {
+    if (!filePath || typeof filePath !== 'string') return { success: false, error: 'Invalid archive path' };
+    const safePath = sanitizePath(filePath);
+    if (!fs.existsSync(safePath)) return { success: false, error: 'Archive file not found' };
+    return await runWorkerJsonCommand('engines/archives/archiveWorker.py', ['list', safePath]);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.RUN_DEV_UTILITY, async (_event, action: string, content: string, extra?: string) => {
+    if (!action || typeof action !== 'string') return { success: false, error: 'Invalid utility action' };
+    const payload = JSON.stringify({ content: content ?? '', extra: extra ?? '' });
+    return await runWorkerJsonCommand('engines/developer/devWorker.py', ['inline', action, payload]);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CHECK_OUTPUT_EXISTS, async (_event, targetPath: string) => {
+    if (!targetPath || typeof targetPath !== 'string') return false;
+    return fs.existsSync(sanitizePath(targetPath));
   });
 
   ipcMain.handle(IPC_CHANNELS.OPEN_EXTERNAL_URL, async (_event, url: string) => {

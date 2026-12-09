@@ -1,0 +1,14 @@
+# FileForge Offline Capabilities Matrix
+
+Every conversion, manipulation, and history operation listed below executes **100% locally** on your device with zero internet access required.
+
+| Studio / Subsystem | Offline Capabilities | Network Required? |
+| :--- | :--- | :--- |
+| **Document Studio** | PDF↔DOCX, PDF→TXT, TXT↔PDF, TXT→DOCX, DOCX→TXT, MD→PDF/DOCX, HTML→PDF, CSV↔XLSX, XLSX/CSV→PDF, PPTX→PDF | **No** |
+| **PDF Studio** | Merge, Split (every page, N pages, custom ranges, extract), Compress, Rotate, Watermark, Page Numbers, Delete/Rearrange/Duplicate Pages, Extract Images/Text/Tables, Edit Metadata, AES-256 Protect & Unlock, 2-Up/4-Up Print Optimize, Page Previews | **No** |
+| **Image Studio** | JPG, PNG, WEBP, BMP, TIFF, GIF, ICO, SVG rasterization, Resize, Crop, Rotate, Flip, Quality, EXIF/Metadata removal, Multi-image PDF, PDF→Images | **No** |
+| **Audio & Video Studio** | FFmpeg transcoding, CRF compression, resolution scaling, trimming, audio extraction, bitrate adjustment, loudness normalization, thumbnail extraction, A/V merge | **No** |
+| **Archive Studio** | ZIP, TAR, GZ, TAR.GZ creation, archive preview, selective extraction, path traversal & zip-bomb defenses | **No** |
+| **Developer Studio** | JSON/XML/YAML/CSV conversions, formatters & validators, Base64 & URL encode/decode, Code-to-PDF, SHA-256/SHA-512/MD5 generation & verification | **No** |
+| **Batch Processing** | Multi-file queue, pause/resume, cancel, retry, custom destination, duplicate-safe naming | **No** |
+| **Local History & Settings** | Device-local SQLite tracking, search/filter/sort, CSV/JSON export, manual backup/restore, retention & privacy controls | **No** |

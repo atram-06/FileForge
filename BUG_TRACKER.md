@@ -5,23 +5,21 @@
 ### Privacy, Git & Storage
 *(All v0.3.1 privacy & device isolation bugs resolved; see Resolved Issues below.)*
 
-### Engines & Functional Bugs
-- **BUG-006 (High / DocumentEngine):** `canConvert('txt', 'docx')` returns `true` but `convert()` has no `txt_to_docx` handler and fails.
-- **BUG-007 (High / PdfEngine):** `PdfEngine.canConvert('xlsx', 'pdf')` and `canConvert('csv', 'pdf')` return `true`, but `PdfEngine.convert()` defaults to `compress`, attempting to open `.xlsx`/`.csv` with `fitz.open()` and crashing.
-- **BUG-008 (High / PdfEngine):** `PdfEngine.convert()` for `merge` passes only `[inputFile.path]` (1 file), making multi-file merge impossible through the engine interface.
-- **BUG-009 (High / ArchiveEngine):** `ArchiveEngine.convert()` routes `gz` output to `.zip` format; `7z` is listed as supported but unsupported in `archiveWorker.py`.
-- **BUG-010 (High / ArchiveEngine Security):** `safe_extract_archive()` in `archiveWorker.py` uses `target_path.startswith(real_out_dir)` without `os.path.commonpath` or symlink checks.
-- **BUG-011 (High / DeveloperEngine):** `canConvert('yaml', 'xml')` and `canConvert('xml', 'yaml')` return `true`, but `convert()` falls through to `json_to_yaml`; `xml.etree.ElementTree` is used instead of `defusedxml`.
-- **BUG-012 (Medium / Engines):** All 6 engines' `checkDependencies()` return hardcoded `ready` without checking Python or FFmpeg availability.
-- **BUG-013 (High / IPC & Cancellation):** `CANCEL_CONVERSION` IPC handler is a no-op stub (`return true`) and never terminates active worker processes; failed/cancelled operations are not saved to SQLite history.
-
-### UI & Non-Functional Controls
-- **BUG-016 (High / Studio Controls):** `UniversalConverterView.tsx` and `GenericStudioView.tsx` option toggles/tabs (`profile`, `preserveLayout`, `extractImages`, `activeTab`, `mergeOutput`) are disconnected from conversion execution; `OCRStudioView` runs plain `txt` conversion instead of OCR.
-- **BUG-017 (Medium / Navigation):** Sidebar omits `Smart File Manager`, `Smart Presets`, `Batch Processing`, and `About FileForge`; `Header.tsx` notification bell has no click action.
+## Active Issues
+- **BUG-017 (Low / Navigation):** Sidebar omits `Smart File Manager`, `Smart Presets`, and `About FileForge` (scheduled for upcoming milestones); `OCRStudioView` awaits v0.6.0 Tesseract/EasyOCR backend.
 
 ---
 
 ## Resolved Issues
+- **BUG-016 (v0.3.3):** Connected all studio parameters/toggles across `UniversalConverterView`, `GenericStudioView`, `PDFStudioView`, `DeveloperStudioView`, and `BatchProcessingView`.
+- **BUG-013 (v0.3.3):** Implemented real `AbortController` + `taskkill`/SIGKILL worker process cancellation across all engines and IPC.
+- **BUG-012 (v0.3.3):** Replaced hardcoded `ready` status in all 6 `checkDependencies()` methods with live `probePythonModules()` checks.
+- **BUG-011 (v0.3.3):** Fixed `yaml<->xml` routing in `DeveloperEngine` and switched XML parsing to `defusedxml`.
+- **BUG-010 (v0.3.3):** Hardened archive path traversal check with `os.path.commonpath`, segment validation, and TAR symlink blocking.
+- **BUG-009 (v0.3.3):** Fixed `.gz` & `.tar.gz` creation/extraction in `ArchiveEngine` and added preview & selective extraction.
+- **BUG-008 (v0.3.3):** Fixed multi-file PDF merging via `options.inputPaths` and added full `PDFStudioView` reordering.
+- **BUG-007 (v0.3.3):** Fixed `xlsx/csv -> pdf` routing in `PdfEngine` so spreadsheets render cleanly via `excel_to_pdf`.
+- **BUG-006 (v0.3.3):** Implemented `txt -> docx`, `docx -> txt`, `markdown -> docx`, `html -> pdf`, `pptx -> pdf`, and `csv <-> xlsx` in `DocumentEngine`.
 - **BUG-015 (v0.3.2):** Implemented real tab switching and SQLite settings persistence across `SettingsView.tsx` (`General`, `Storage`, `Privacy & Security`, `Performance`, `Automation`).
 - **BUG-014 (v0.3.2):** Replaced static dashboard stats and activity with live SQLite `getHistoryStats()` and `getHistory()` queries.
 - **BUG-005 (v0.3.1):** Moved SQLite fallback outside repository, added atomic temp-file + rename persistence, added deduplicating legacy DB migration, and hardened `.gitignore`.

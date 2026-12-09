@@ -4,6 +4,19 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.3] - 2026-12-10
+
+### Fixed & Added
+- **Shared Engine Infrastructure (`engines/base.ts`):** Added `resolveOutputPath` (custom destination, custom filenames, non-destructive duplicate auto-renaming), `runPythonWorker` (real `AbortSignal` tree cancellation), and `probePythonModules` (live Python + library dependency checking).
+- **Document Studio (`engines/documents/`):** Added `txt -> docx`, `docx -> txt`, `markdown -> docx`, `html -> pdf`, `pptx -> pdf`, and `csv <-> xlsx`; upgraded `docx -> pdf`, `txt -> pdf`, `markdown -> pdf`, and `excel -> pdf` to PyMuPDF `Story` HTML/CSS layout with proper word wrapping and fidelity disclosure.
+- **PDF Studio (`engines/pdf/`, `PDFStudioView.tsx`):** Fixed multi-file `merge` and `xlsx/csv -> pdf` routing; implemented `every_n`, `custom_ranges`, `extract_pages`, `delete_pages`, `rearrange`, `duplicate_pages`, `extract_text`, `edit_metadata`, AES-256 `protect`/`unlock`, real watermark opacity, grayscale 2-Up/4-Up print optimization, page validation, and page thumbnail previews.
+- **Image Studio (`engines/images/`):** Added SVG rasterization, TIFF/GIF support, resize with aspect ratio lock, crop, rotate, flip, EXIF/metadata removal, multi-image PDF compilation, and DPI-configurable PDF rendering.
+- **Media Studio (`engines/media/`):** Added live FFmpeg progress streaming, trim (`startTime`/`endTime`), resolution scaling, audio/video bitrate control, thumbnail extraction, loudness normalization, A/V merge, and meaningful codec/stream error messages.
+- **Archive Studio (`engines/archives/`):** Fixed `.gz` creation/extraction and `.tar.gz`; added archive entry preview, selective extraction, compression levels (0–9), `os.path.commonpath` traversal defense, symlink blocking, and zip-bomb ratio/size defenses.
+- **Developer Studio (`engines/developer/`, `DeveloperStudioView.tsx`):** Fixed `yaml <-> xml` routing, switched XML parsing to `defusedxml`, added inline JSON/XML/YAML formatters & validators, Base64/URL encode/decode, wrapped Code-to-PDF, and SHA-256/SHA-512/MD5 checksum verification.
+- **Batch Processing & UI (`BatchProcessingView.tsx`, `UniversalConverterView.tsx`, `GenericStudioView.tsx`, `Header.tsx`):** Connected all studio parameters/toggles, added dedicated Batch Queue with pause/resume/cancel/retry, output destination pickers, and open-output/open-folder actions.
+- **Tests & Docs (`tests/unit/engineStability.test.ts`):** Added 7 comprehensive real-file offline engine stability suites (49/49 Vitest tests passing); added `CONTRIBUTING.md`, `LICENSE`, `OFFLINE_FEATURES.md`, `TESTING.md`, `SYSTEM_REQUIREMENTS.md`, `TROUBLESHOOTING.md`.
+
 ## [0.3.2] - 2026-12-10
 
 ### Added & Fixed

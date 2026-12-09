@@ -19,7 +19,7 @@ interface UniversalConverterViewProps {
   onRemoveFile: (id: string) => void;
   onClearAll: () => void;
   onSelectFiles: () => void;
-  onConvert: (targetFormat?: string) => void;
+  onConvert: (targetFormat?: string, options?: Record<string, unknown>) => Promise<string | null> | void;
   onViewHistory?: () => void;
 }
 
@@ -36,6 +36,7 @@ export const UniversalConverterView: React.FC<UniversalConverterViewProps> = ({
   const [preserveLayout, setPreserveLayout] = useState(true);
   const [batchConversion, setBatchConversion] = useState(true);
   const [mergeOutput, setMergeOutput] = useState(false);
+  const [outputDir, setOutputDir] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
   const [recentConversions, setRecentConversions] = useState<HistoryRecord[]>([]);
 
@@ -382,13 +383,44 @@ export const UniversalConverterView: React.FC<UniversalConverterViewProps> = ({
               </div>
             </div>
 
+            {/* Output Folder Picker */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700">Output Destination</label>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={outputDir || 'Same directory as input file'}
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-500"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const dir = await window.fileForge?.selectOutputFolder();
+                    if (dir) setOutputDir(dir);
+                  }}
+                  className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold cursor-pointer"
+                >
+                  Browse
+                </button>
+              </div>
+            </div>
+
             {/* Primary Action Button */}
             <button
               onClick={() => {
                 if (files.length === 0) {
                   onSelectFiles();
                 } else {
-                  onConvert(outputFormat.toLowerCase());
+                  const qualityMap = { Fast: 75, Balanced: 90, High: 98 };
+                  onConvert(outputFormat.toLowerCase(), {
+                    profile: optimizationProfile.toLowerCase(),
+                    quality: qualityMap[optimizationProfile],
+                    preserveMetadata: preserveLayout,
+                    batch: batchConversion,
+                    outputDir: outputDir || undefined,
+                    inputPaths: mergeOutput && files.length > 1 ? files.map((f) => f.path) : undefined
+                  });
                 }
               }}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-md shadow-indigo-500/25 transition-all hover:scale-[1.01] cursor-pointer"

@@ -4,7 +4,10 @@ import { Header } from './components/layout/Header';
 import { StatusBar } from './components/layout/StatusBar';
 import { Overview } from './components/dashboard/Overview';
 import { UniversalConverterView } from './components/converter/UniversalConverterView';
+import { BatchProcessingView } from './components/converter/BatchProcessingView';
 import { GenericStudioView } from './components/studios/GenericStudioView';
+import { PDFStudioView } from './components/studios/PDFStudioView';
+import { DeveloperStudioView } from './components/studios/DeveloperStudioView';
 import { OCRStudioView } from './components/studios/OCRStudioView';
 import { SettingsView } from './components/settings/SettingsView';
 import { HistoryView } from './components/history/HistoryView';
@@ -17,9 +20,21 @@ export const App: React.FC = () => {
   const [presets, setPresets] = useState<PresetItem[]>(DEFAULT_PRESETS);
   const [systemStats, setSystemStats] = useState<SystemStats | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [notification, setNotification] = useState<{ message: string; type: 'info' | 'success' | 'error' } | null>(null);
+  const [notification, setNotification] = useState<{
+    message: string;
+    type: 'info' | 'success' | 'error';
+    outputPath?: string;
+  } | null>(null);
+  const [activeJobProgress, setActiveJobProgress] = useState<{
+    jobId: string;
+    progress: number;
+    status: string;
+    error?: string;
+    outputPath?: string;
+    outputFiles?: string[];
+    cancelled?: boolean;
+  } | null>(null);
 
-  // Load initial system stats and presets via IPC
   useEffect(() => {
     async function loadInitialData() {
       if (window.fileForge) {
@@ -39,7 +54,6 @@ export const App: React.FC = () => {
           console.warn('Presets IPC call failed:', err);
         }
       } else {
-        // Fallback for standalone browser preview
         setSystemStats({
           platform: 'win32',
           arch: 'x64',
@@ -55,12 +69,13 @@ export const App: React.FC = () => {
 
     loadInitialData();
 
-    // Listen for conversion progress events
     if (window.fileForge?.onConversionProgress) {
       const unsubscribe = window.fileForge.onConversionProgress((data) => {
+        setActiveJobProgress(data);
         setNotification({
-          message: `${data.status} (${data.progress}%)`,
-          type: data.error ? 'error' : data.progress === 100 ? 'success' : 'info'
+          message: data.error ? `${data.status}: ${data.error}` : `${data.status} (${data.progress}%)`,
+          type: data.error || data.cancelled ? 'error' : data.progress === 100 ? 'success' : 'info',
+          outputPath: data.outputPath
         });
       });
       return () => unsubscribe();
@@ -77,33 +92,6 @@ export const App: React.FC = () => {
       } catch (err) {
         console.error('File dialog error:', err);
       }
-    } else {
-      // Browser input fallback
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.multiple = true;
-      input.onchange = (e) => {
-        const target = e.target as HTMLInputElement;
-        if (target.files) {
-          const newFiles: FileItem[] = [];
-          for (let i = 0; i < target.files.length; i++) {
-            const f = target.files[i];
-            const ext = f.name.includes('.') ? f.name.split('.').pop()?.toLowerCase() || '' : '';
-            newFiles.push({
-              id: `file_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-              name: f.name,
-              path: f.name,
-              size: f.size,
-              extension: ext,
-              mimeType: f.type,
-              lastModified: f.lastModified,
-              status: 'idle'
-            });
-          }
-          setFiles((prev) => [...prev, ...newFiles]);
-        }
-      };
-      input.click();
     }
   };
 
@@ -117,6 +105,47 @@ export const App: React.FC = () => {
 
   const handleClearAll = () => {
     setFiles([]);
+  };
+
+  const runSingleConversion = async (
+    file: FileItem,
+    targetFormat: string,
+    options?: Record<string, unknown>
+  ): Promise<string | null> => {
+    if (!window.fileForge) {
+      setNotification({
+        message: 'Offline native bridge not connected. Please restart FileForge.',
+        type: 'error'
+      });
+      return null;
+    }
+
+    try {
+      const resp = await window.fileForge.startConversion({
+        file,
+        targetFormat,
+        options
+      });
+      if (!resp.success && resp.error) {
+        setNotification({
+          message: resp.error,
+          type: 'error'
+        });
+        return null;
+      }
+      return resp.jobId;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setNotification({
+        message: `Error converting ${file.name}: ${msg}`,
+        type: 'error'
+      });
+      return null;
+    }
+  };
+
+  const handleCancelJob = async (jobId: string) => {
+    await window.fileForge?.cancelConversion(jobId);
   };
 
   const handleRepeatOperation = async (record: HistoryRecord) => {
@@ -138,65 +167,45 @@ export const App: React.FC = () => {
       lastModified: Date.now(),
       status: 'processing'
     };
-    const resp = await window.fileForge.startConversion({
-      file: fileItem,
-      targetFormat: record.targetFormat,
-      options: parsedOptions
-    });
-    setNotification({
-      message: resp.success
-        ? `Repeating ${record.operationName} on ${record.inputFileName}...`
-        : resp.error || 'Could not repeat operation.',
-      type: resp.success ? 'info' : 'error'
-    });
-  };
-
-  const handleStartConversion = async (targetFormatOverride?: string) => {
-    if (files.length === 0) return;
-
-    if (window.fileForge) {
+    const jobId = await runSingleConversion(fileItem, record.targetFormat, parsedOptions);
+    if (jobId) {
       setNotification({
-        message: `Starting local conversion of ${files.length} file(s)...`,
+        message: `Repeating ${record.operationName} on ${record.inputFileName}...`,
         type: 'info'
-      });
-
-      for (const file of files) {
-        const targetFormat = targetFormatOverride || (file.extension === 'pdf' ? 'docx' : 'pdf');
-        try {
-          const resp = await window.fileForge.startConversion({
-            file,
-            targetFormat
-          });
-          if (!resp.success && (resp as { error?: string }).error) {
-            setNotification({
-              message: (resp as { error?: string }).error || 'Conversion failed',
-              type: 'error'
-            });
-          }
-        } catch (err: unknown) {
-          const msg = err instanceof Error ? err.message : String(err);
-          setNotification({
-            message: `Error converting ${file.name}: ${msg}`,
-            type: 'error'
-          });
-        }
-      }
-    } else {
-      setNotification({
-        message: 'Offline native bridge not connected. Please restart FileForge.',
-        type: 'error'
       });
     }
   };
 
+  const handleStartConversion = async (
+    targetFormatOverride?: string,
+    options?: Record<string, unknown>
+  ): Promise<string | null> => {
+    if (files.length === 0) return null;
+
+    setNotification({
+      message: `Starting local processing of ${files.length} file(s)...`,
+      type: 'info'
+    });
+
+    // Combined multi-input operations (e.g., images_to_pdf, multi-file archive)
+    if (Array.isArray(options?.inputPaths) && options.inputPaths.length > 0) {
+      const targetFormat = targetFormatOverride || 'pdf';
+      return await runSingleConversion(files[0], targetFormat, options);
+    }
+
+    let lastJobId: string | null = null;
+    for (const file of files) {
+      const targetFormat = targetFormatOverride || (file.extension === 'pdf' ? 'docx' : 'pdf');
+      lastJobId = await runSingleConversion(file, targetFormat, options);
+    }
+    return lastJobId;
+  };
+
   return (
     <div className="flex h-screen bg-slate-50 text-slate-800 overflow-hidden font-sans">
-      {/* Sidebar Navigation */}
       <Sidebar activeModule={activeModule} onSelectModule={setActiveModule} />
 
-      {/* Main Content Area */}
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
-        {/* Top Header */}
         <Header
           activeModule={activeModule}
           searchQuery={searchQuery}
@@ -204,9 +213,9 @@ export const App: React.FC = () => {
           onSelectFiles={handleSelectFiles}
           stats={systemStats}
           onOpenSettings={() => setActiveModule('settings')}
+          onOpenHistory={() => setActiveModule('history')}
         />
 
-        {/* Notification Toast */}
         {notification && (
           <div
             className={`px-6 py-2.5 text-xs font-semibold flex items-center justify-between transition-all ${
@@ -217,17 +226,37 @@ export const App: React.FC = () => {
                 : 'bg-indigo-50 text-indigo-700 border-b border-indigo-200'
             }`}
           >
-            <span>{notification.message}</span>
-            <button
-              onClick={() => setNotification(null)}
-              className="text-xs font-bold hover:underline ml-4 cursor-pointer"
-            >
-              Dismiss
-            </button>
+            <span className="truncate pr-4">{notification.message}</span>
+            <div className="flex items-center space-x-3 shrink-0">
+              {notification.outputPath && notification.type === 'success' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => window.fileForge?.openFile(notification.outputPath!)}
+                    className="underline cursor-pointer"
+                  >
+                    Open Output
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.fileForge?.openPathInExplorer(notification.outputPath!)}
+                    className="underline cursor-pointer"
+                  >
+                    Open Folder
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setNotification(null)}
+                className="text-xs font-bold hover:underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
         )}
 
-        {/* Scrollable Viewport */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8">
           {activeModule === 'home' ? (
             <Overview
@@ -239,7 +268,9 @@ export const App: React.FC = () => {
               onRemoveFile={handleRemoveFile}
               onClearAll={handleClearAll}
               onSelectFiles={handleSelectFiles}
-              onConvert={(_src, dst) => handleStartConversion(dst)}
+              onConvert={(_src, dst) => {
+                void handleStartConversion(dst);
+              }}
               onSelectStudio={setActiveModule}
             />
           ) : activeModule === 'universal-converter' ? (
@@ -249,15 +280,38 @@ export const App: React.FC = () => {
               onRemoveFile={handleRemoveFile}
               onClearAll={handleClearAll}
               onSelectFiles={handleSelectFiles}
-              onConvert={(targetFmt) => handleStartConversion(targetFmt)}
+              onConvert={(targetFmt, opts) => handleStartConversion(targetFmt, opts)}
               onViewHistory={() => setActiveModule('history')}
+            />
+          ) : activeModule === 'batch' ? (
+            <BatchProcessingView files={files} onSelectFiles={handleSelectFiles} />
+          ) : activeModule === 'pdf-tools' ? (
+            <PDFStudioView
+              files={files}
+              onSelectFiles={handleSelectFiles}
+              onAddFiles={handleAddFiles}
+              onRemoveFile={handleRemoveFile}
+              onRunOperation={runSingleConversion}
+              onCancelJob={handleCancelJob}
+              activeJobProgress={activeJobProgress}
+            />
+          ) : activeModule === 'developer-tools' ? (
+            <DeveloperStudioView
+              files={files}
+              onSelectFiles={handleSelectFiles}
+              onRunConversion={runSingleConversion}
             />
           ) : activeModule === 'ocr-studio' ? (
             <OCRStudioView
               files={files}
               onSelectFiles={handleSelectFiles}
               onRemoveFile={handleRemoveFile}
-              onStartOCR={(_options) => handleStartConversion('txt')}
+              onStartOCR={(_options) => {
+                setNotification({
+                  message: 'Full Tesseract/EasyOCR Studio launches in v0.6.0. For text-based PDFs, use Document Studio or PDF Studio -> Extract Text.',
+                  type: 'info'
+                });
+              }}
             />
           ) : activeModule === 'settings' ? (
             <SettingsView
@@ -276,12 +330,13 @@ export const App: React.FC = () => {
               onBack={() => setActiveModule('home')}
               onSelectFiles={handleSelectFiles}
               onRemoveFile={handleRemoveFile}
-              onStartConversion={(targetFmt) => handleStartConversion(targetFmt)}
+              onStartConversion={handleStartConversion}
+              onCancelJob={handleCancelJob}
+              activeJobProgress={activeJobProgress}
             />
           )}
         </main>
 
-        {/* Bottom Status Bar */}
         <StatusBar stats={systemStats} fileCount={files.length} />
       </div>
     </div>

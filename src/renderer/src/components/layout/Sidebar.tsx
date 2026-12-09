@@ -36,7 +36,8 @@ interface NavItem {
 
 const DASHBOARD_GROUP: NavItem[] = [
   { id: 'home', label: 'Home Dashboard', icon: Home },
-  { id: 'universal-converter', label: 'Universal Converter', icon: RefreshCw }
+  { id: 'universal-converter', label: 'Universal Converter', icon: RefreshCw },
+  { id: 'batch', label: 'Batch Processing', icon: Layers }
 ];
 
 const STUDIOS_GROUP: NavItem[] = [
@@ -106,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule }
             <div className="flex items-center space-x-1.5">
               <span className="font-extrabold text-slate-900 tracking-tight text-sm">FileForge</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/60">
-                v0.3.2
+                v0.3.3
               </span>
             </div>
             <p className="text-[10px] text-slate-400 font-medium leading-none mt-0.5">

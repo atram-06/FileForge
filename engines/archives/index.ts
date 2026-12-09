@@ -1,29 +1,32 @@
-import path from 'path';
-import fs from 'fs';
-import { spawn } from 'child_process';
-import { IConversionEngine, ConversionOptions, ConversionResult, ProgressListener, getEngineWorkerPath } from '../base';
+import {
+  IConversionEngine,
+  ConversionOptions,
+  ConversionResult,
+  ProgressListener,
+  probePythonModules,
+  resolveOutputPath,
+  runPythonWorker
+} from '../base';
 import { FileItem, EngineInfo } from '../../src/shared/types';
 
 export class ArchiveEngine implements IConversionEngine {
   readonly id = 'archive-studio-engine';
   readonly name = 'Archive Studio Engine';
   readonly category = 'archives';
-  readonly supportedInputFormats = ['zip', 'tar', 'gz', 'tar.gz', '7z'];
-  readonly supportedOutputFormats = ['zip', 'tar', 'gz', 'extracted-dir'];
+  readonly supportedInputFormats = ['zip', 'tar', 'gz', 'tar.gz', 'tgz'];
+  readonly supportedOutputFormats = ['zip', 'tar', 'gz', 'tar.gz', 'extracted-dir'];
 
-  async checkDependencies(): Promise<{ available: boolean; status: 'ready' | 'missing'; version?: string }> {
-    return { available: true, status: 'ready', version: 'Python zipfile + tarfile' };
+  async checkDependencies() {
+    return probePythonModules(['zipfile', 'tarfile', 'gzip'], 'Python zipfile + tarfile + gzip');
   }
 
   canConvert(sourceFormat: string, targetFormat: string): boolean {
     const src = sourceFormat.toLowerCase();
     const dst = targetFormat.toLowerCase();
 
-    // Any files can be archived to zip or tar
-    if (dst === 'zip' || dst === 'tar' || dst === 'gz') return true;
+    if (['zip', 'tar', 'gz', 'tar.gz'].includes(dst)) return true;
 
-    // Archive can be extracted
-    const archiveTypes = ['zip', 'tar', 'gz', '7z'];
+    const archiveTypes = ['zip', 'tar', 'gz', 'tar.gz', 'tgz'];
     if (archiveTypes.includes(src) && (dst === 'extracted-dir' || dst === 'folder' || dst === 'extract')) return true;
 
     return false;
@@ -32,105 +35,57 @@ export class ArchiveEngine implements IConversionEngine {
   async convert(
     inputFile: FileItem,
     targetFormat: string,
-    _options?: ConversionOptions,
+    options?: ConversionOptions,
     onProgress?: ProgressListener
   ): Promise<ConversionResult> {
     const startTime = Date.now();
-    const src = inputFile.extension.toLowerCase();
     const dst = targetFormat.toLowerCase();
-    const outputDir = path.dirname(inputFile.path);
-    const baseName = path.basename(inputFile.path, path.extname(inputFile.path));
-    const scriptPath = getEngineWorkerPath('engines/archives/archiveWorker.py');
 
-    let action = 'create';
-    let expectedOutput = path.join(outputDir, `${baseName}_archive.zip`);
+    let expectedOutput = '';
     let args: string[] = [];
 
     if (dst === 'extracted-dir' || dst === 'extract' || dst === 'folder') {
-      action = 'extract';
-      expectedOutput = path.join(outputDir, `${baseName}_extracted`);
-      args = [action, inputFile.path, expectedOutput];
+      expectedOutput = resolveOutputPath(inputFile.path, '_extracted', '', options);
+      const selected = Array.isArray(options?.selectedEntries) ? JSON.stringify(options.selectedEntries) : '';
+      args = ['extract', inputFile.path, expectedOutput, selected];
+    } else if (['zip', 'tar', 'gz', 'tar.gz'].includes(dst)) {
+      const ext = dst === 'tar.gz' ? 'tar.gz' : dst;
+      expectedOutput = resolveOutputPath(inputFile.path, '_archive', ext, options);
+      const inputPaths = Array.isArray(options?.inputPaths) && options.inputPaths.length > 0
+        ? (options.inputPaths as string[])
+        : [inputFile.path];
+      const level = String(options?.compressionLevel ?? 6);
+      args = ['create', JSON.stringify(inputPaths), expectedOutput, ext, level];
     } else {
-      action = 'create';
-      const ext = dst === 'tar' ? 'tar' : 'zip';
-      expectedOutput = path.join(outputDir, `${baseName}.${ext}`);
-      args = [action, JSON.stringify([inputFile.path]), expectedOutput, ext];
+      return {
+        success: false,
+        durationMs: Date.now() - startTime,
+        error: `Unsupported archive operation: ${targetFormat}`
+      };
     }
 
-    return new Promise((resolve) => {
-      const proc = spawn('python', [scriptPath, ...args]);
-      let resultData: { success: boolean; outputPath?: string; outputSize?: number; error?: string } | null = null;
-      let stderrText = '';
-
-      proc.stdout.on('data', (chunk) => {
-        const text = chunk.toString();
-        const lines = text.split('\n');
-        for (const line of lines) {
-          if (line.startsWith('PROGRESS:')) {
-            try {
-              const data = JSON.parse(line.replace('PROGRESS:', ''));
-              if (onProgress) {
-                onProgress(data.progress, data.stage);
-              }
-            } catch {}
-          } else if (line.startsWith('RESULT:')) {
-            try {
-              resultData = JSON.parse(line.replace('RESULT:', ''));
-            } catch {}
-          }
-        }
-      });
-
-      proc.stderr.on('data', (chunk) => {
-        stderrText += chunk.toString();
-      });
-
-      proc.on('close', (code) => {
-        const duration = Date.now() - startTime;
-        if (code === 0 && resultData && resultData.success) {
-          const finalPath = resultData.outputPath || expectedOutput;
-          let finalSize = resultData.outputSize || 0;
-          if (!finalSize && fs.existsSync(finalPath)) {
-            try {
-              finalSize = fs.statSync(finalPath).size;
-            } catch {
-              finalSize = 0;
-            }
-          }
-          resolve({
-            success: true,
-            outputPath: finalPath,
-            outputSizeBytes: finalSize,
-            durationMs: duration
-          });
-        } else {
-          resolve({
-            success: false,
-            durationMs: duration,
-            error: resultData?.error || stderrText || `Archive action failed with exit code ${code}`
-          });
-        }
-      });
-
-      proc.on('error', (err) => {
-        resolve({
-          success: false,
-          durationMs: Date.now() - startTime,
-          error: `Failed to spawn archive worker: ${err.message}`
-        });
-      });
-    });
+    return runPythonWorker(
+      'engines/archives/archiveWorker.py',
+      args,
+      startTime,
+      expectedOutput,
+      options,
+      onProgress
+    );
   }
 
   async getInfo(): Promise<EngineInfo> {
+    const deps = await this.checkDependencies();
     return {
       id: this.id,
       name: this.name,
       category: this.category,
       supportedInputFormats: [...this.supportedInputFormats],
       supportedOutputFormats: [...this.supportedOutputFormats],
-      isAvailable: true,
-      dependencyStatus: 'ready'
+      isAvailable: deps.available,
+      version: deps.version,
+      dependencyStatus: deps.status,
+      dependencyMessage: deps.message
     };
   }
 }
