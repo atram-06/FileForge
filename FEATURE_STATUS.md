@@ -30,7 +30,7 @@
 | Automation & Productivity | v0.5.0 | Tested | Tested | Offline Ready | Drag-drop pipeline builder, presets, scoped folder watcher w/ loop guard, task queue, scheduler, tray & shortcuts verified |
 | Offline AI & OCR Studio | v0.6.0 | Tested | Tested | Offline Ready | Windows Native OCR/Tesseract/EasyOCR, searchable PDF, BM25/GGUF Document Assistant w/ citations, & Whisper SRT/VTT transcription verified |
 | Performance & Advanced Features | v0.7.0 | Tested | Tested | Offline Ready | Low/Balanced/High modes, GPU/CPU probe, bounded `TaskWorkerPool`, streaming SHA-256, Plugin SDK & measured benchmarks verified |
-| Testing & Public Beta | v0.8.0 | In Progress | Not Started | Offline Ready | Next milestone |
-| Release Candidate | v0.9.0 | Not Started | Not Started | Offline Ready | — |
+| Testing & Public Beta | v0.8.0 | Tested | Tested | Offline Ready | Chaos/Unicode/stress/upgrade suite, diagnostics, optional update check, NSIS & Portable Windows packaging verified |
+| Release Candidate | v0.9.0 | In Progress | Not Started | Offline Ready | Next milestone |
 | Official Public Release | v1.0.0 | Not Started | Not Started | Offline Ready | — |
 | Cross-Platform Expansion | v2.0.0 | Not Started | Not Started | Offline Ready | — |

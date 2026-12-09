@@ -46,6 +46,7 @@ export interface SystemStats {
   memoryUsagePercent: number;
   isOffline: boolean;
   defaultOutputDir?: string;
+  appVersion?: string;
 }
 
 export interface EngineInfo {
@@ -197,6 +198,31 @@ export interface PluginDescriptor {
   supportedOutputFormats: string[];
   source: 'builtin' | 'user-plugin';
   enabled: boolean;
+}
+
+export interface DiagnosticReport {
+  generatedAt: string;
+  appVersion: string;
+  platform: string;
+  nodeVersion: string;
+  electronVersion: string;
+  pythonVersion: string;
+  storagePaths: {
+    userDataDir: string;
+    dbFilePath: string;
+    logsDir: string;
+    tempDir: string;
+    modelsDir: string;
+  };
+  historyTotalRecords: number;
+  performanceProfile: HardwareProfileInfo;
+  engines: Array<{
+    id: string;
+    name: string;
+    available: boolean;
+    status: string;
+    message?: string;
+  }>;
 }
 
 export type WorkflowStepType =
@@ -421,6 +447,16 @@ export interface FileForgeAPI {
   }>;
   getPerformanceProfile: () => Promise<HardwareProfileInfo>;
   getRegisteredPlugins: () => Promise<{ plugins: PluginDescriptor[]; pluginsDir: string }>;
+  getDiagnosticReport: () => Promise<DiagnosticReport>;
+  exportDiagnosticReport: () => Promise<{ success: boolean; filePath?: string; error?: string }>;
+  checkForUpdates: () => Promise<{
+    success: boolean;
+    currentVersion: string;
+    latestVersion?: string;
+    updateAvailable?: boolean;
+    releaseUrl?: string;
+    error?: string;
+  }>;
   getPathForFile?: (file: File) => string;
 }
 

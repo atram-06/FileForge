@@ -38,6 +38,11 @@ import { deleteFilesConfirmed } from '../filemanager';
 import { AutomationManager } from '../automation/manager';
 import { computePerformanceProfile } from '../performance/pool';
 import { getUserPluginsDir, loadExternalPlugins } from '../../../engines/sdk';
+import {
+  checkForUpdatesOnline,
+  generateLocalDiagnosticReport,
+  getAppVersion
+} from '../diagnostics';
 
 const activeControllers = new Map<string, AbortController>();
 
@@ -101,7 +106,8 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
       freeMemoryBytes: freeMem,
       memoryUsagePercent: Math.round((usedMem / totalMem) * 100),
       isOffline: true,
-      defaultOutputDir
+      defaultOutputDir,
+      appVersion: getAppVersion()
     };
   });
 
@@ -916,6 +922,30 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.PLUGINS_LIST, async () => {
     const plugins = loadExternalPlugins(EngineRegistry.getInstance());
     return { plugins, pluginsDir: getUserPluginsDir() };
+  });
+
+  ipcMain.handle(IPC_CHANNELS.DIAGNOSTICS_GET, async () => {
+    return await generateLocalDiagnosticReport();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.DIAGNOSTICS_EXPORT, async () => {
+    const report = await generateLocalDiagnosticReport();
+    const { logsDir } = resolveStoragePaths();
+    const defaultName = `fileforge-diagnostics-v${report.appVersion}-${new Date().toISOString().slice(0, 10)}.json`;
+    const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+      title: 'Save FileForge Diagnostic Report',
+      defaultPath: path.join(logsDir, defaultName),
+      filters: [{ name: 'Diagnostic Report (JSON)', extensions: ['json'] }]
+    });
+    if (canceled || !filePath) {
+      return { success: false, error: 'Export cancelled' };
+    }
+    fs.writeFileSync(sanitizePath(filePath), JSON.stringify(report, null, 2), 'utf-8');
+    return { success: true, filePath: sanitizePath(filePath) };
+  });
+
+  ipcMain.handle(IPC_CHANNELS.UPDATE_CHECK, async () => {
+    return await checkForUpdatesOnline();
   });
 
   ipcMain.handle(IPC_CHANNELS.OPEN_EXTERNAL_URL, async (_event, url: string) => {

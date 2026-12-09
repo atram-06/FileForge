@@ -6,6 +6,11 @@ import { EngineInfo, FileItem } from '../src/shared/types';
 export function getEngineWorkerPath(subpath: string): string {
   const fromCwd = path.resolve(process.cwd(), subpath);
   if (fs.existsSync(fromCwd)) return fromCwd;
+  const resPath = (process as { resourcesPath?: string }).resourcesPath;
+  if (resPath) {
+    const fromResources = path.resolve(resPath, subpath);
+    if (fs.existsSync(fromResources)) return fromResources;
+  }
   const fromDir = path.resolve(__dirname, '../../', subpath);
   if (fs.existsSync(fromDir)) return fromDir;
   return fromCwd;

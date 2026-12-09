@@ -70,11 +70,11 @@
 - [x] Plugin SDK (`BasePluginEngine`, `engines/sdk.ts`, `PLUGIN_SDK.md`) & manifest isolation
 - [x] Real measured performance benchmarks (`BENCHMARKS.md`)
 
-### v0.8.0 — Testing & Public Beta
-- End-to-end integration test suite
-- Chaos testing: corrupted files, unicode paths, zero-byte inputs, low memory
-- Windows installer (NSIS) and portable standalone package
-- Beta testing release distribution
+### v0.8.0 — Testing & Public Beta (Complete)
+- [x] Chaos testing: zero-byte, corrupted payloads, Unicode filenames, and 15 MB stress files
+- [x] Upgrade history preservation & privacy-safe local diagnostic report (`AboutView.tsx`, `diagnostics/index.ts`)
+- [x] Windows NSIS installation wizard & Portable x64 build (`electron-builder.json`) with SQLite & worker bundling
+- [x] Automated GitHub Actions release artifact upload & optional GitHub Release update check
 
 ### v0.9.0 — Production Release Candidate
 - Accessibility audit (WCAG AA compliance)

@@ -15,6 +15,7 @@ import { AutomationView } from './components/studios/AutomationView';
 import { OfflineAIStudioView } from './components/studios/OfflineAIStudioView';
 import { OCRStudioView } from './components/studios/OCRStudioView';
 import { SettingsView } from './components/settings/SettingsView';
+import { AboutView } from './components/settings/AboutView';
 import { HistoryView } from './components/history/HistoryView';
 import { FileItem, HistoryRecord, ModuleId, PresetItem, SystemStats } from '@shared/types';
 import { DEFAULT_PRESETS } from '@shared/constants';
@@ -258,7 +259,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-slate-50 text-slate-800 overflow-hidden font-sans">
-      <Sidebar activeModule={activeModule} onSelectModule={setActiveModule} />
+      <Sidebar activeModule={activeModule} onSelectModule={setActiveModule} appVersion={systemStats?.appVersion} />
 
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
         <Header
@@ -409,6 +410,8 @@ export const App: React.FC = () => {
               onRepeatOperation={handleRepeatOperation}
               onNotify={(message, type) => setNotification({ message, type })}
             />
+          ) : activeModule === 'about' ? (
+            <AboutView onNotify={(message, type) => setNotification({ message, type })} />
           ) : (
             <GenericStudioView
               moduleId={activeModule}

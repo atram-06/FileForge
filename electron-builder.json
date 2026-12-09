@@ -8,9 +8,18 @@
   "files": [
     "dist/**/*",
     "dist-electron/**/*",
+    "node_modules/sql.js/**/*",
     "package.json"
   ],
+  "extraResources": [
+    {
+      "from": "engines",
+      "to": "engines",
+      "filter": ["**/*.py", "**/*.ps1"]
+    }
+  ],
   "win": {
+    "signAndEditExecutable": false,
     "target": [
       {
         "target": "nsis",
@@ -20,13 +29,18 @@
         "target": "portable",
         "arch": ["x64"]
       }
-    ],
-    "artifactName": "${productName}-${version}-${arch}.${ext}"
+    ]
   },
   "nsis": {
+    "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",
     "oneClick": false,
+    "perMachine": false,
     "allowToChangeInstallationDirectory": true,
+    "deleteAppDataOnUninstall": false,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true
+  },
+  "portable": {
+    "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
   }
 }

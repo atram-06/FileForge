@@ -58,7 +58,10 @@ const IPC_CHANNELS = {
   AI_TRANSCRIBE_PROBE: 'fileforge:ai-transcribe-probe',
   AI_TRANSCRIBE_RUN: 'fileforge:ai-transcribe-run',
   PERF_GET_PROFILE: 'fileforge:perf-get-profile',
-  PLUGINS_LIST: 'fileforge:plugins-list'
+  PLUGINS_LIST: 'fileforge:plugins-list',
+  DIAGNOSTICS_GET: 'fileforge:diagnostics-get',
+  DIAGNOSTICS_EXPORT: 'fileforge:diagnostics-export',
+  UPDATE_CHECK: 'fileforge:update-check'
 } as const;
 
 const api: FileForgeAPI = {
@@ -155,6 +158,9 @@ const api: FileForgeAPI = {
   runTranscribe: (options) => ipcRenderer.invoke(IPC_CHANNELS.AI_TRANSCRIBE_RUN, options),
   getPerformanceProfile: () => ipcRenderer.invoke(IPC_CHANNELS.PERF_GET_PROFILE),
   getRegisteredPlugins: () => ipcRenderer.invoke(IPC_CHANNELS.PLUGINS_LIST),
+  getDiagnosticReport: () => ipcRenderer.invoke(IPC_CHANNELS.DIAGNOSTICS_GET),
+  exportDiagnosticReport: () => ipcRenderer.invoke(IPC_CHANNELS.DIAGNOSTICS_EXPORT),
+  checkForUpdates: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATE_CHECK),
   getPathForFile: (file: File) => {
     try {
       if (webUtils && typeof webUtils.getPathForFile === 'function') {

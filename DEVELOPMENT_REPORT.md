@@ -121,3 +121,13 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Tests Executed:** `npm run typecheck`, `npm test` (17 files, 66/66 passed), `python tests/benchmark_v070.py`, `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
 - **Offline Status:** 100% offline.
 - **Remaining Limitations:** Next milestone is `v0.8.0 — Testing & Public Beta`.
+
+### v0.8.0 — Testing & Public Beta
+- **Features Implemented:**
+  - `src/main/diagnostics/index.ts` & `AboutView.tsx`: Local privacy-safe diagnostic report generator/exporter, optional GitHub release update check, live version reporting across `Sidebar`/`StatusBar`/`AboutView`, and bug reporting workflow.
+  - `electron-builder.json`, `engines/base.ts`, `.github/workflows/build-windows.yml`: Bundled `sql.js` + `extraResources/engines` (`resourcesPath` lookup), NSIS wizard (`deleteAppDataOnUninstall: false`), and Portable x64 Windows builds + CI release automation.
+  - `tests/unit/chaosAndBeta.test.ts`: Chaos tests (0-byte/corrupted inputs), Unicode filename pipelines, 15 MB stress archiving, diagnostic PII isolation check, and upgrade history preservation.
+- **Bugs Fixed:** Added missing `node_modules/sql.js/**/*` & `extraResources/engines` entries in `electron-builder.json`, plus `process.resourcesPath` resolution in `getEngineWorkerPath` and dynamic `appVersion` in `Sidebar`/`StatusBar`.
+- **Tests Executed:** `npm run typecheck`, `npm test` (18 files, 70/70 passed), `npm run build` (passed), `npm run package` (Windows NSIS & Portable build verified).
+- **Offline Status:** 100% offline core; optional update check handles offline timeouts safely.
+- **Remaining Limitations:** Next milestone is `v0.9.0 — Release Candidate`.

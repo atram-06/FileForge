@@ -20,12 +20,14 @@ import {
   ShieldAlert,
   History,
   Sliders,
-  FolderSearch
+  FolderSearch,
+  Info
 } from 'lucide-react';
 
 interface SidebarProps {
   activeModule: ModuleId;
   onSelectModule: (id: ModuleId) => void;
+  appVersion?: string;
 }
 
 interface NavItem {
@@ -61,10 +63,11 @@ const PRODUCTIVITY_GROUP: NavItem[] = [
   { id: 'file-manager', label: 'Smart File Manager', icon: FolderSearch },
   { id: 'automation', label: 'Automation & Watcher', icon: Workflow },
   { id: 'history', label: 'Activity History', icon: History },
-  { id: 'settings', label: 'Settings', icon: Settings }
+  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'about', label: 'About & Diagnostics', icon: Info }
 ];
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule, appVersion }) => {
   const renderItem = (item: NavItem) => {
     const Icon = item.icon;
     const isActive = activeModule === item.id;
@@ -111,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule }
             <div className="flex items-center space-x-1.5">
               <span className="font-extrabold text-slate-900 tracking-tight text-sm">FileForge</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/60">
-                v0.4.0
+                v{appVersion || '0.8.0'}
               </span>
             </div>
             <p className="text-[10px] text-slate-400 font-medium leading-none mt-0.5">

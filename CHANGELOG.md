@@ -4,6 +4,16 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-10
+
+### Added & Fixed
+- **Windows Packaging, Installer Wizard & Portable Build (`electron-builder.json`, `engines/base.ts`, `.github/workflows/build-windows.yml`):**
+  - Updated `electron-builder.json` to bundle `node_modules/sql.js` cleanly, pack all Python/PowerShell engine workers into `extraResources/engines`, resolve packaged workers via `process.resourcesPath` in `engines/base.ts`, configure non-destructive NSIS installation/upgrade (`deleteAppDataOnUninstall: false`, preserving local `userData/fileforge.sqlite` history), and produce distinct NSIS (`FileForge-Setup-<version>-x64.exe`) and Portable (`FileForge-Portable-<version>-x64.exe`) artifacts.
+- **Diagnostics, Version Display, Update Check & Bug Reporting (`src/main/diagnostics/index.ts`, `AboutView.tsx`, `Sidebar.tsx`, `StatusBar.tsx`):**
+  - Replaced hardcoded `v0.4.0` labels with live `appVersion` across `Sidebar`, `StatusBar`, and `AboutView`.
+  - Added privacy-safe Local Diagnostic Report generator & exporter, optional offline-safe GitHub Releases update checker, and GitHub issue bug-reporting instructions.
+- **Beta Verification Suite (`tests/unit/chaosAndBeta.test.ts`):** Added chaos tests (0-byte, corrupt images/PDFs/archives/encrypted payloads), Unicode filename stress tests, 15 MB large-file stress archiving, diagnostic PII check, and upgrade history preservation check.
+
 ## [0.7.0] - 2026-12-10
 
 ### Added & Fixed

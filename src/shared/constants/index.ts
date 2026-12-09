@@ -56,7 +56,10 @@ export const IPC_CHANNELS = {
   AI_TRANSCRIBE_PROBE: 'fileforge:ai-transcribe-probe',
   AI_TRANSCRIBE_RUN: 'fileforge:ai-transcribe-run',
   PERF_GET_PROFILE: 'fileforge:perf-get-profile',
-  PLUGINS_LIST: 'fileforge:plugins-list'
+  PLUGINS_LIST: 'fileforge:plugins-list',
+  DIAGNOSTICS_GET: 'fileforge:diagnostics-get',
+  DIAGNOSTICS_EXPORT: 'fileforge:diagnostics-export',
+  UPDATE_CHECK: 'fileforge:update-check'
 } as const;
 
 export interface ModuleNavigationItem {

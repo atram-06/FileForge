@@ -2,7 +2,7 @@
 
 ## Test Execution Summary
 
-- **Current Version:** `v0.7.0`
+- **Current Version:** `v0.8.0`
 - **Test Framework:** Vitest + Python Functional Test Runner
 - **Platform Tested:** Windows 10/11 x64 (Node.js v22.18.0, Python v3.13.3)
 
@@ -37,3 +37,4 @@
 | TS-025 | Automation & Productivity Studio | SQLite workflow presets & CRUD, real multi-step pipeline (`Images -> PDF -> Compress -> Rename`), scoped watcher loop-guard, and interval scheduler | PASSED (3/3) |
 | TS-026 | Offline AI & OCR Studio | Offline OCR TXT/DOCX extraction, searchable PDF text layer, BM25 Document Assistant Q&A/summary/notes/citations, and Whisper WAV/MP4 -> SRT/VTT | PASSED (3/3) |
 | TS-027 | Performance, Streaming & Plugin SDK | Low/Balanced/High profiles, `TaskWorkerPool` concurrency & cancellation, 10 MB streaming SHA-256, `BasePluginEngine` SDK & manifest loader, plus real hardware benchmarks | PASSED (4/4) |
+| TS-028 | Chaos, Beta Packaging & Upgrade | Zero-byte/corrupt file safety, Unicode paths, 15 MB stress test, privacy-safe diagnostics, upgrade DB persistence, NSIS & Portable Windows build | PASSED (4/4) |
