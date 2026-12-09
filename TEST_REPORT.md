@@ -2,7 +2,7 @@
 
 ## Test Execution Summary
 
-- **Current Version:** `v0.5.0`
+- **Current Version:** `v0.6.0`
 - **Test Framework:** Vitest + Python Functional Test Runner
 - **Platform Tested:** Windows 10/11 x64 (Node.js v22.18.0, Python v3.13.3)
 
@@ -35,3 +35,4 @@
 | TS-023 | Offline Image Enhancement Studio | OpenCV/Pillow adjustments, preview generation, 2x upscaling, RGBA transparency, tiled large-image processing, AI Model Manager | PASSED (4/4) |
 | TS-024 | Security & Smart File Manager | AES-256-GCM encrypt/decrypt/tamper checks, permanent PDF & image redaction, metadata scrub, exact & perceptual duplicates, storage, bulk rename, organize, delete confirmation | PASSED (3/3) |
 | TS-025 | Automation & Productivity Studio | SQLite workflow presets & CRUD, real multi-step pipeline (`Images -> PDF -> Compress -> Rename`), scoped watcher loop-guard, and interval scheduler | PASSED (3/3) |
+| TS-026 | Offline AI & OCR Studio | Offline OCR TXT/DOCX extraction, searchable PDF text layer, BM25 Document Assistant Q&A/summary/notes/citations, and Whisper WAV/MP4 -> SRT/VTT | PASSED (3/3) |

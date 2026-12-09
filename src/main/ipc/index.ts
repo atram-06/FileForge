@@ -749,6 +749,163 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     return await automation.setWatchersPaused(Boolean(paused));
   });
 
+  ipcMain.handle(IPC_CHANNELS.AI_OCR_PROBE, async () => {
+    return await runWorkerJsonCommand('engines/ai/ocrWorker.py', ['probe']);
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.AI_OCR_RUN,
+    async (
+      _event,
+      options: {
+        filePath: string;
+        mode: 'extract' | 'searchable_pdf';
+        language?: string;
+        exportFormat?: 'txt' | 'docx';
+        outputPath?: string;
+      }
+    ) => {
+      const startedAt = Date.now();
+      const inputPath = sanitizePath(options.filePath || '');
+      const lang = String(options.language || 'en');
+      const { defaultOutputDir } = resolveStoragePaths();
+      const base = path.basename(inputPath, path.extname(inputPath));
+
+      let result: Record<string, unknown>;
+      let outPath = options.outputPath ? sanitizePath(options.outputPath) : '';
+
+      if (options.mode === 'searchable_pdf') {
+        if (!outPath) outPath = path.join(defaultOutputDir, `${base}_searchable_${startedAt}.pdf`);
+        result = await runWorkerJsonCommand('engines/ai/ocrWorker.py', [
+          'searchable_pdf',
+          inputPath,
+          outPath,
+          lang
+        ]);
+      } else {
+        const ext = options.exportFormat === 'docx' ? 'docx' : 'txt';
+        if (!outPath && options.exportFormat) {
+          outPath = path.join(defaultOutputDir, `${base}_ocr_${startedAt}.${ext}`);
+        }
+        const args = ['extract', inputPath, lang];
+        if (outPath) args.push(outPath);
+        result = await runWorkerJsonCommand('engines/ai/ocrWorker.py', args);
+      }
+
+      const completedAt = Date.now();
+      try {
+        const inSize = fs.existsSync(inputPath) ? fs.statSync(inputPath).size : 0;
+        await addHistoryRecord({
+          id: generateJobId(),
+          operationName: options.mode === 'searchable_pdf' ? 'Searchable PDF OCR' : 'Offline OCR Extraction',
+          inputFileName: path.basename(inputPath),
+          inputPath,
+          outputFileName: outPath ? path.basename(outPath) : '',
+          outputPath: outPath,
+          engineId: 'offline-ai-engine',
+          sourceFormat: getFileExtension(inputPath) || 'file',
+          targetFormat: options.mode === 'searchable_pdf' ? 'searchable-pdf' : options.exportFormat || 'txt',
+          originalSizeBytes: inSize,
+          outputSizeBytes: Number(result.outputSize || 0),
+          durationMs: completedAt - startedAt,
+          startedAt,
+          completedAt,
+          createdAt: completedAt,
+          status: result.success ? 'success' : 'failed',
+          errorMessage: result.error ? String(result.error) : undefined
+        });
+      } catch {}
+
+      return result;
+    }
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.AI_DOC_ASSISTANT,
+    async (
+      _event,
+      options: {
+        action: 'index_status' | 'ask' | 'summarize' | 'key_points' | 'study_notes' | 'generate_qa' | 'search';
+        filePath: string;
+        query?: string;
+      }
+    ) => {
+      const { userDataDir, modelsDir } = resolveStoragePaths();
+      const indexDir = path.join(userDataDir, 'ai_index');
+      return await runWorkerJsonCommand('engines/ai/docAssistantWorker.py', [
+        options.action || 'summarize',
+        sanitizePath(options.filePath || ''),
+        String(options.query || ''),
+        indexDir,
+        modelsDir
+      ]);
+    }
+  );
+
+  ipcMain.handle(IPC_CHANNELS.AI_TRANSCRIBE_PROBE, async () => {
+    const { modelsDir } = resolveStoragePaths();
+    return await runWorkerJsonCommand('engines/ai/transcribeWorker.py', ['probe', modelsDir]);
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.AI_TRANSCRIBE_RUN,
+    async (
+      _event,
+      options: {
+        filePath: string;
+        format: 'srt' | 'vtt' | 'txt';
+        modelName?: string;
+        language?: string;
+        outputPath?: string;
+      }
+    ) => {
+      const startedAt = Date.now();
+      const inputPath = sanitizePath(options.filePath || '');
+      const fmt = options.format === 'vtt' ? 'vtt' : options.format === 'txt' ? 'txt' : 'srt';
+      const { defaultOutputDir, modelsDir } = resolveStoragePaths();
+      const base = path.basename(inputPath, path.extname(inputPath));
+      const outPath = options.outputPath
+        ? sanitizePath(options.outputPath)
+        : path.join(defaultOutputDir, `${base}_transcript_${startedAt}.${fmt}`);
+
+      const result = await runWorkerJsonCommand('engines/ai/transcribeWorker.py', [
+        'transcribe',
+        inputPath,
+        outPath,
+        fmt,
+        String(options.modelName || 'base'),
+        String(options.language || 'auto'),
+        modelsDir
+      ]);
+
+      const completedAt = Date.now();
+      try {
+        const inSize = fs.existsSync(inputPath) ? fs.statSync(inputPath).size : 0;
+        await addHistoryRecord({
+          id: generateJobId(),
+          operationName: `Offline Whisper Transcription (${fmt.toUpperCase()})`,
+          inputFileName: path.basename(inputPath),
+          inputPath,
+          outputFileName: path.basename(outPath),
+          outputPath: outPath,
+          engineId: 'offline-ai-engine',
+          sourceFormat: getFileExtension(inputPath) || 'media',
+          targetFormat: fmt,
+          originalSizeBytes: inSize,
+          outputSizeBytes: Number(result.outputSize || 0),
+          durationMs: completedAt - startedAt,
+          startedAt,
+          completedAt,
+          createdAt: completedAt,
+          status: result.success ? 'success' : 'failed',
+          errorMessage: result.error ? String(result.error) : undefined
+        });
+      } catch {}
+
+      return result;
+    }
+  );
+
   ipcMain.handle(IPC_CHANNELS.OPEN_EXTERNAL_URL, async (_event, url: string) => {
     if (url.startsWith('https://') || url.startsWith('http://')) {
       await shell.openExternal(url);

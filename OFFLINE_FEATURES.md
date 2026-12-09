@@ -11,6 +11,7 @@ Every conversion, manipulation, and history operation listed below executes **10
 | **Security & Privacy** | AES-256-GCM Encryption/Decryption, EXIF & Document Metadata Scrubbing, Permanent PDF/Image Redaction, Integrity Hash Comparison | **No** |
 | **Smart File Manager** | Exact Duplicate Finder (SHA-256), Perceptual Duplicate Image Finder (dHash), Storage Analyzer, Bulk Renamer, Folder Organizer | **No** |
 | **Automation & Productivity** | Drag-and-drop visual workflow builder, chained offline pipelines, explicit scoped folder monitoring with loop guard, local task scheduler, background queue, tray & shortcuts | **No** |
+| **Offline AI & OCR Studio** | Local OCR (Windows WinRT OCR / Tesseract / EasyOCR), Searchable PDF generation, TXT/DOCX export, BM25/GGUF Document Assistant w/ `[Page N]` citations, and Whisper SRT/VTT/TXT transcription | **No** (Optional extra Whisper/LLM weights only) |
 | **Audio & Video Studio** | FFmpeg transcoding, CRF compression, resolution scaling, trimming, audio extraction, bitrate adjustment, loudness normalization, thumbnail extraction, A/V merge | **No** |
 | **Archive Studio** | ZIP, TAR, GZ, TAR.GZ creation, archive preview, selective extraction, path traversal & zip-bomb defenses | **No** |
 | **Developer Studio** | JSON/XML/YAML/CSV conversions, formatters & validators, Base64 & URL encode/decode, Code-to-PDF, SHA-256/SHA-512/MD5 generation & verification | **No** |

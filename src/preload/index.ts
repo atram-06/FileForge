@@ -51,7 +51,12 @@ const IPC_CHANNELS = {
   AUTOMATION_RETRY_TASK: 'fileforge:automation-retry-task',
   AUTOMATION_CLEAR_COMPLETED: 'fileforge:automation-clear-completed',
   AUTOMATION_TOGGLE_WATCHERS_PAUSED: 'fileforge:automation-toggle-watchers-paused',
-  AUTOMATION_TASK_EVENT: 'fileforge:automation-task-event'
+  AUTOMATION_TASK_EVENT: 'fileforge:automation-task-event',
+  AI_OCR_PROBE: 'fileforge:ai-ocr-probe',
+  AI_OCR_RUN: 'fileforge:ai-ocr-run',
+  AI_DOC_ASSISTANT: 'fileforge:ai-doc-assistant',
+  AI_TRANSCRIBE_PROBE: 'fileforge:ai-transcribe-probe',
+  AI_TRANSCRIBE_RUN: 'fileforge:ai-transcribe-run'
 } as const;
 
 const api: FileForgeAPI = {
@@ -141,6 +146,11 @@ const api: FileForgeAPI = {
       ipcRenderer.removeListener(IPC_CHANNELS.AUTOMATION_TASK_EVENT, handler);
     };
   },
+  probeOcrBackends: () => ipcRenderer.invoke(IPC_CHANNELS.AI_OCR_PROBE),
+  runOcr: (options) => ipcRenderer.invoke(IPC_CHANNELS.AI_OCR_RUN, options),
+  runDocAssistant: (options) => ipcRenderer.invoke(IPC_CHANNELS.AI_DOC_ASSISTANT, options),
+  probeTranscribe: () => ipcRenderer.invoke(IPC_CHANNELS.AI_TRANSCRIBE_PROBE),
+  runTranscribe: (options) => ipcRenderer.invoke(IPC_CHANNELS.AI_TRANSCRIBE_RUN, options),
   getPathForFile: (file: File) => {
     try {
       if (webUtils && typeof webUtils.getPathForFile === 'function') {

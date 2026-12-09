@@ -101,4 +101,13 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Bugs Fixed:** Removed deprecated `linear=True` in `engines/pdf/pdfWorker.py` (`compress_pdf`) incompatible with PyMuPDF 1.27+.
 - **Tests Executed:** `npm run typecheck`, `npm test` (15 files, 59/59 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
 - **Offline Status:** 100% offline.
-- **Remaining Limitations:** Next milestone is `v0.6.0 — Offline AI & OCR Studio`.
+- **Remaining Limitations:** Completed and tagged `v0.5.0`.
+
+### v0.6.0 — Offline AI & OCR Studio
+- **Features Implemented:**
+  - `engines/ai/ocrWorker.py` + `engines/ai/win_ocr.ps1` + `OCRStudioView.tsx`: Multi-backend offline OCR (Tesseract if present, cached EasyOCR weights if present, Windows Native `Windows.Media.Ocr.OcrEngine` zero-download fallback), confidence scoring, `.txt`/`.docx` export, and invisible text-layer Searchable PDF generation (`render_mode=3`).
+  - `engines/ai/docAssistantWorker.py` + `OfflineAIStudioView.tsx`: Persistent local BM25 indexing in `userData/ai_index/`, Q&A with `[Page N]` citations, summarize, key points, study notes, practice Q&A, keyword search, optional local GGUF LLM enhancement, and explicit verification disclaimer.
+  - `engines/ai/transcribeWorker.py` + `engines/ai/index.ts`: Local `openai-whisper` + bundled static `imageio-ffmpeg` transcription of audio & video to `.srt`, `.vtt`, and timestamped `.txt` with SQLite history tracking.
+- **Tests Executed:** `npm run typecheck`, `npm test` (16 files, 62/62 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
+- **Offline Status:** 100% offline (verified with cached `base.pt` & native Windows `en-US` OCR).
+- **Remaining Limitations:** Non-English OCR requires installing additional Windows OCR / Tesseract / EasyOCR language packs; next milestone is `v0.7.0 — Performance & Advanced Features`.

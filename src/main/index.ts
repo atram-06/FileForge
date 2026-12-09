@@ -11,6 +11,7 @@ import { ArchiveEngine } from '../../engines/archives';
 import { DeveloperEngine } from '../../engines/developer';
 import { ImageEnhanceEngine } from '../../engines/enhance';
 import { SecurityEngine } from '../../engines/security';
+import { OfflineAIEngine } from '../../engines/ai';
 import { AutomationManager } from './automation/manager';
 
 import fs from 'fs';
@@ -143,6 +144,9 @@ function initializeEngines(): void {
   } catch {}
   try {
     registry.register(new SecurityEngine());
+  } catch {}
+  try {
+    registry.register(new OfflineAIEngine());
   } catch {}
 }
 

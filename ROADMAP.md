@@ -57,13 +57,11 @@
 - [x] Background task queue, desktop notifications, System Tray integration & minimize-to-tray
 - [x] Global keyboard shortcuts (`Ctrl+O`, `Ctrl+H`, `Ctrl+Shift+A`, `Ctrl+1..5`, `Ctrl+/`)
 
-### v0.6.0 — Offline AI & OCR Studio
-- Local OCR engine (Tesseract / PaddleOCR) with multilingual text recognition
-- Scanned PDF to searchable PDF conversion
-- Local LLM integration (Ollama / llama.cpp) for offline document Q&A
-- Local RAG pipeline with source page citation
-- Offline audio transcription and subtitle generator (Whisper.cpp)
-- AI background removal and scan enhancement
+### v0.6.0 — Offline AI & OCR Studio (Complete)
+- [x] Offline OCR engine (Windows Native WinRT OCR / Tesseract / EasyOCR) with confidence scores & TXT/DOCX export
+- [x] Scanned PDF & image to text-searchable PDF layer generation
+- [x] Offline Document Assistant: BM25 local index + optional local GGUF LLM Q&A, summary, key points, study notes, search with `[Page N]` citations
+- [x] Offline Whisper audio & video transcription exporting SRT, VTT, and timestamped TXT subtitles
 
 ### v0.7.0 — Performance & Advanced Features
 - Hardware acceleration (GPU encoding via NVENC / AMF / QSV where available)

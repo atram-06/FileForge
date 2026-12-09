@@ -4,6 +4,18 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-10
+
+### Added
+- **Offline OCR Studio (`engines/ai/ocrWorker.py`, `engines/ai/win_ocr.ps1`, `OCRStudioView.tsx`):**
+  - Multi-backend offline OCR pipeline (Tesseract-OCR when installed, cached EasyOCR weights when present, and built-in Windows Native `Windows.Media.Ocr.OcrEngine` offline zero-download fallback).
+  - Image & multi-page scanned PDF text extraction with confidence scores, clipboard copy, `.txt`/`.docx` export, and invisible text-layer Searchable PDF generation via PyMuPDF (`render_mode=3`).
+- **Offline AI Document Assistant (`engines/ai/docAssistantWorker.py`, `OfflineAIStudioView.tsx`):**
+  - Persistent local BM25 indexing & retrieval cached in `userData/ai_index/`, supporting Q&A with `[Page N]` source references, document summarization, key points extraction, structured study notes, practice Q&A generation, keyword search, optional local GGUF LLM enhancement, and explicit verification disclaimers.
+- **Offline Whisper Audio/Video Transcription (`engines/ai/transcribeWorker.py`, `engines/ai/index.ts`, `OfflineAIStudioView.tsx`):**
+  - Runs cached local `openai-whisper` models (`base.pt`) paired with bundled static `imageio-ffmpeg` audio extraction to transcribe audio and video offline into `.srt`, `.vtt`, and timestamped `.txt` subtitles with automatic SQLite history logging.
+- **Tests (`tests/unit/offlineAIAndOcr.test.ts`):** Added real-execution tests covering OCR TXT/DOCX extraction, searchable PDF generation, BM25 Document Assistant actions & citations, and Whisper WAV/MP4 -> SRT/VTT offline transcription.
+
 ## [0.5.0] - 2026-12-10
 
 ### Added & Fixed

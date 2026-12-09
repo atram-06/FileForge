@@ -323,6 +323,70 @@ export interface FileForgeAPI {
   clearCompletedAutomationTasks: () => Promise<number>;
   toggleWatchersPaused: (paused: boolean) => Promise<{ paused: boolean; activeWatchCount: number }>;
   onAutomationTaskEvent: (callback: (payload: { tasks: AutomationTask[]; watchersPaused: boolean; activeWatchCount: number }) => void) => () => void;
+  probeOcrBackends: () => Promise<{
+    success: boolean;
+    tesseract?: boolean;
+    easyocrLocal?: boolean;
+    windowsOcr?: boolean;
+    windowsLanguages?: string[];
+    preferredBackend?: string;
+  }>;
+  runOcr: (options: {
+    filePath: string;
+    mode: 'extract' | 'searchable_pdf';
+    language?: string;
+    exportFormat?: 'txt' | 'docx';
+    outputPath?: string;
+  }) => Promise<{
+    success: boolean;
+    text?: string;
+    pages?: Array<{ page: number; text: string; confidence: number; wordCount: number }>;
+    avgConfidence?: number;
+    backend?: string;
+    outputPath?: string;
+    outputSize?: number;
+    error?: string;
+  }>;
+  runDocAssistant: (options: {
+    action: 'index_status' | 'ask' | 'summarize' | 'key_points' | 'study_notes' | 'generate_qa' | 'search';
+    filePath: string;
+    query?: string;
+  }) => Promise<{
+    success: boolean;
+    action?: string;
+    answer?: string;
+    citations?: number[];
+    excerpts?: Array<{ page: number; text: string }>;
+    matches?: Array<{ page: number; snippet: string }>;
+    engine?: string;
+    disclaimer?: string;
+    pageCount?: number;
+    chunkCount?: number;
+    vocabSize?: number;
+    error?: string;
+  }>;
+  probeTranscribe: () => Promise<{
+    success: boolean;
+    models?: Array<{ name: string; path: string; sizeBytes: number }>;
+    ffmpegAvailable?: boolean;
+  }>;
+  runTranscribe: (options: {
+    filePath: string;
+    format: 'srt' | 'vtt' | 'txt';
+    modelName?: string;
+    language?: string;
+    outputPath?: string;
+  }) => Promise<{
+    success: boolean;
+    outputPath?: string;
+    outputSize?: number;
+    modelUsed?: string;
+    languageDetected?: string;
+    text?: string;
+    segments?: Array<{ start: number; end: number; text: string }>;
+    formattedOutput?: string;
+    error?: string;
+  }>;
   getPathForFile?: (file: File) => string;
 }
 

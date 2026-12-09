@@ -12,6 +12,7 @@ import { ImageEnhancerView } from './components/studios/ImageEnhancerView';
 import { SecurityStudioView } from './components/studios/SecurityStudioView';
 import { SmartFileManagerView } from './components/studios/SmartFileManagerView';
 import { AutomationView } from './components/studios/AutomationView';
+import { OfflineAIStudioView } from './components/studios/OfflineAIStudioView';
 import { OCRStudioView } from './components/studios/OCRStudioView';
 import { SettingsView } from './components/settings/SettingsView';
 import { HistoryView } from './components/history/HistoryView';
@@ -385,17 +386,18 @@ export const App: React.FC = () => {
               onSelectFiles={handleSelectFiles}
               onNotify={(message, type) => setNotification({ message, type })}
             />
+          ) : activeModule === 'ai-studio' ? (
+            <OfflineAIStudioView
+              files={files}
+              onSelectFiles={handleSelectFiles}
+              onNotify={(message, type) => setNotification({ message, type })}
+            />
           ) : activeModule === 'ocr-studio' ? (
             <OCRStudioView
               files={files}
               onSelectFiles={handleSelectFiles}
               onRemoveFile={handleRemoveFile}
-              onStartOCR={(_options) => {
-                setNotification({
-                  message: 'Full Tesseract/EasyOCR Studio launches in v0.6.0. For text-based PDFs, use Document Studio or PDF Studio -> Extract Text.',
-                  type: 'info'
-                });
-              }}
+              onNotify={(message, type) => setNotification({ message, type })}
             />
           ) : activeModule === 'settings' ? (
             <SettingsView
