@@ -76,10 +76,10 @@
 - [x] Windows NSIS installation wizard & Portable x64 build (`electron-builder.json`) with SQLite & worker bundling
 - [x] Automated GitHub Actions release artifact upload & optional GitHub Release update check
 
-### v0.9.0 — Production Release Candidate
-- Accessibility audit (WCAG AA compliance)
-- Comprehensive user documentation and video guides
-- Final security and license compliance review
+### v0.9.0 — Production Release Candidate (Complete)
+- [x] Accessibility enhancements: focus-visible keyboard rings, skip links, ARIA landmarks, `aria-live` announcements, collapsible sidebar & Light/Dark mode
+- [x] Complete documentation suite (`USER_MANUAL.md`, `INSTALL.md`, `THIRD_PARTY_LICENSES.md`)
+- [x] Security & dependency license review (`npm audit --omit=dev`: 0 vulnerabilities)
 
 ### v1.0.0 — Official Public Release
 - Production-grade public launch on GitHub

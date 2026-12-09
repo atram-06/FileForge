@@ -150,13 +150,42 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ defaultOutputDir, on
                 </div>
 
                 <div className="space-y-4 pt-2">
+                  <div>
+                    <label htmlFor="theme-select" className="block text-xs font-bold text-slate-800 mb-1.5">
+                      Appearance Theme
+                    </label>
+                    <div className="grid grid-cols-2 gap-2" id="theme-select">
+                      {(['light', 'dark'] as const).map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={async () => {
+                            await updateField('theme', t);
+                            document.documentElement.classList.toggle('dark', t === 'dark');
+                            onNotify?.(`Switched theme to ${t === 'dark' ? 'Dark Mode' : 'Light Mode'}.`, 'success');
+                          }}
+                          className={`p-2.5 rounded-xl border text-xs font-bold capitalize cursor-pointer ${
+                            (settings.theme || 'light') === t
+                              ? 'bg-indigo-50 border-indigo-400 text-indigo-800'
+                              : 'bg-slate-50 border-slate-200 text-slate-700'
+                          }`}
+                        >
+                          {t === 'light' ? 'Light Mode (Primary)' : 'Dark Mode'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs font-bold text-slate-800">Start with system</p>
-                      <p className="text-[11px] text-slate-400">Launch FileForge when your system starts</p>
+                      <p className="text-[11px] text-slate-500">Launch FileForge when your system starts</p>
                     </div>
                     <button
                       type="button"
+                      role="switch"
+                      aria-checked={Boolean(settings.startWithSystem)}
+                      aria-label="Toggle start with system"
                       onClick={() => updateField('startWithSystem', !settings.startWithSystem)}
                       className={`w-10 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
                         settings.startWithSystem ? 'bg-indigo-600' : 'bg-slate-300'

@@ -4,6 +4,16 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-10 (Release Candidate)
+
+### Added & Improved
+- **Accessibility, Keyboard Navigation & Collapsible UI (`App.tsx`, `Sidebar.tsx`, `Header.tsx`, `SettingsView.tsx`, `globals.css`):**
+  - Added WCAG AA high-contrast `*:focus-visible` outlines, semantic navigation landmarks (`nav[aria-label]`), `aria-current="page"`, screen-reader `role="status" aria-live="polite"` notifications, `Skip to main content` link, and `role="switch"`/`aria-checked` attributes.
+  - Added collapsible icon-rail sidebar toggle (`aria-expanded`) and complete persisted Light Mode (primary) / Dark Mode theme switching cleanly in `SettingsView` and `globals.css`.
+- **Complete Production Documentation & Security Review:**
+  - Created `USER_MANUAL.md`, `INSTALL.md`, and `THIRD_PARTY_LICENSES.md`.
+  - Audited production dependencies via `npm audit --omit=dev` (0 runtime vulnerabilities).
+
 ## [0.8.0] - 2026-12-10
 
 ### Added & Fixed

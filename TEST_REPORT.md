@@ -2,7 +2,7 @@
 
 ## Test Execution Summary
 
-- **Current Version:** `v0.8.0`
+- **Current Version:** `v0.9.0`
 - **Test Framework:** Vitest + Python Functional Test Runner
 - **Platform Tested:** Windows 10/11 x64 (Node.js v22.18.0, Python v3.13.3)
 

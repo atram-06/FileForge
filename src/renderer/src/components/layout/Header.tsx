@@ -65,6 +65,7 @@ export const Header: React.FC<HeaderProps> = ({
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
+            aria-label="Search tools, conversions, and studios"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search tools, conversions, studios (e.g. PDF to Word, Compress, OCR)..."
@@ -91,7 +92,9 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Primary Add Files Button */}
         <button
+          type="button"
           onClick={onSelectFiles}
+          aria-label="Add files to FileForge"
           className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-sm shadow-indigo-500/25 transition-all hover:scale-[1.02] cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -102,15 +105,18 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onOpenHistory}
-          className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+          aria-label="Activity History and Notifications"
+          className="p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
           title="Activity & Notifications"
         >
           <Bell className="w-4 h-4" />
         </button>
 
         <button
+          type="button"
           onClick={onOpenSettings}
-          className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+          aria-label="Open Settings"
+          className="p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
           title="Settings"
         >
           <SettingsIcon className="w-4 h-4" />

@@ -60,6 +60,15 @@ export const App: React.FC = () => {
         } catch (err) {
           console.warn('Presets IPC call failed:', err);
         }
+
+        try {
+          const loadedSettings = await window.fileForge.getSettings();
+          if (loadedSettings?.theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch {}
       } else {
         setSystemStats({
           platform: 'win32',
@@ -259,6 +268,12 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-slate-50 text-slate-800 overflow-hidden font-sans">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-1.5 focus:rounded-lg focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-bold"
+      >
+        Skip to main content
+      </a>
       <Sidebar activeModule={activeModule} onSelectModule={setActiveModule} appVersion={systemStats?.appVersion} />
 
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
@@ -274,6 +289,8 @@ export const App: React.FC = () => {
 
         {notification && (
           <div
+            role="status"
+            aria-live="polite"
             className={`px-6 py-2.5 text-xs font-semibold flex items-center justify-between transition-all ${
               notification.type === 'error'
                 ? 'bg-rose-50 text-rose-700 border-b border-rose-200'
@@ -313,7 +330,7 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        <main className="flex-1 overflow-y-auto p-6 md:p-8">
+        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto p-6 md:p-8 focus:outline-none">
           {activeModule === 'home' ? (
             <Overview
               files={files}

@@ -131,3 +131,11 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Tests Executed:** `npm run typecheck`, `npm test` (18 files, 70/70 passed), `npm run build` (passed), `npm run package` (Windows NSIS & Portable build verified).
 - **Offline Status:** 100% offline core; optional update check handles offline timeouts safely.
 - **Remaining Limitations:** Next milestone is `v0.9.0 — Release Candidate`.
+
+### v0.9.0 — Release Candidate
+- **Features Implemented:**
+  - Accessibility & UI Polish (`Sidebar.tsx`, `Header.tsx`, `SettingsView.tsx`, `App.tsx`, `globals.css`): WCAG AA focus-visible keyboard rings, skip-to-main-content link, ARIA navigation landmarks & live regions, collapsible sidebar rail, and persisted Light/Dark mode switching.
+  - Documentation & Reviews: Created `USER_MANUAL.md`, `INSTALL.md`, `THIRD_PARTY_LICENSES.md`; verified `npm audit --omit=dev` (0 production vulnerabilities).
+- **Tests Executed:** `npm run typecheck`, `npm test` (18 files, 70/70 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed), `npm audit --omit=dev` (0 vulnerabilities).
+- **Offline Status:** 100% offline.
+- **Remaining Limitations:** Next milestone is `v1.0.0 — Official Public Release`.
