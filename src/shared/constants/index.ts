@@ -32,6 +32,13 @@ export const IPC_CHANNELS = {
   IMPORT_AI_MODEL: 'fileforge:import-ai-model',
   DOWNLOAD_AI_MODEL: 'fileforge:download-ai-model',
   DELETE_AI_MODEL: 'fileforge:delete-ai-model',
+  SECURITY_HASH_COMPARE: 'fileforge:security-hash-compare',
+  FM_SCAN_DUPLICATES: 'fileforge:fm-scan-duplicates',
+  FM_SCAN_DUPLICATE_IMAGES: 'fileforge:fm-scan-duplicate-images',
+  FM_ANALYZE_STORAGE: 'fileforge:fm-analyze-storage',
+  FM_BULK_RENAME: 'fileforge:fm-bulk-rename',
+  FM_ORGANIZE_FOLDER: 'fileforge:fm-organize-folder',
+  FM_DELETE_FILES: 'fileforge:fm-delete-files',
   OPEN_EXTERNAL_URL: 'fileforge:open-external-url'
 } as const;
 

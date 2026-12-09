@@ -251,6 +251,13 @@ export interface FileForgeAPI {
   importAIModel: (targetModelId?: string) => Promise<{ success: boolean; model?: AIModelInfoDTO; error?: string }>;
   downloadAIModel: (modelId: string) => Promise<{ success: boolean; model?: AIModelInfoDTO; error?: string }>;
   deleteAIModel: (modelId: string) => Promise<boolean>;
+  compareFileHashes: (fileA: string, fileB?: string, expectedHash?: string) => Promise<{ success: boolean; match?: boolean; hashA?: string; hashB?: string; error?: string }>;
+  findDuplicateFiles: (rootDir: string) => Promise<{ success: boolean; totalScanned?: number; wastedBytes?: number; groups?: Array<{ hash: string; sizeBytes: number; files: string[] }>; error?: string }>;
+  findDuplicateImages: (rootDir: string, maxDistance?: number) => Promise<{ success: boolean; totalImages?: number; groups?: Array<{ dhash: string; files: Array<{ path: string; sizeBytes: number }> }>; error?: string }>;
+  analyzeStorage: (rootDir: string) => Promise<{ success: boolean; totalFiles?: number; totalBytes?: number; categories?: Array<{ category: string; count: number; sizeBytes: number }>; largestFiles?: Array<{ name: string; path: string; sizeBytes: number; category: string }>; error?: string }>;
+  bulkRenameFiles: (rootDir: string, options: Record<string, unknown>) => Promise<{ success: boolean; dryRun?: boolean; plannedCount?: number; renamedCount?: number; plan?: Array<{ oldName: string; newName: string; oldPath: string; newPath: string }>; error?: string }>;
+  organizeFolder: (rootDir: string, mode: 'by_type' | 'by_date', dryRun: boolean) => Promise<{ success: boolean; dryRun?: boolean; plannedCount?: number; movedCount?: number; plan?: Array<{ fileName: string; targetFolder: string; fromPath: string; toPath: string }>; error?: string }>;
+  deleteFilesConfirmed: (paths: string[], confirmed: boolean) => Promise<{ deletedCount: number; errors: string[] }>;
   openExternalUrl: (url: string) => Promise<void>;
   getPathForFile?: (file: File) => string;
 }

@@ -10,6 +10,7 @@ import { MediaEngine } from '../../engines/media';
 import { ArchiveEngine } from '../../engines/archives';
 import { DeveloperEngine } from '../../engines/developer';
 import { ImageEnhanceEngine } from '../../engines/enhance';
+import { SecurityEngine } from '../../engines/security';
 
 import fs from 'fs';
 import { resolveStoragePaths, cleanupTempDirectory } from './storage/paths';
@@ -55,6 +56,9 @@ function initializeEngines(): void {
   } catch {}
   try {
     registry.register(new ImageEnhanceEngine());
+  } catch {}
+  try {
+    registry.register(new SecurityEngine());
   } catch {}
 }
 

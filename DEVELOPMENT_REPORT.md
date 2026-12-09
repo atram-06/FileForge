@@ -84,3 +84,11 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Tests Executed:** `npm run typecheck`, `npm test` (13 files, 53/53 passed), `npm run build` (passed).
 - **Offline Status:** 100% offline.
 - **Remaining Limitations:** Next milestone is `v0.4.0 — Security & Smart File Manager` (Phase 2).
+
+### v0.4.0 — Security & Smart File Manager
+- **Features Implemented:**
+  - `engines/security/securityWorker.py` & `engines/security/index.ts` & `SecurityStudioView.tsx`: AES-256-GCM authenticated encryption & decryption (`PBKDF2-HMAC-SHA256`), tamper rejection, EXIF & document metadata scrubbing (JPG/PNG/WEBP/TIFF/BMP/PDF/DOCX/XLSX), permanent PDF & image redaction (purging underlying text/pixels), and SHA-256 integrity comparison.
+  - `engines/filemanager/fileManagerWorker.py` & `src/main/filemanager/index.ts` & `SmartFileManagerView.tsx`: Exact SHA-256 duplicate finder, perceptual dHash duplicate image finder, storage analyzer, bulk renamer with dry-run preview, folder organizer, and explicit confirmation-gated deletion.
+- **Tests Executed:** `npm run typecheck`, `npm test` (14 files, 56/56 passed), `npm run build` (passed).
+- **Offline Status:** 100% offline.
+- **Remaining Limitations:** Next milestone is `v0.5.0 — Automation & Productivity`.

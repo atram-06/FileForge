@@ -31,6 +31,7 @@ import {
   importLocalAIModel,
   listAIModels
 } from '../models/manager';
+import { deleteFilesConfirmed } from '../filemanager';
 
 const activeControllers = new Map<string, AbortController>();
 
@@ -609,6 +610,64 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
 
   ipcMain.handle(IPC_CHANNELS.DELETE_AI_MODEL, async (_event, modelId: string) => {
     return deleteAIModel(modelId);
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.SECURITY_HASH_COMPARE,
+    async (_event, fileA: string, fileB?: string, expectedHash?: string) => {
+      const payload = JSON.stringify({
+        fileA: sanitizePath(fileA || ''),
+        fileB: fileB ? sanitizePath(fileB) : '',
+        expectedHash: expectedHash || ''
+      });
+      return await runWorkerJsonCommand('engines/security/securityWorker.py', ['hash_compare', payload]);
+    }
+  );
+
+  ipcMain.handle(IPC_CHANNELS.FM_SCAN_DUPLICATES, async (_event, rootDir: string) => {
+    return await runWorkerJsonCommand('engines/filemanager/fileManagerWorker.py', [
+      'find_duplicates',
+      sanitizePath(rootDir || '')
+    ]);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.FM_SCAN_DUPLICATE_IMAGES, async (_event, rootDir: string, maxDistance = 5) => {
+    return await runWorkerJsonCommand('engines/filemanager/fileManagerWorker.py', [
+      'find_duplicate_images',
+      sanitizePath(rootDir || ''),
+      String(maxDistance)
+    ]);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.FM_ANALYZE_STORAGE, async (_event, rootDir: string) => {
+    return await runWorkerJsonCommand('engines/filemanager/fileManagerWorker.py', [
+      'analyze_storage',
+      sanitizePath(rootDir || '')
+    ]);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.FM_BULK_RENAME, async (_event, rootDir: string, options: Record<string, unknown>) => {
+    return await runWorkerJsonCommand('engines/filemanager/fileManagerWorker.py', [
+      'bulk_rename',
+      sanitizePath(rootDir || ''),
+      JSON.stringify(options || {})
+    ]);
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.FM_ORGANIZE_FOLDER,
+    async (_event, rootDir: string, mode: 'by_type' | 'by_date', dryRun: boolean) => {
+      return await runWorkerJsonCommand('engines/filemanager/fileManagerWorker.py', [
+        'organize',
+        sanitizePath(rootDir || ''),
+        mode === 'by_date' ? 'by_date' : 'by_type',
+        dryRun ? 'true' : 'false'
+      ]);
+    }
+  );
+
+  ipcMain.handle(IPC_CHANNELS.FM_DELETE_FILES, async (_event, paths: string[], confirmed: boolean) => {
+    return deleteFilesConfirmed(Array.isArray(paths) ? paths : [], Boolean(confirmed));
   });
 
   ipcMain.handle(IPC_CHANNELS.OPEN_EXTERNAL_URL, async (_event, url: string) => {

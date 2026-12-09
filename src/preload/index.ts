@@ -34,6 +34,13 @@ const IPC_CHANNELS = {
   IMPORT_AI_MODEL: 'fileforge:import-ai-model',
   DOWNLOAD_AI_MODEL: 'fileforge:download-ai-model',
   DELETE_AI_MODEL: 'fileforge:delete-ai-model',
+  SECURITY_HASH_COMPARE: 'fileforge:security-hash-compare',
+  FM_SCAN_DUPLICATES: 'fileforge:fm-scan-duplicates',
+  FM_SCAN_DUPLICATE_IMAGES: 'fileforge:fm-scan-duplicate-images',
+  FM_ANALYZE_STORAGE: 'fileforge:fm-analyze-storage',
+  FM_BULK_RENAME: 'fileforge:fm-bulk-rename',
+  FM_ORGANIZE_FOLDER: 'fileforge:fm-organize-folder',
+  FM_DELETE_FILES: 'fileforge:fm-delete-files',
   OPEN_EXTERNAL_URL: 'fileforge:open-external-url'
 } as const;
 
@@ -85,6 +92,18 @@ const api: FileForgeAPI = {
   importAIModel: (targetModelId?: string) => ipcRenderer.invoke(IPC_CHANNELS.IMPORT_AI_MODEL, targetModelId),
   downloadAIModel: (modelId: string) => ipcRenderer.invoke(IPC_CHANNELS.DOWNLOAD_AI_MODEL, modelId),
   deleteAIModel: (modelId: string) => ipcRenderer.invoke(IPC_CHANNELS.DELETE_AI_MODEL, modelId),
+  compareFileHashes: (fileA: string, fileB?: string, expectedHash?: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SECURITY_HASH_COMPARE, fileA, fileB, expectedHash),
+  findDuplicateFiles: (rootDir: string) => ipcRenderer.invoke(IPC_CHANNELS.FM_SCAN_DUPLICATES, rootDir),
+  findDuplicateImages: (rootDir: string, maxDistance?: number) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FM_SCAN_DUPLICATE_IMAGES, rootDir, maxDistance),
+  analyzeStorage: (rootDir: string) => ipcRenderer.invoke(IPC_CHANNELS.FM_ANALYZE_STORAGE, rootDir),
+  bulkRenameFiles: (rootDir: string, options: Record<string, unknown>) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FM_BULK_RENAME, rootDir, options),
+  organizeFolder: (rootDir: string, mode: 'by_type' | 'by_date', dryRun: boolean) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FM_ORGANIZE_FOLDER, rootDir, mode, dryRun),
+  deleteFilesConfirmed: (paths: string[], confirmed: boolean) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FM_DELETE_FILES, paths, confirmed),
   openExternalUrl: (url: string) => ipcRenderer.invoke(IPC_CHANNELS.OPEN_EXTERNAL_URL, url),
   getPathForFile: (file: File) => {
     try {

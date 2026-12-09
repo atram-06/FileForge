@@ -4,6 +4,17 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-10
+
+### Added
+- **Security & Privacy Engine (`engines/security/securityWorker.py`, `engines/security/index.ts`, `SecurityStudioView.tsx`):**
+  - Authenticated AES-256-GCM encryption & decryption (`.ffenc`) with PBKDF2-HMAC-SHA256 (310,000 iterations) and tampered-ciphertext rejection.
+  - Permanent PDF redaction (PyMuPDF `add_redact_annot` + `apply_redactions`, stripping underlying text streams & images for keywords, emails, phones, SSNs, and bounding rects) and permanent image redaction (solid/pixelate + EXIF removal).
+  - EXIF & Document metadata scrubbing (JPG, PNG, WEBP, TIFF, BMP, PDF, DOCX, XLSX) and SHA-256 file integrity comparison.
+- **Smart File Manager (`engines/filemanager/fileManagerWorker.py`, `src/main/filemanager/index.ts`, `SmartFileManagerView.tsx`):**
+  - Exact duplicate file finder (SHA-256), perceptual duplicate image finder (64-bit dHash), storage analyzer, bulk file renamer with dry-run preview, folder organizer (`by_type` / `by_date`), and explicit confirmation-gated deletion.
+- **Tests (`tests/unit/securityAndFileManager.test.ts`):** Added end-to-end tests for AES-256-GCM encryption/tamper checks, permanent PDF & image redaction, metadata scrubbing, duplicate & perceptual image detection, storage analysis, bulk rename, folder organization, and deletion confirmation.
+
 ## [0.3.4] - 2026-12-10
 
 ### Added

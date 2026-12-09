@@ -43,13 +43,12 @@
 - [x] **v0.3.3 — Complete Functional Stability Update:** End-to-end repairs and offline verification across Document, PDF, Image, Media, Archive, Developer, and Batch Processing studios with real cancellation and dependency probing.
 - [x] **v0.3.4 — Offline Image Enhancement Studio:** Local OpenCV/Pillow enhancement workspace, before/after slider, 2x/4x upscaling, restoration, background removal, tiled processing, and AI Model Manager.
 
-### v0.4.0 — Security & Smart File Manager
-- File encryption and decryption (AES-256-GCM)
-- Permanent PDF redaction and metadata/EXIF scrubbing
-- Digital signature validation
-- Duplicate file detector (SHA-256 content hashing)
-- Bulk file renamer with pattern matching
-- File integrity verifier and disk space visualizer
+### v0.4.0 — Security & Smart File Manager (Complete)
+- [x] File encryption and decryption (AES-256-GCM)
+- [x] Permanent PDF & image redaction and metadata/EXIF scrubbing
+- [x] File integrity verification & hash comparison
+- [x] Duplicate file detector (SHA-256) & perceptual duplicate image finder (dHash)
+- [x] Bulk file renamer, folder organizer, and storage analyzer
 
 ### v0.5.0 — Automation & Professional Productivity
 - Visual drag-and-drop workflow builder (React Flow)

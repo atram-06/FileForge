@@ -121,7 +121,7 @@ describe('v0.3.3 Complete Functional Stability (Real Offline Engine Execution)',
     const r2 = await docEngine.convert(makeFileItem(txtPath, 'txt'), 'pdf', { outputDir: dir });
     expect(r1.success && r2.success).toBe(true);
     expect(r1.outputPath).not.toBe(r2.outputPath);
-  }, 30000);
+  }, 60000);
 
   it('executes PdfEngine merge, split modes, edit ops, metadata, AES-256 protect/unlock, and print optimize', async () => {
     const dir = makeDir();

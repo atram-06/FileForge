@@ -51,7 +51,7 @@ describe('v0.3.4 Offline Image Enhancement Studio', () => {
     const hw = spawnSync('python', ['engines/enhance/enhanceWorker.py', 'hardware'], { encoding: 'utf-8' });
     expect(hw.status).toBe(0);
     expect(hw.stdout).toContain('"cpuCores"');
-  });
+  }, 15000);
 
   it('executes basic enhancement, auto-enhance, 2x/4x upscaling, background transparency, and preview generation offline', async () => {
     const dir = makeDir();

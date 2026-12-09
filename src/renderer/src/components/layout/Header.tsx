@@ -29,6 +29,7 @@ const MODULE_TITLES: Record<string, string> = {
   'ocr-studio': 'OCR Studio',
   'student-studio': 'Student Studio',
   security: 'Security & Privacy',
+  'file-manager': 'Smart File Manager',
   automation: 'Automation & Watcher',
   settings: 'Settings',
   history: 'Conversion History'

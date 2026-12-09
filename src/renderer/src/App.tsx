@@ -9,6 +9,8 @@ import { GenericStudioView } from './components/studios/GenericStudioView';
 import { PDFStudioView } from './components/studios/PDFStudioView';
 import { DeveloperStudioView } from './components/studios/DeveloperStudioView';
 import { ImageEnhancerView } from './components/studios/ImageEnhancerView';
+import { SecurityStudioView } from './components/studios/SecurityStudioView';
+import { SmartFileManagerView } from './components/studios/SmartFileManagerView';
 import { OCRStudioView } from './components/studios/OCRStudioView';
 import { SettingsView } from './components/settings/SettingsView';
 import { HistoryView } from './components/history/HistoryView';
@@ -317,6 +319,15 @@ export const App: React.FC = () => {
               onSelectFiles={handleSelectFiles}
               onRunConversion={runSingleConversion}
             />
+          ) : activeModule === 'security' ? (
+            <SecurityStudioView
+              files={files}
+              onSelectFiles={handleSelectFiles}
+              onRunOperation={runSingleConversion}
+              onNotify={(message, type) => setNotification({ message, type })}
+            />
+          ) : activeModule === 'file-manager' ? (
+            <SmartFileManagerView onNotify={(message, type) => setNotification({ message, type })} />
           ) : activeModule === 'ocr-studio' ? (
             <OCRStudioView
               files={files}

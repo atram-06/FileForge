@@ -19,7 +19,8 @@ import {
   Layers,
   ShieldAlert,
   History,
-  Sliders
+  Sliders,
+  FolderSearch
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -57,6 +58,7 @@ const STUDIOS_GROUP: NavItem[] = [
 const PRODUCTIVITY_GROUP: NavItem[] = [
   { id: 'student-studio', label: 'Student Studio', icon: GraduationCap, badge: 'Pro', badgeType: 'amber' },
   { id: 'security', label: 'Security & Privacy', icon: ShieldCheck },
+  { id: 'file-manager', label: 'Smart File Manager', icon: FolderSearch },
   { id: 'automation', label: 'Automation & Watcher', icon: Workflow },
   { id: 'history', label: 'Activity History', icon: History },
   { id: 'settings', label: 'Settings', icon: Settings }
@@ -109,7 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule }
             <div className="flex items-center space-x-1.5">
               <span className="font-extrabold text-slate-900 tracking-tight text-sm">FileForge</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/60">
-                v0.3.4
+                v0.4.0
               </span>
             </div>
             <p className="text-[10px] text-slate-400 font-medium leading-none mt-0.5">
