@@ -169,6 +169,10 @@ npm start
 - [x] **v0.1.0 — Basic File Converter** *(Released)*: Offline document (PDF, DOCX, TXT) and image (PNG, JPG, WEBP) conversion engines.
 - [x] **v0.2.0 — PDF & Document Studio** *(Released)*: Merge, split, compress, watermark, page numbering, rotation, Markdown/Excel to PDF, and student print optimization.
 - [x] **v0.3.0 — Universal File Converter** *(Released)*: Video & audio transcoding (FFmpeg), safe archive tools (ZIP, TAR, GZ with bomb defense), developer utilities (JSON, XML, YAML, CSV, code syntax PDF, checksums), and batch conversion queues.
+- [x] **v0.3.1 — Git, Privacy & Device Data Fix** *(Released)*: Device-isolated SQLite & log storage via `app.getPath('userData')`, atomic DB writes, deduplicating legacy migration, and removal of hardcoded personal data.
+- [ ] **v0.3.2 — Complete Local History & Activity Tracking**: Full operation tracking, search/filters, export/backup/restore, and live database analytics.
+- [ ] **v0.3.3 — Complete Functional Stability Update**: Repair and verification of all v0.0.1–v0.3.0 engines, batch queue, and UI controls.
+- [ ] **v0.3.4 — Offline Image Enhancement Studio**: Local image enhancement workspace, comparison slider, presets, and offline AI model manager.
 - [ ] **v0.4.0 — Security & Smart File Manager**: AES-256 encryption, EXIF removal, duplicate file finder, and redaction.
 - [ ] **v0.5.0 — Automation & Productivity**: Drag-and-drop workflow builder, folder monitoring, and system tray integration.
 - [ ] **v0.6.0 — Offline AI & OCR Studio**: Local OCR (Tesseract), local LLM Q&A, and Whisper audio transcription.

@@ -37,6 +37,12 @@
 - Developer studio: JSON/XML/YAML/CSV cross-conversion, base64, hash generation, syntax-highlighted code export
 - Batch conversion queues with concurrency controls
 
+- [x] **v0.3.0 — Universal File Converter**
+- [x] **v0.3.1 — Git, Privacy & Device Data Fix:** Strict separation of source code from device-specific SQLite history, runtime logs, temp directories, and atomic deduplicating DB migration.
+- [ ] **v0.3.2 — Complete Local History & Activity Tracking**
+- [ ] **v0.3.3 — Complete Functional Stability Update**
+- [ ] **v0.3.4 — Offline Image Enhancement Studio**
+
 ### v0.4.0 — Security & Smart File Manager
 - File encryption and decryption (AES-256-GCM)
 - Permanent PDF redaction and metadata/EXIF scrubbing

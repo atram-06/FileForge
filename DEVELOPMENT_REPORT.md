@@ -1,0 +1,52 @@
+# FileForge — Cumulative Development Report
+
+This document preserves the verified state, audit findings, implementation plan, test results, and Git milestones across development sessions so work can resume cleanly from the last verified release.
+
+---
+
+## Baseline Audit Summary (Pre-v0.3.1)
+
+- **Repository:** `https://github.com/atram-06/FileForge.git`
+- **Current Released Tags:** `v0.0.1`, `v0.1.0`, `v0.2.0`, `v0.3.0` (`HEAD` at `e4b892a`)
+- **Baseline Checks (2026-12-10):**
+  - `npm run typecheck`: Passed (0 errors)
+  - `npm test` (Vitest): 9 files, 33 tests passed (unit capability checks only; no engine execution tests)
+  - `python tests/functional_test.py`: 10/10 functional checks passed
+  - `npm run build`: Passed (`dist/` and `dist-electron/` built cleanly)
+- **Available Local Python Environment:** Python 3.13.3 with `PyMuPDF 1.27.2.2`, `python-docx 1.2.0`, `pillow 11.2.1`, `openpyxl 3.1.5`, `pandas 2.2.3`, `imageio-ffmpeg 0.8.2`, `opencv-python-headless 5.0.0.93`, `easyocr 1.7.2`, `openai-whisper 20250625`, `cryptography 50.0.0`, `defusedxml 0.7.1`, `PyYAML 6.0.2`, `weasyprint 69.0`, `torch 2.10.0`.
+- **Untracked User File Preserved:** `ENHANCES.txt` (left untracked per Phase 5 rule to preserve unrelated user changes).
+- **Local Device Database Found:** `C:\Users\thada\AppData\Roaming\fileforge\fileforge.sqlite` (6 existing local records).
+
+---
+
+## Structured Implementation Plan
+
+1. **v0.3.1 — Git, Privacy & Device Data Fix:** Centralize all runtime paths (`userData`, logs, backups, temp, models), eliminate repo-local log/DB writes, remove hardcoded personal filenames/paths from UI, implement safe idempotent DB migration & atomic persistence, harden `.gitignore`, remove `renderer.log`, verify cross-device isolation, commit/tag/push.
+2. **v0.3.2 — Complete Local History & Activity Tracking:** Extend `conversion_history` SQLite schema with full operation metadata (operation ID, operation name, settings JSON, app version, status including `cancelled`, error message, storage saved), add real history IPC (query, filter, sort, stats, delete single/bulk/clear, export CSV/JSON, backup/restore, retention & tracking toggle), replace fake dashboard stats/activity with live SQLite data, build full History page & sidebar navigation.
+3. **v0.3.3 — Complete Functional Stability Update:** Fix all engine routing & worker bugs (`BUG-006` through `BUG-013`), implement missing Document/PDF/Image/Audio-Video/Archive/Developer/Batch features, real process cancellation, real dependency probing, output folder/overwrite handling, temp cleanup, and comprehensive real-file offline tests.
+4. **v0.3.4 — Offline Image Enhancement Studio:** Build local image enhancement backend (Sharp/OpenCV/Pillow + ONNX/local model manager) with basic adjustments, presets, auto-enhance, tile-based processing, before/after comparison slider, side-by-side preview, zoom/fit, undo/redo, batch enhancement, and offline AI model manager.
+5. **v0.4.0 — Security & Smart File Manager:** AES-256-GCM encryption/decryption (PBKDF2/scrypt), integrity verification, EXIF & document metadata removal, duplicate file & perceptual image finder, hash comparison, bulk renamer, storage analyzer, permanent PDF & image redaction.
+6. **v0.5.0 — Automation & Productivity:** Visual workflow builder, reusable workflows & presets, scoped folder watcher with loop prevention, background task queue, system tray, notifications, local scheduler, keyboard shortcuts.
+7. **v0.6.0 — Offline AI & OCR Studio:** EasyOCR/Tesseract multi-language OCR + searchable PDF + TXT/DOCX export, local document Q&A/summarizer/notes/search with page citations, Whisper local audio/video transcription with SRT/VTT export.
+8. **v0.7.0 — Performance & Advanced Features:** Hardware/GPU detection & fallback, worker pools, streaming/chunked processing, lazy/on-demand model loading, Low/Balanced/High resource modes, Plugin SDK, measured benchmarks.
+9. **v0.8.0 — Testing & Public Beta:** Full unit/integration/E2E/chaos/security/offline test suite, NSIS installer & portable build, diagnostic report, GitHub public beta release.
+10. **v0.9.0 — Release Candidate:** WCAG AA accessibility, keyboard nav, full user/dev/architecture/troubleshooting docs, license & security review.
+11. **v1.0.0 — Official Public Release:** Production verification and official GitHub release.
+12. **v2.0.0 — Cross-Platform Expansion:** Windows, macOS, Linux packaging & verification.
+
+---
+
+## Completed Milestones
+
+### v0.3.1 — Git, Privacy & Device Data Fix
+- **Features Implemented:**
+  - `src/main/storage/paths.ts`: Centralized `userData`, `logs`, `temp`, `backups`, `models`, and `defaultOutputDir` strictly outside the repository.
+  - `src/main/db/index.ts`: Atomic SQLite writes (`.tmp` + rename) and idempotent deduplicating migration (`migrateLegacyDatabases`).
+  - `src/main/index.ts`: Runtime logs redirected to `userData/logs/` and temp directory cleanup on exit.
+  - `Overview.tsx` & `UniversalConverterView.tsx`: Replaced hardcoded fake activity/stats and personal filename (`KR24...pdf`) with live local SQLite queries.
+  - `SettingsView.tsx`: Dynamic default output path via IPC (`SystemStats.defaultOutputDir`).
+  - `.gitignore` & `PRIVACY.md`: Comprehensive exclusions for SQLite, WAL/SHM, logs, caches, outputs, backups, AI models, and secrets.
+- **Bugs Fixed:** `BUG-003`, `BUG-004`, `BUG-005`
+- **Tests Executed:** `npm run typecheck`, `npm test` (10 files, 37/37 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
+- **Offline Status:** 100% offline.
+- **Remaining Limitations:** Previous commit `e4b892a` in Git history retains the old sample filename string (not rewritten per no-force-push rule); full v0.3.2 history schema/filters and v0.3.3 engine repairs are queued next.

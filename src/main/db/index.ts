@@ -1,33 +1,40 @@
-import initSqlJs, { Database } from 'sql.js';
+import initSqlJs, { Database, SqlJsStatic } from 'sql.js';
 import fs from 'fs';
 import path from 'path';
-import { app } from 'electron';
+import crypto from 'crypto';
 import { HistoryRecord, PresetItem } from '../../shared/types';
 import { DEFAULT_PRESETS } from '../../shared/constants';
+import { getLegacyDatabaseCandidates, resolveStoragePaths } from '../storage/paths';
 
+let sqlModulePromise: Promise<SqlJsStatic> | null = null;
 let dbInstance: Database | null = null;
 let dbFilePath: string = '';
 
-export async function initializeDatabase(): Promise<Database> {
-  if (dbInstance) return dbInstance;
-
-  const userDataDir = app ? app.getPath('userData') : path.resolve(process.cwd(), '.fileforge_data');
-  if (!fs.existsSync(userDataDir)) {
-    fs.mkdirSync(userDataDir, { recursive: true });
+async function getSqlModule(): Promise<SqlJsStatic> {
+  if (!sqlModulePromise) {
+    sqlModulePromise = initSqlJs();
   }
+  return sqlModulePromise;
+}
 
-  dbFilePath = path.join(userDataDir, 'fileforge.sqlite');
+export function getDatabaseFilePath(): string {
+  return dbFilePath;
+}
 
-  const SQL = await initSqlJs();
-  let buffer: Buffer | null = null;
-  if (fs.existsSync(dbFilePath)) {
-    buffer = fs.readFileSync(dbFilePath);
+export function resetDatabaseInstance(): void {
+  if (dbInstance) {
+    try {
+      dbInstance.close();
+    } catch {
+      // Ignore close error
+    }
   }
+  dbInstance = null;
+  dbFilePath = '';
+}
 
-  dbInstance = buffer ? new SQL.Database(buffer) : new SQL.Database();
-
-  // Create tables
-  dbInstance.run(`
+function createSchema(db: Database): void {
+  db.run(`
     CREATE TABLE IF NOT EXISTS conversion_history (
       id TEXT PRIMARY KEY,
       inputFileName TEXT NOT NULL,
@@ -60,14 +67,15 @@ export async function initializeDatabase(): Promise<Database> {
       value TEXT NOT NULL
     );
   `);
+}
 
-  // Seed default presets if table is empty
-  const countResult = dbInstance.exec('SELECT COUNT(*) as cnt FROM presets;');
-  const count = countResult[0]?.values[0]?.[0] as number;
+function seedDefaultPresets(db: Database): boolean {
+  const countResult = db.exec('SELECT COUNT(*) as cnt FROM presets;');
+  const count = (countResult[0]?.values[0]?.[0] as number) || 0;
   if (count === 0) {
     for (const preset of DEFAULT_PRESETS) {
-      dbInstance.run(
-        `INSERT INTO presets (id, name, category, description, targetFormat, maxFileSizeKB, dimensionsJson, dpi)
+      db.run(
+        `INSERT OR IGNORE INTO presets (id, name, category, description, targetFormat, maxFileSizeKB, dimensionsJson, dpi)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
         [
           preset.id,
@@ -81,6 +89,145 @@ export async function initializeDatabase(): Promise<Database> {
         ]
       );
     }
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Safely migrates records from any legacy repo-local SQLite database into the
+ * device-specific userData SQLite database without creating duplicate rows.
+ */
+export async function migrateLegacyDatabases(
+  targetDb: Database,
+  targetDbPath: string,
+  candidates: string[] = getLegacyDatabaseCandidates()
+): Promise<{ migratedHistoryCount: number; migratedSources: string[] }> {
+  const SQL = await getSqlModule();
+  const resolvedTarget = path.resolve(targetDbPath);
+  let totalMigrated = 0;
+  const migratedSources: string[] = [];
+
+  for (const candidate of candidates) {
+    const resolvedCandidate = path.resolve(candidate);
+    if (resolvedCandidate === resolvedTarget || !fs.existsSync(resolvedCandidate)) {
+      continue;
+    }
+
+    const sourceHash = crypto.createHash('sha256').update(resolvedCandidate).digest('hex').slice(0, 12);
+    const markerKey = `legacy_migrated_${sourceHash}`;
+
+    let legacyDb: Database | null = null;
+    try {
+      const buffer = fs.readFileSync(resolvedCandidate);
+      legacyDb = new SQL.Database(buffer);
+
+      // Migrate conversion_history deduplicated by primary key (id)
+      const tablesRes = legacyDb.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='conversion_history';");
+      let sourceAdded = 0;
+
+      if (tablesRes.length > 0 && tablesRes[0].values.length > 0) {
+        const histRes = legacyDb.exec(
+          `SELECT id, inputFileName, inputPath, outputFileName, outputPath, engineId,
+                  sourceFormat, targetFormat, originalSizeBytes, outputSizeBytes,
+                  durationMs, createdAt, status
+           FROM conversion_history;`
+        );
+        if (histRes.length > 0) {
+          for (const row of histRes[0].values) {
+            const existsRes = targetDb.exec('SELECT 1 FROM conversion_history WHERE id = ? LIMIT 1;', [row[0]]);
+            const alreadyExists = existsRes.length > 0 && existsRes[0].values.length > 0;
+            if (!alreadyExists) {
+              targetDb.run(
+                `INSERT OR IGNORE INTO conversion_history
+                 (id, inputFileName, inputPath, outputFileName, outputPath, engineId, sourceFormat, targetFormat, originalSizeBytes, outputSizeBytes, durationMs, createdAt, status)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+                row
+              );
+              sourceAdded++;
+              totalMigrated++;
+            }
+          }
+        }
+      }
+
+      // Migrate user settings safely without overwriting newer settings
+      const settingsTable = legacyDb.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='settings';");
+      if (settingsTable.length > 0 && settingsTable[0].values.length > 0) {
+        const setRes = legacyDb.exec('SELECT key, value FROM settings;');
+        if (setRes.length > 0) {
+          for (const row of setRes[0].values) {
+            targetDb.run('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?);', row);
+          }
+        }
+      }
+
+      // Migrate custom presets safely
+      const presetsTable = legacyDb.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='presets';");
+      if (presetsTable.length > 0 && presetsTable[0].values.length > 0) {
+        const presetRes = legacyDb.exec(
+          'SELECT id, name, category, description, targetFormat, maxFileSizeKB, dimensionsJson, dpi FROM presets;'
+        );
+        if (presetRes.length > 0) {
+          for (const row of presetRes[0].values) {
+            targetDb.run(
+              `INSERT OR IGNORE INTO presets (id, name, category, description, targetFormat, maxFileSizeKB, dimensionsJson, dpi)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
+              row
+            );
+          }
+        }
+      }
+
+      targetDb.run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?);', [
+        markerKey,
+        new Date().toISOString()
+      ]);
+
+      if (sourceAdded > 0) {
+        migratedSources.push(resolvedCandidate);
+      }
+    } catch {
+      // Skip unreadable/corrupted legacy file safely
+    } finally {
+      if (legacyDb) {
+        try {
+          legacyDb.close();
+        } catch {
+          // Ignore
+        }
+      }
+    }
+  }
+
+  return { migratedHistoryCount: totalMigrated, migratedSources };
+}
+
+export async function initializeDatabase(
+  overrideUserDataDir?: string,
+  legacyCandidates?: string[]
+): Promise<Database> {
+  if (dbInstance && !overrideUserDataDir) return dbInstance;
+  if (dbInstance && overrideUserDataDir) {
+    resetDatabaseInstance();
+  }
+
+  const paths = resolveStoragePaths(overrideUserDataDir);
+  dbFilePath = paths.dbFilePath;
+
+  const SQL = await getSqlModule();
+  let buffer: Buffer | null = null;
+  if (fs.existsSync(dbFilePath)) {
+    buffer = fs.readFileSync(dbFilePath);
+  }
+
+  dbInstance = buffer ? new SQL.Database(buffer) : new SQL.Database();
+  createSchema(dbInstance);
+
+  const seeded = seedDefaultPresets(dbInstance);
+  const migrationResult = await migrateLegacyDatabases(dbInstance, dbFilePath, legacyCandidates);
+
+  if (seeded || migrationResult.migratedHistoryCount > 0 || !fs.existsSync(dbFilePath)) {
     persistDatabase();
   }
 
@@ -89,9 +236,15 @@ export async function initializeDatabase(): Promise<Database> {
 
 export function persistDatabase(): void {
   if (!dbInstance || !dbFilePath) return;
+  const dir = path.dirname(dbFilePath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
   const data = dbInstance.export();
   const buffer = Buffer.from(data);
-  fs.writeFileSync(dbFilePath, buffer);
+  const tmpPath = `${dbFilePath}.tmp`;
+  fs.writeFileSync(tmpPath, buffer);
+  fs.renameSync(tmpPath, dbFilePath);
 }
 
 export async function getHistoryRecords(): Promise<HistoryRecord[]> {
@@ -113,7 +266,7 @@ export async function getHistoryRecords(): Promise<HistoryRecord[]> {
 export async function addHistoryRecord(record: HistoryRecord): Promise<void> {
   const db = await initializeDatabase();
   db.run(
-    `INSERT INTO conversion_history 
+    `INSERT OR IGNORE INTO conversion_history 
      (id, inputFileName, inputPath, outputFileName, outputPath, engineId, sourceFormat, targetFormat, originalSizeBytes, outputSizeBytes, durationMs, createdAt, status)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
     [

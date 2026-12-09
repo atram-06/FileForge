@@ -7,12 +7,16 @@ import {
   Workflow
 } from 'lucide-react';
 
-export const SettingsView: React.FC = () => {
+interface SettingsViewProps {
+  defaultOutputDir?: string;
+}
+
+export const SettingsView: React.FC<SettingsViewProps> = ({ defaultOutputDir }) => {
   const [activeTab, setActiveTab] = useState<'general' | 'performance' | 'storage' | 'privacy' | 'automation'>('general');
   const [startWithSystem, setStartWithSystem] = useState(false);
   const [checkForUpdates, setCheckForUpdates] = useState(true);
   const [showResourceUsage, setShowResourceUsage] = useState(true);
-  const [outputPath, setOutputPath] = useState('C:\\Users\\User\\Downloads\\FileForge');
+  const [outputPath, setOutputPath] = useState(defaultOutputDir || 'Downloads/FileForge');
 
   const handleSelectFolder = async () => {
     if (window.fileForge) {

@@ -218,6 +218,7 @@ export const App: React.FC = () => {
               onClearAll={handleClearAll}
               onSelectFiles={handleSelectFiles}
               onConvert={(targetFmt) => handleStartConversion(targetFmt)}
+              onViewHistory={() => setActiveModule('history')}
             />
           ) : activeModule === 'ocr-studio' ? (
             <OCRStudioView
@@ -227,7 +228,7 @@ export const App: React.FC = () => {
               onStartOCR={(_options) => handleStartConversion('txt')}
             />
           ) : activeModule === 'settings' ? (
-            <SettingsView />
+            <SettingsView defaultOutputDir={systemStats?.defaultOutputDir} />
           ) : activeModule === 'history' ? (
             <HistoryView />
           ) : (

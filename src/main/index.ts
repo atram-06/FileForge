@@ -11,17 +11,23 @@ import { ArchiveEngine } from '../../engines/archives';
 import { DeveloperEngine } from '../../engines/developer';
 
 import fs from 'fs';
+import { resolveStoragePaths, cleanupTempDirectory } from './storage/paths';
+
+function appendRuntimeLog(filename: string, content: string): void {
+  try {
+    const { logsDir } = resolveStoragePaths();
+    fs.appendFileSync(path.join(logsDir, filename), content);
+  } catch {
+    // Ignore log write failure
+  }
+}
 
 process.on('uncaughtException', (err) => {
-  try {
-    fs.writeFileSync(path.join(process.cwd(), 'crash.log'), err.stack || String(err));
-  } catch {}
+  appendRuntimeLog('crash.log', `[${new Date().toISOString()}] ${err.stack || String(err)}\n`);
 });
 
 process.on('unhandledRejection', (reason) => {
-  try {
-    fs.writeFileSync(path.join(process.cwd(), 'rejection.log'), String(reason));
-  } catch {}
+  appendRuntimeLog('rejection.log', `[${new Date().toISOString()}] ${String(reason)}\n`);
 });
 
 let mainWindow: BrowserWindow | null = null;
@@ -73,15 +79,11 @@ function createWindow(): BrowserWindow {
   }
 
   mainWindow.webContents.on('did-fail-load', (_e, code, desc, url) => {
-    try {
-      fs.writeFileSync(path.join(process.cwd(), 'fail_load.log'), `${code}: ${desc} (${url})`);
-    } catch {}
+    appendRuntimeLog('fail_load.log', `[${new Date().toISOString()}] ${code}: ${desc} (${url})\n`);
   });
 
   mainWindow.webContents.on('console-message', (_e, level, message, line, sourceId) => {
-    try {
-      fs.appendFileSync(path.join(process.cwd(), 'renderer.log'), `[L${level}] ${message} (${sourceId}:${line})\n`);
-    } catch {}
+    appendRuntimeLog('renderer.log', `[${new Date().toISOString()}] [L${level}] ${message} (${sourceId}:${line})\n`);
   });
 
   mainWindow.webContents.on('before-input-event', (event, input) => {
@@ -120,6 +122,11 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => {
+  try {
+    cleanupTempDirectory(resolveStoragePaths().tempDir);
+  } catch {
+    // Ignore cleanup error
+  }
   if (process.platform !== 'darwin') {
     app.quit();
   }

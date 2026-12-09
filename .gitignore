@@ -1,6 +1,10 @@
 # Logs and Runtime Data
 logs/
 *.log
+crash.log
+rejection.log
+fail_load.log
+renderer.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -49,21 +53,56 @@ pip-delete-this-directory.txt
 .pytest_cache/
 .mypy_cache/
 
-# Local Database and User State (Never commit user files)
+# Local Database and User State (Never commit user files or device data)
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
 *.db
+*.db-wal
+*.db-shm
+*.wal
+*.shm
+.fileforge_data/
 fileforge-data/
 userData/
+AppData/
+history/
+history.json
+*.history.json
+settings.local.json
 *.local
+*.local.json
+
+# User Files, Outputs & Local Backups
+outputs/
+converted/
+exports/
+backups/
+*.backup
+*.sqlite.bak
+
+# Cache Directories
+.cache/
+cache/
+Cache/
+Code Cache/
+GPUCache/
+DawnGraphiteCache/
+DawnWebGPUCache/
+blob_storage/
+SharedStorage*
 
 # Environment Variables & Secrets
 .env
+.env.*
 .env.local
 .env.*.local
+secrets/
 *.pem
 *.key
 *.pfx
+*.p12
 
 # IDE and Editor Cache
 .idea/
@@ -85,9 +124,13 @@ tmp/
 *.bak
 scratch/
 
-# Large Model Weights (Distribute separately / offline storage)
-ai/models/weights/
+# Large Model Weights & Downloaded AI Models (Distribute separately / offline storage)
+ai/models/
+models/
 *.bin
 *.onnx
 *.gguf
 *.safetensors
+*.pt
+*.pth
+*.ckpt

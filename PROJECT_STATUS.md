@@ -4,10 +4,10 @@
 - **Project Title:** FileForge — Universal Offline File Processing & AI Studio
 - **Tagline:** Convert. Edit. Compress. Secure. Automate. All Offline.
 - **Repository Name:** FileForge
-- **Current Version:** `v0.3.0` (Universal File Converter)
-- **Last Completed Version:** `v0.2.0` (PDF & Document Studio)
+- **Current Version:** `v0.3.1` (Git, Privacy & Device Data Isolation)
+- **Last Completed Version:** `v0.3.1`
 - **Current Git Branch:** `main`
-- **Development Status:** `complete`
+- **Development Status:** `active`
 
 ---
 
@@ -19,9 +19,10 @@
 | **v0.1.0** | Basic File Converter | **Complete** | 2026-11-28 | [v0.1.0 Release](https://github.com/atram-06/FileForge/releases/tag/v0.1.0) |
 | **v0.2.0** | PDF & Document Studio | **Complete** | 2026-11-28 | [v0.2.0 Release](https://github.com/atram-06/FileForge/releases/tag/v0.2.0) |
 | **v0.3.0** | Universal File Converter | **Complete** | 2026-11-28 | [v0.3.0 Release](https://github.com/atram-06/FileForge/releases/tag/v0.3.0) |
-| **v0.4.0** | Security & Smart File Manager | Planned | — | — |
-| **v0.2.0** | PDF & Document Studio | Planned | — | — |
-| **v0.3.0** | Universal File Converter | Planned | — | — |
+| **v0.3.1** | Git, Privacy & Device Data Fix | **Complete** | 2026-12-10 | [v0.3.1 Release](https://github.com/atram-06/FileForge/releases/tag/v0.3.1) |
+| **v0.3.2** | Complete Local History & Activity Tracking | Planned | — | — |
+| **v0.3.3** | Complete Functional Stability Update | Planned | — | — |
+| **v0.3.4** | Offline Image Enhancement Studio | Planned | — | — |
 | **v0.4.0** | Security & Smart File Manager | Planned | — | — |
 | **v0.5.0** | Automation & Professional Productivity | Planned | — | — |
 | **v0.6.0** | Offline AI & OCR Studio | Planned | — | — |

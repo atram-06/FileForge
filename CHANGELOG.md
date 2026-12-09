@@ -4,6 +4,16 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-10
+
+### Fixed & Changed
+- **Device Data & Privacy Isolation (`src/main/storage/paths.ts`, `src/main/db/index.ts`):** Centralized all persistent storage (`fileforge.sqlite`, logs, backups, models) in Electron's `app.getPath('userData')` and temporary files in `os.tmpdir()/fileforge-temp`, strictly outside the Git repository.
+- **Runtime Log Isolation (`src/main/index.ts`):** Redirected `crash.log`, `rejection.log`, `fail_load.log`, and `renderer.log` to `userData/logs/` and added temp cleanup on exit.
+- **Atomic Persistence & Safe Legacy Migration:** Added atomic `.tmp` + rename writes for SQLite exports and idempotent, deduplicated migration from any legacy repo-local database paths.
+- **Hardcoded Personal Data Cleanup (`Overview.tsx`, `UniversalConverterView.tsx`, `SettingsView.tsx`):** Removed hardcoded sample filenames and static Windows user paths; wired dashboard recent activity and stats to live SQLite queries.
+- **Git Exclusion Hardening (`.gitignore`, `PRIVACY.md`):** Expanded `.gitignore` for SQLite WAL/SHM files, local backups, logs, caches, outputs, AI model weights, and secrets; added `PRIVACY.md`.
+- **Tests (`tests/unit/privacyAndStorage.test.ts`):** Added cross-device SQLite isolation, legacy deduplicating migration, and repo-external path verification tests (37/37 unit tests passing).
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

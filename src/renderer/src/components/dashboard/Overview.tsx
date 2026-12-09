@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FileItem, ModuleId, PresetItem, SystemStats } from '@shared/types';
+import React, { useEffect, useState } from 'react';
+import { FileItem, HistoryRecord, ModuleId, PresetItem, SystemStats } from '@shared/types';
 import { formatFileSize } from '@shared/utils';
 import {
   Zap,
@@ -16,8 +16,8 @@ import {
   Code2,
   Clock,
   Layers,
-  MoreVertical,
-  Check
+  Check,
+  XCircle
 } from 'lucide-react';
 
 interface OverviewProps {
@@ -33,6 +33,17 @@ interface OverviewProps {
   onSelectStudio: (id: ModuleId) => void;
 }
 
+function formatRelativeTime(timestampMs: number): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000));
+  if (diffSec < 60) return 'Just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} min ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr} hr ago`;
+  const diffDays = Math.floor(diffHr / 24);
+  return `${diffDays}d ago`;
+}
+
 export const Overview: React.FC<OverviewProps> = ({
   files,
   onSelectFiles,
@@ -42,6 +53,30 @@ export const Overview: React.FC<OverviewProps> = ({
 }) => {
   const [quickSource, setQuickSource] = useState('PDF');
   const [quickTarget, setQuickTarget] = useState('DOCX');
+  const [recentHistory, setRecentHistory] = useState<HistoryRecord[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadRecent() {
+      if (!window.fileForge?.getHistory) return;
+      try {
+        const records = await window.fileForge.getHistory();
+        if (active && Array.isArray(records)) {
+          setRecentHistory(records);
+        }
+      } catch {
+        // Ignore history fetch errors in preview
+      }
+    }
+    loadRecent();
+    return () => {
+      active = false;
+    };
+  }, [files.length]);
+
+  const completedCount = recentHistory.filter((r) => r.status === 'success').length;
+  const failedCount = recentHistory.filter((r) => r.status === 'failed').length;
+  const latestItems = recentHistory.slice(0, 5);
 
   const ramUsed = stats ? stats.totalMemoryBytes - stats.freeMemoryBytes : 8 * 1024 * 1024 * 1024;
   const ramTotal = stats ? stats.totalMemoryBytes : 16 * 1024 * 1024 * 1024;
@@ -328,45 +363,56 @@ export const Overview: React.FC<OverviewProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-600">
-              <thead className="bg-slate-50 text-[10px] text-slate-400 uppercase font-bold border-b border-slate-100">
-                <tr>
-                  <th className="py-2.5 px-3">File</th>
-                  <th className="py-2.5 px-3">Action</th>
-                  <th className="py-2.5 px-3">Output</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3">Time</th>
-                  <th className="py-2.5 px-2 text-right"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                <tr className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3 px-3 font-medium text-slate-800 truncate max-w-[200px]" title="KR24 - B.Tech (3-1) REGULAR EXAMINATION.pdf">
-                    KR24 - B.Tech (3-1) REGULAR EXAMINATION.pdf
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-semibold">
-                      Convert
-                    </span>
-                  </td>
-                  <td className="py-3 px-3 font-semibold text-slate-700 uppercase text-[11px]">
-                    &rarr; DOCX
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-                      <Check className="w-3 h-3" />
-                      <span>Completed</span>
-                    </span>
-                  </td>
-                  <td className="py-3 px-3 text-[11px] text-slate-400">
-                    2 min ago
-                  </td>
-                  <td className="py-3 px-2 text-right">
-                    <MoreVertical className="w-3.5 h-3.5 text-slate-400 inline cursor-pointer" />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            {latestItems.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-400">
+                No local conversions recorded on this device yet. Select a file to start processing offline.
+              </div>
+            ) : (
+              <table className="w-full text-left text-xs text-slate-600">
+                <thead className="bg-slate-50 text-[10px] text-slate-400 uppercase font-bold border-b border-slate-100">
+                  <tr>
+                    <th className="py-2.5 px-3">File</th>
+                    <th className="py-2.5 px-3">Engine</th>
+                    <th className="py-2.5 px-3">Output</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3">Time</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {latestItems.map((item) => (
+                    <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="py-3 px-3 font-medium text-slate-800 truncate max-w-[200px]" title={item.inputFileName}>
+                        {item.inputFileName}
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-semibold">
+                          {item.sourceFormat.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 font-semibold text-slate-700 uppercase text-[11px]">
+                        &rarr; {item.targetFormat}
+                      </td>
+                      <td className="py-3 px-3">
+                        {item.status === 'success' ? (
+                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                            <Check className="w-3 h-3" />
+                            <span>Completed</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">
+                            <XCircle className="w-3 h-3" />
+                            <span>Failed</span>
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-[11px] text-slate-400">
+                        {formatRelativeTime(item.createdAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
 
@@ -377,22 +423,22 @@ export const Overview: React.FC<OverviewProps> = ({
               <Sparkles className="w-4 h-4 text-indigo-600" />
               <span>Quick Stats</span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">Your offline processing at a glance.</p>
+            <p className="text-xs text-slate-500 mt-1">Your local device processing at a glance.</p>
           </div>
 
           <div className="grid grid-cols-3 gap-2 mt-4">
             <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-center">
-              <p className="text-base font-extrabold text-blue-700">1</p>
+              <p className="text-base font-extrabold text-blue-700">{files.length}</p>
               <p className="text-[10px] text-blue-600 font-medium mt-0.5">In Queue</p>
             </div>
 
             <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-center">
-              <p className="text-base font-extrabold text-emerald-700">12</p>
+              <p className="text-base font-extrabold text-emerald-700">{completedCount}</p>
               <p className="text-[10px] text-emerald-600 font-medium mt-0.5">Completed</p>
             </div>
 
             <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-100 text-center">
-              <p className="text-base font-extrabold text-rose-700">0</p>
+              <p className="text-base font-extrabold text-rose-700">{failedCount}</p>
               <p className="text-[10px] text-rose-600 font-medium mt-0.5">Failed</p>
             </div>
           </div>

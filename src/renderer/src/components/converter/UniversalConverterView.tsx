@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FileItem } from '@shared/types';
+import React, { useEffect, useState } from 'react';
+import { FileItem, HistoryRecord } from '@shared/types';
 import { formatFileSize } from '@shared/utils';
 import {
   UploadCloud,
@@ -9,7 +9,8 @@ import {
   ArrowRight,
   FileText,
   Clock,
-  Trash2
+  Trash2,
+  XCircle
 } from 'lucide-react';
 
 interface UniversalConverterViewProps {
@@ -19,6 +20,7 @@ interface UniversalConverterViewProps {
   onClearAll: () => void;
   onSelectFiles: () => void;
   onConvert: (targetFormat?: string) => void;
+  onViewHistory?: () => void;
 }
 
 export const UniversalConverterView: React.FC<UniversalConverterViewProps> = ({
@@ -26,7 +28,8 @@ export const UniversalConverterView: React.FC<UniversalConverterViewProps> = ({
   onAddFiles,
   onRemoveFile,
   onSelectFiles,
-  onConvert
+  onConvert,
+  onViewHistory
 }) => {
   const [outputFormat, setOutputFormat] = useState('DOCX');
   const [optimizationProfile, setOptimizationProfile] = useState<'Fast' | 'Balanced' | 'High'>('Balanced');
@@ -34,6 +37,26 @@ export const UniversalConverterView: React.FC<UniversalConverterViewProps> = ({
   const [batchConversion, setBatchConversion] = useState(true);
   const [mergeOutput, setMergeOutput] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [recentConversions, setRecentConversions] = useState<HistoryRecord[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadRecent() {
+      if (!window.fileForge?.getHistory) return;
+      try {
+        const records = await window.fileForge.getHistory();
+        if (active && Array.isArray(records)) {
+          setRecentConversions(records.slice(0, 5));
+        }
+      } catch {
+        // Ignore
+      }
+    }
+    loadRecent();
+    return () => {
+      active = false;
+    };
+  }, [files.length]);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -201,65 +224,59 @@ export const UniversalConverterView: React.FC<UniversalConverterViewProps> = ({
             </div>
           )}
 
-          {/* Recent Conversions List (from Mockup View 2) */}
+          {/* Recent Conversions List */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2 text-slate-900 font-bold text-sm">
                 <Clock className="w-4 h-4 text-indigo-600" />
                 <span>Recent Conversions</span>
               </div>
-              <button className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center space-x-1 cursor-pointer">
+              <button
+                type="button"
+                onClick={() => onViewHistory?.()}
+                className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center space-x-1 cursor-pointer"
+              >
                 <span>View All</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
             </div>
 
-            <div className="divide-y divide-slate-100 text-xs">
-              <div className="py-2.5 flex items-center justify-between">
-                <div className="truncate max-w-[240px]">
-                  <p className="font-semibold text-slate-800 truncate">KR24 - B.Tech (3-1) REGULAR EXAMINATION.pdf</p>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <span className="font-mono text-slate-500 font-bold text-[11px]">PDF &rarr; DOCX</span>
-                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-                    <Check className="w-3 h-3" />
-                    <span>Completed</span>
-                  </span>
-                  <span className="text-[11px] text-slate-400">2 min ago</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                </div>
+            {recentConversions.length === 0 ? (
+              <div className="py-6 text-center text-xs text-slate-400">
+                No recent local conversions on this device.
               </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <div className="truncate max-w-[240px]">
-                  <p className="font-semibold text-slate-800 truncate">image_sample.png</p>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <span className="font-mono text-slate-500 font-bold text-[11px]">PNG &rarr; JPG</span>
-                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-                    <Check className="w-3 h-3" />
-                    <span>Completed</span>
-                  </span>
-                  <span className="text-[11px] text-slate-400">5 min ago</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                </div>
+            ) : (
+              <div className="divide-y divide-slate-100 text-xs">
+                {recentConversions.map((item) => (
+                  <div key={item.id} className="py-2.5 flex items-center justify-between">
+                    <div className="truncate max-w-[240px]">
+                      <p className="font-semibold text-slate-800 truncate" title={item.inputFileName}>
+                        {item.inputFileName}
+                      </p>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <span className="font-mono text-slate-500 font-bold text-[11px] uppercase">
+                        {item.sourceFormat} &rarr; {item.targetFormat}
+                      </span>
+                      {item.status === 'success' ? (
+                        <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                          <Check className="w-3 h-3" />
+                          <span>Completed</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">
+                          <XCircle className="w-3 h-3" />
+                          <span>Failed</span>
+                        </span>
+                      )}
+                      <span className="text-[11px] text-slate-400">
+                        {(item.durationMs / 1000).toFixed(2)}s
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <div className="truncate max-w-[240px]">
-                  <p className="font-semibold text-slate-800 truncate">notes.docx</p>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <span className="font-mono text-slate-500 font-bold text-[11px]">DOCX &rarr; PDF</span>
-                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-                    <Check className="w-3 h-3" />
-                    <span>Completed</span>
-                  </span>
-                  <span className="text-[11px] text-slate-400">15 min ago</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                </div>
-              </div>
-            </div>
+            )}
           </div>
         </div>
 

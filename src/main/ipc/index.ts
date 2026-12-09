@@ -8,6 +8,7 @@ import { getFileExtension, sanitizePath, generateJobId } from '../../shared/util
 import { FormatDetector } from '../../../engines/formatDetector';
 import { EngineRegistry } from '../../../engines/registry';
 import { getHistoryRecords, clearAllHistory, getStoredPresets, addHistoryRecord } from '../db';
+import { resolveStoragePaths } from '../storage/paths';
 
 export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   // System stats handler
@@ -16,6 +17,7 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
     const totalMem = os.totalmem();
     const freeMem = os.freemem();
     const usedMem = totalMem - freeMem;
+    const { defaultOutputDir } = resolveStoragePaths();
 
     return {
       platform: os.platform(),
@@ -25,7 +27,8 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
       totalMemoryBytes: totalMem,
       freeMemoryBytes: freeMem,
       memoryUsagePercent: Math.round((usedMem / totalMem) * 100),
-      isOffline: true
+      isOffline: true,
+      defaultOutputDir
     };
   });
 

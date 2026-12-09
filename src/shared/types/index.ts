@@ -43,6 +43,7 @@ export interface SystemStats {
   freeMemoryBytes: number;
   memoryUsagePercent: number;
   isOffline: boolean;
+  defaultOutputDir?: string;
 }
 
 export interface EngineInfo {
