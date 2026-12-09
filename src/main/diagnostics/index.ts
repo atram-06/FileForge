@@ -26,7 +26,7 @@ export function getAppVersion(): string {
       if (parsed.version) return parsed.version;
     }
   } catch {}
-  return '0.8.0';
+  return '1.0.0';
 }
 
 function getPythonVersion(): string {

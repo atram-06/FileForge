@@ -43,7 +43,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ stats, fileCount }) => {
           </>
         )}
         <div className="w-px h-3 bg-slate-200" />
-        <span className="font-semibold text-slate-600">FileForge v{stats?.appVersion || '0.8.0'}</span>
+        <span className="font-semibold text-slate-600">FileForge v{stats?.appVersion || '1.0.0'}</span>
       </div>
     </footer>
   );

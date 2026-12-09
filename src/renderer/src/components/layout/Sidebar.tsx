@@ -126,7 +126,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule, 
                 <div className="flex items-center space-x-1.5">
                   <span className="font-extrabold text-slate-900 tracking-tight text-sm">FileForge</span>
                   <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/60">
-                    v{appVersion || '0.9.0'}
+                    v{appVersion || '1.0.0'}
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-500 font-medium leading-none mt-0.5">

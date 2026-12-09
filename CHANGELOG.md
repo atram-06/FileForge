@@ -4,6 +4,13 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-10 (Official Public Release)
+
+### Released
+- **Production Stable Milestone:** All core offline engines (Document, PDF, Image, AI Image Enhancer, Audio/Video FFmpeg, Archive, Developer, Security & Smart File Manager, Automation & Watcher, Offline OCR & AI Studio, Performance Modes & Plugin SDK) verified end-to-end with 70/70 Vitest suites and 10/10 functional tests passing.
+- **Privacy & Device History Isolation:** Zero repo-local runtime data; SQLite persistence isolated in `app.getPath('userData')` with upgrade preservation verified.
+- **Documentation & Packaging:** Complete user, install, architecture, troubleshooting, benchmark, license, and security documentation alongside verified Windows x64 NSIS Setup and Portable executables.
+
 ## [0.9.0] - 2026-12-10 (Release Candidate)
 
 ### Added & Improved

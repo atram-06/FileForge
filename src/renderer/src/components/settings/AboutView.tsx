@@ -137,7 +137,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNotify }) => {
           <div className="space-y-2 text-xs">
             <div className="flex justify-between">
               <span className="text-slate-500">Version:</span>
-              <span className="font-bold text-slate-900">v{report?.appVersion || '0.8.0'}</span>
+              <span className="font-bold text-slate-900">v{report?.appVersion || '1.0.0'}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">OS / Arch:</span>

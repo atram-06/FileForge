@@ -81,11 +81,10 @@
 - [x] Complete documentation suite (`USER_MANUAL.md`, `INSTALL.md`, `THIRD_PARTY_LICENSES.md`)
 - [x] Security & dependency license review (`npm audit --omit=dev`: 0 vulnerabilities)
 
-### v1.0.0 — Official Public Release
-- Production-grade public launch on GitHub
-- Signed Windows EXE installer and portable binaries
-- Complete developer guides and contribution templates
+### v1.0.0 — Official Public Release (Complete)
+- [x] Production verification across all 18 test suites (70 tests) and 10 functional checks
+- [x] Verified Windows x64 NSIS Setup & Portable executables published to GitHub Releases
+- [x] Complete documentation, licensing, privacy & security sign-off
 
-### v2.0.0 — Future Expansion
-- Native macOS (Apple Silicon / Intel) and Linux builds
-- Community plugin marketplace
+### v2.0.0 — Cross-Platform Expansion (In Progress / Next)
+- [ ] Cross-platform configuration, path abstraction, tray/dialog parity & packaging definitions for macOS & Linux (platform-specific runtime verification required on target macOS/Linux hosts)

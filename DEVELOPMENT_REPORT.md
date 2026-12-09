@@ -139,3 +139,10 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Tests Executed:** `npm run typecheck`, `npm test` (18 files, 70/70 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed), `npm audit --omit=dev` (0 vulnerabilities).
 - **Offline Status:** 100% offline.
 - **Remaining Limitations:** Next milestone is `v1.0.0 — Official Public Release`.
+
+### v1.0.0 — Official Public Release
+- **Features Implemented:** Production release consolidation across all 19 studios, unified default version reporting (`v1.0.0`), complete documentation suite, and Windows x64 NSIS Setup & Portable production release packaging.
+- **Tests Executed:** `npm run typecheck`, `npm test` (18 files, 70/70 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed), `electron-builder --win --x64 --publish never` (Setup & Portable `1.0.0` EXEs verified), `npm audit --omit=dev` (0 vulnerabilities).
+- **Security & Privacy Status:** Offline-first, 0 production npm audit vulnerabilities, per-device `userData` SQLite history, context-isolated Electron IPC.
+- **Offline Status:** 100% offline core.
+- **Remaining Limitations:** Next milestone is `v2.0.0 — Cross-Platform Expansion` (macOS & Linux testing requires macOS/Linux hosts or runners).
