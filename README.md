@@ -172,7 +172,7 @@ npm start
 - [x] **v0.3.1 — Git, Privacy & Device Data Fix** *(Released)*: Device-isolated SQLite & log storage via `app.getPath('userData')`, atomic DB writes, deduplicating legacy migration, and removal of hardcoded personal data.
 - [x] **v0.3.2 — Complete Local History & Activity Tracking** *(Released)*: Full operation metadata in SQLite, live dashboard analytics, search/filter/sort, repeat/retry, CSV/JSON export, backup/restore, and retention/tracking controls.
 - [x] **v0.3.3 — Complete Functional Stability Update** *(Released)*: Repaired and verified Document, PDF, Image, Audio/Video, Archive, Developer, and Batch Processing engines, live cancellation, dependency probing, and UI wiring.
-- [ ] **v0.3.4 — Offline Image Enhancement Studio**: Local image enhancement workspace, comparison slider, presets, and offline AI model manager.
+- [x] **v0.3.4 — Offline Image Enhancement Studio** *(Released)*: Local OpenCV/Pillow enhancement workspace, before/after comparison slider, 2x/4x upscaling, background removal, tiled processing, and offline AI Model Manager.
 - [ ] **v0.4.0 — Security & Smart File Manager**: AES-256 encryption, EXIF removal, duplicate file finder, and redaction.
 - [ ] **v0.5.0 — Automation & Productivity**: Drag-and-drop workflow builder, folder monitoring, and system tray integration.
 - [ ] **v0.6.0 — Offline AI & OCR Studio**: Local OCR (Tesseract), local LLM Q&A, and Whisper audio transcription.

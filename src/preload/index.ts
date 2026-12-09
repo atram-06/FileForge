@@ -27,6 +27,13 @@ const IPC_CHANNELS = {
   LIST_ARCHIVE: 'fileforge:list-archive',
   RUN_DEV_UTILITY: 'fileforge:run-dev-utility',
   CHECK_OUTPUT_EXISTS: 'fileforge:check-output-exists',
+  ENHANCE_PREVIEW: 'fileforge:enhance-preview',
+  ENHANCE_SAVE_AS: 'fileforge:enhance-save-as',
+  ENHANCE_HARDWARE: 'fileforge:enhance-hardware',
+  GET_AI_MODELS: 'fileforge:get-ai-models',
+  IMPORT_AI_MODEL: 'fileforge:import-ai-model',
+  DOWNLOAD_AI_MODEL: 'fileforge:download-ai-model',
+  DELETE_AI_MODEL: 'fileforge:delete-ai-model',
   OPEN_EXTERNAL_URL: 'fileforge:open-external-url'
 } as const;
 
@@ -69,6 +76,15 @@ const api: FileForgeAPI = {
   runDevUtility: (action: string, content: string, extra?: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.RUN_DEV_UTILITY, action, content, extra),
   checkOutputExists: (targetPath: string) => ipcRenderer.invoke(IPC_CHANNELS.CHECK_OUTPUT_EXISTS, targetPath),
+  enhancePreview: (filePath: string, options: Record<string, unknown>) =>
+    ipcRenderer.invoke(IPC_CHANNELS.ENHANCE_PREVIEW, filePath, options),
+  enhanceSaveAs: (filePath: string, options: Record<string, unknown>) =>
+    ipcRenderer.invoke(IPC_CHANNELS.ENHANCE_SAVE_AS, filePath, options),
+  getEnhanceHardware: () => ipcRenderer.invoke(IPC_CHANNELS.ENHANCE_HARDWARE),
+  getAIModels: () => ipcRenderer.invoke(IPC_CHANNELS.GET_AI_MODELS),
+  importAIModel: (targetModelId?: string) => ipcRenderer.invoke(IPC_CHANNELS.IMPORT_AI_MODEL, targetModelId),
+  downloadAIModel: (modelId: string) => ipcRenderer.invoke(IPC_CHANNELS.DOWNLOAD_AI_MODEL, modelId),
+  deleteAIModel: (modelId: string) => ipcRenderer.invoke(IPC_CHANNELS.DELETE_AI_MODEL, modelId),
   openExternalUrl: (url: string) => ipcRenderer.invoke(IPC_CHANNELS.OPEN_EXTERNAL_URL, url),
   getPathForFile: (file: File) => {
     try {

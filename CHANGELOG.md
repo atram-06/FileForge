@@ -4,6 +4,14 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.4] - 2026-12-10
+
+### Added
+- **Offline Image Enhancement Engine (`engines/enhance/enhanceWorker.py`, `engines/enhance/index.ts`):** Local OpenCV + NumPy + Pillow processing supporting 14 tonal/color/sharpness/denoise/deblur controls, 2x & 4x super-resolution (Lanczos+EdgeSR + optional ONNX models), low-light/JPEG-deblock/photo restoration, background removal (transparent PNG & color replacement), and overlapping tile-based processing for large images.
+- **Image Enhancement Workspace (`src/renderer/src/components/studios/ImageEnhancerView.tsx`):** Live preview, draggable before/after slider, side-by-side comparison, zoom/fit controls, 6 presets, auto enhance, undo/redo/reset, resolution & estimated output size, quality/format selection, Save As, and batch enhancement.
+- **Offline AI Model Manager (`src/main/models/manager.ts`):** Truthful local ONNX model status tracking in `userData/models/enhance/`, SHA-256 verification, local `.onnx` import, optional download, delete, storage usage, and CPU/CUDA/OpenCL hardware detection.
+- **Tests (`tests/unit/imageEnhancer.test.ts`):** Added 4 real-image & model manager test suites covering basic/AI enhancement, 2x upscaling, RGBA transparency, tiled large-image processing, and ONNX model import/delete.
+
 ## [0.3.3] - 2026-12-10
 
 ### Fixed & Added

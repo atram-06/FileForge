@@ -75,3 +75,12 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Tests Executed:** `npm run typecheck`, `npm test` (12 files, 49/49 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
 - **Offline Status:** 100% offline.
 - **Remaining Limitations:** Next milestone is `v0.3.4 — Offline Image Enhancement Studio`.
+
+### v0.3.4 — Offline Image Enhancement Studio
+- **Features Implemented:**
+  - `engines/enhance/enhanceWorker.py` & `engines/enhance/index.ts`: Local OpenCV + Pillow + NumPy enhancement pipeline (14 basic adjustments, auto enhance, 2x/4x upscaling, restoration, JPEG deblocking, low-light CLAHE/gamma, GrabCut background transparency/replacement, overlapping tiled processing for large images, and optional ONNX model inference).
+  - `src/main/models/manager.ts`: Offline AI Model Manager in `userData/models/enhance/` with truthful install status, SHA-256 verification, local `.onnx` import, optional download, delete, and storage reporting.
+  - `ImageEnhancerView.tsx`, `Sidebar.tsx`, `Header.tsx`, `App.tsx`: Full interactive workspace with before/after slider, side-by-side comparison, zoom/fit, undo/redo/reset, presets, Save As, batch enhancement, and hardware/model manager.
+- **Tests Executed:** `npm run typecheck`, `npm test` (13 files, 53/53 passed), `npm run build` (passed).
+- **Offline Status:** 100% offline.
+- **Remaining Limitations:** Next milestone is `v0.4.0 — Security & Smart File Manager` (Phase 2).

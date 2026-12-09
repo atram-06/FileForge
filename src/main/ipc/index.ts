@@ -24,6 +24,13 @@ import {
   updateAppSettings
 } from '../db';
 import { resolveStoragePaths } from '../storage/paths';
+import {
+  deleteAIModel,
+  downloadAIModel,
+  getEnhanceModelsDir,
+  importLocalAIModel,
+  listAIModels
+} from '../models/manager';
 
 const activeControllers = new Map<string, AbortController>();
 
@@ -488,6 +495,120 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.CHECK_OUTPUT_EXISTS, async (_event, targetPath: string) => {
     if (!targetPath || typeof targetPath !== 'string') return false;
     return fs.existsSync(sanitizePath(targetPath));
+  });
+
+  ipcMain.handle(IPC_CHANNELS.ENHANCE_HARDWARE, async () => {
+    return await runWorkerJsonCommand('engines/enhance/enhanceWorker.py', ['hardware']);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.ENHANCE_PREVIEW, async (_event, filePath: string, options: Record<string, unknown>) => {
+    if (!filePath || typeof filePath !== 'string') return { success: false, error: 'Invalid image path' };
+    const safePath = sanitizePath(filePath);
+    if (!fs.existsSync(safePath)) return { success: false, error: 'Image file not found' };
+    const modelsDir = getEnhanceModelsDir();
+    return await runWorkerJsonCommand('engines/enhance/enhanceWorker.py', [
+      'preview',
+      safePath,
+      JSON.stringify(options || {}),
+      modelsDir
+    ]);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.ENHANCE_SAVE_AS, async (_event, filePath: string, options: Record<string, unknown>) => {
+    if (!filePath || typeof filePath !== 'string') return { success: false, error: 'Invalid image path' };
+    const safeInput = sanitizePath(filePath);
+    if (!fs.existsSync(safeInput)) return { success: false, error: 'Source image file not found' };
+
+    const ext = String(options?.outputFormat || 'png').toLowerCase();
+    const base = path.basename(safeInput, path.extname(safeInput));
+    const { canceled, filePath: savePath } = await dialog.showSaveDialog(mainWindow, {
+      title: 'Save Enhanced Image As',
+      defaultPath: path.join(path.dirname(safeInput), `${base}_enhanced.${ext}`),
+      filters: [
+        { name: `${ext.toUpperCase()} Image`, extensions: [ext] },
+        { name: 'All Images', extensions: ['png', 'jpg', 'webp', 'tiff', 'bmp'] }
+      ]
+    });
+
+    if (canceled || !savePath) {
+      return { success: false, error: 'Save cancelled' };
+    }
+
+    const safeOut = sanitizePath(savePath);
+    const startedAt = Date.now();
+    const modelsDir = getEnhanceModelsDir();
+    const res = await runWorkerJsonCommand('engines/enhance/enhanceWorker.py', [
+      'enhance',
+      safeInput,
+      safeOut,
+      JSON.stringify(options || {}),
+      modelsDir
+    ]);
+
+    const completedAt = Date.now();
+    const origSize = fs.existsSync(safeInput) ? fs.statSync(safeInput).size : 0;
+    const outSize = Number(res.outputSize || 0);
+    try {
+      await addHistoryRecord({
+        id: generateJobId(),
+        operationName: 'Image Enhancement',
+        inputFileName: path.basename(safeInput),
+        inputPath: safeInput,
+        outputFileName: res.success ? path.basename(safeOut) : '',
+        outputPath: res.success ? safeOut : '',
+        engineId: 'image-enhance-engine',
+        sourceFormat: getFileExtension(safeInput),
+        targetFormat: ext,
+        originalSizeBytes: origSize,
+        outputSizeBytes: outSize,
+        durationMs: completedAt - startedAt,
+        startedAt,
+        completedAt,
+        createdAt: completedAt,
+        settingsJson: JSON.stringify(options || {}),
+        appVersion: app ? app.getVersion() : '0.3.4',
+        status: res.success ? 'success' : 'failed',
+        errorMessage: res.error ? String(res.error) : undefined
+      });
+    } catch {
+      // Ignore history write error
+    }
+
+    return res;
+  });
+
+  ipcMain.handle(IPC_CHANNELS.GET_AI_MODELS, async () => {
+    return listAIModels();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.IMPORT_AI_MODEL, async (_event, targetModelId?: string) => {
+    const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+      title: 'Import Local ONNX AI Model',
+      properties: ['openFile'],
+      filters: [{ name: 'ONNX Neural Network Model', extensions: ['onnx'] }]
+    });
+    if (canceled || filePaths.length === 0) {
+      return { success: false, error: 'Import cancelled' };
+    }
+    try {
+      const model = importLocalAIModel(sanitizePath(filePaths[0]), targetModelId);
+      return { success: true, model };
+    } catch (err: unknown) {
+      return { success: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  });
+
+  ipcMain.handle(IPC_CHANNELS.DOWNLOAD_AI_MODEL, async (_event, modelId: string) => {
+    try {
+      const model = await downloadAIModel(modelId);
+      return { success: true, model };
+    } catch (err: unknown) {
+      return { success: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  });
+
+  ipcMain.handle(IPC_CHANNELS.DELETE_AI_MODEL, async (_event, modelId: string) => {
+    return deleteAIModel(modelId);
   });
 
   ipcMain.handle(IPC_CHANNELS.OPEN_EXTERNAL_URL, async (_event, url: string) => {

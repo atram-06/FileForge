@@ -18,7 +18,8 @@ import {
   Settings,
   Layers,
   ShieldAlert,
-  History
+  History,
+  Sliders
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -44,6 +45,7 @@ const STUDIOS_GROUP: NavItem[] = [
   { id: 'documents', label: 'Document Studio', icon: FileText },
   { id: 'pdf-tools', label: 'PDF Studio', icon: FileStack },
   { id: 'images', label: 'Image Studio', icon: ImageIcon },
+  { id: 'image-enhancer', label: 'AI Image Enhancer', icon: Sliders, badge: 'New', badgeType: 'emerald' },
   { id: 'videos', label: 'Video Studio', icon: Film },
   { id: 'audio', label: 'Audio Studio', icon: Music },
   { id: 'archives', label: 'Archive Studio', icon: Archive },
@@ -107,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule }
             <div className="flex items-center space-x-1.5">
               <span className="font-extrabold text-slate-900 tracking-tight text-sm">FileForge</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/60">
-                v0.3.3
+                v0.3.4
               </span>
             </div>
             <p className="text-[10px] text-slate-400 font-medium leading-none mt-0.5">

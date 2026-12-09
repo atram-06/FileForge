@@ -5,6 +5,7 @@ export type ModuleId =
   | 'documents'
   | 'pdf-tools'
   | 'images'
+  | 'image-enhancer'
   | 'videos'
   | 'audio'
   | 'archives'
@@ -189,6 +190,35 @@ export interface DevUtilityResult {
   error?: string;
 }
 
+export interface EnhancePreviewResult {
+  success: boolean;
+  originalDataUrl?: string;
+  enhancedDataUrl?: string;
+  originalWidth?: number;
+  originalHeight?: number;
+  enhancedWidth?: number;
+  enhancedHeight?: number;
+  estimatedBytes?: number;
+  usedEngine?: string;
+  error?: string;
+}
+
+export interface AIModelInfoDTO {
+  id: string;
+  name: string;
+  task: string;
+  filename: string;
+  sizeMB: number;
+  installed: boolean;
+  installedSizeBytes: number;
+  sha256Verified: boolean;
+  cpuCompatible: boolean;
+  gpuCompatible: boolean;
+  license: string;
+  description: string;
+  downloadUrl?: string;
+}
+
 export interface FileForgeAPI {
   getSystemStats: () => Promise<SystemStats>;
   selectFiles: (options?: { allowMultiple?: boolean; filters?: { name: string; extensions: string[] }[] }) => Promise<FileItem[]>;
@@ -214,6 +244,13 @@ export interface FileForgeAPI {
   listArchive: (filePath: string) => Promise<{ success: boolean; entries?: ArchiveEntryInfo[]; error?: string }>;
   runDevUtility: (action: string, content: string, extra?: string) => Promise<DevUtilityResult>;
   checkOutputExists: (targetPath: string) => Promise<boolean>;
+  enhancePreview: (filePath: string, options: Record<string, unknown>) => Promise<EnhancePreviewResult>;
+  enhanceSaveAs: (filePath: string, options: Record<string, unknown>) => Promise<{ success: boolean; outputPath?: string; outputSize?: number; error?: string }>;
+  getEnhanceHardware: () => Promise<{ success: boolean; opencvVersion?: string; cpuCores?: number; openclAvailable?: boolean; cudaAvailable?: boolean }>;
+  getAIModels: () => Promise<{ models: AIModelInfoDTO[]; totalStorageBytes: number; modelsDir: string }>;
+  importAIModel: (targetModelId?: string) => Promise<{ success: boolean; model?: AIModelInfoDTO; error?: string }>;
+  downloadAIModel: (modelId: string) => Promise<{ success: boolean; model?: AIModelInfoDTO; error?: string }>;
+  deleteAIModel: (modelId: string) => Promise<boolean>;
   openExternalUrl: (url: string) => Promise<void>;
   getPathForFile?: (file: File) => string;
 }

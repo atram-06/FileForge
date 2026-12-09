@@ -25,6 +25,8 @@ export default defineConfig({
         'stream',
         'util',
         'url',
+        'http',
+        'https',
         'sql.js'
       ],
       output: {

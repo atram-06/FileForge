@@ -25,6 +25,13 @@ export const IPC_CHANNELS = {
   LIST_ARCHIVE: 'fileforge:list-archive',
   RUN_DEV_UTILITY: 'fileforge:run-dev-utility',
   CHECK_OUTPUT_EXISTS: 'fileforge:check-output-exists',
+  ENHANCE_PREVIEW: 'fileforge:enhance-preview',
+  ENHANCE_SAVE_AS: 'fileforge:enhance-save-as',
+  ENHANCE_HARDWARE: 'fileforge:enhance-hardware',
+  GET_AI_MODELS: 'fileforge:get-ai-models',
+  IMPORT_AI_MODEL: 'fileforge:import-ai-model',
+  DOWNLOAD_AI_MODEL: 'fileforge:download-ai-model',
+  DELETE_AI_MODEL: 'fileforge:delete-ai-model',
   OPEN_EXTERNAL_URL: 'fileforge:open-external-url'
 } as const;
 

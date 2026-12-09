@@ -41,7 +41,7 @@
 - [x] **v0.3.1 — Git, Privacy & Device Data Fix:** Strict separation of source code from device-specific SQLite history, runtime logs, temp directories, and atomic deduplicating DB migration.
 - [x] **v0.3.2 — Complete Local History & Activity Tracking:** Full operation metadata, live SQLite dashboard analytics, search/filter/sort, CSV/JSON export, backup/restore, retention & tracking controls.
 - [x] **v0.3.3 — Complete Functional Stability Update:** End-to-end repairs and offline verification across Document, PDF, Image, Media, Archive, Developer, and Batch Processing studios with real cancellation and dependency probing.
-- [ ] **v0.3.4 — Offline Image Enhancement Studio**
+- [x] **v0.3.4 — Offline Image Enhancement Studio:** Local OpenCV/Pillow enhancement workspace, before/after slider, 2x/4x upscaling, restoration, background removal, tiled processing, and AI Model Manager.
 
 ### v0.4.0 — Security & Smart File Manager
 - File encryption and decryption (AES-256-GCM)

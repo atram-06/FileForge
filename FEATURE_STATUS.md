@@ -25,8 +25,8 @@
 | Developer Studio (Format/Validate/Encode/Convert/Hash) | v0.3.3 | Tested | Tested | Offline Ready | `defusedxml`, SHA-256/512/MD5 verify, Code-to-PDF verified |
 | Batch Processing Queue | v0.3.3 | Tested | Tested | Offline Ready | Pause/resume, cancel, retry, duplicate-safe naming |
 | Complete Functional Stability Update | v0.3.3 | Tested | Tested | Offline Ready | All v0.0.1–v0.3.0 engines & controls repaired and verified |
-| Offline Image Enhancement Studio | v0.3.4 | In Progress | Not Started | Offline Ready | Next milestone |
-| Security & Smart File Manager | v0.4.0 | Not Started | Not Started | Offline Ready | — |
+| Offline Image Enhancement Studio | v0.3.4 | Tested | Tested | Offline Ready | Basic & OpenCV/GrabCut/Lanczos+EdgeSR work offline with zero downloads; optional ONNX models managed truthfully |
+| Security & Smart File Manager | v0.4.0 | In Progress | Not Started | Offline Ready | Next milestone |
 | Automation & Productivity | v0.5.0 | Not Started | Not Started | Offline Ready | — |
 | Offline AI & OCR Studio | v0.6.0 | Not Started | Not Started | Offline Ready | — |
 | Performance & Advanced Features | v0.7.0 | Not Started | Not Started | Offline Ready | — |

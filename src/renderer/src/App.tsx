@@ -8,6 +8,7 @@ import { BatchProcessingView } from './components/converter/BatchProcessingView'
 import { GenericStudioView } from './components/studios/GenericStudioView';
 import { PDFStudioView } from './components/studios/PDFStudioView';
 import { DeveloperStudioView } from './components/studios/DeveloperStudioView';
+import { ImageEnhancerView } from './components/studios/ImageEnhancerView';
 import { OCRStudioView } from './components/studios/OCRStudioView';
 import { SettingsView } from './components/settings/SettingsView';
 import { HistoryView } from './components/history/HistoryView';
@@ -294,6 +295,21 @@ export const App: React.FC = () => {
               onRunOperation={runSingleConversion}
               onCancelJob={handleCancelJob}
               activeJobProgress={activeJobProgress}
+            />
+          ) : activeModule === 'image-enhancer' ? (
+            <ImageEnhancerView
+              files={files}
+              onSelectFiles={handleSelectFiles}
+              onBatchEnhance={async (imageFiles, opts) => {
+                let lastId: string | null = null;
+                for (const img of imageFiles) {
+                  lastId = await runSingleConversion(img, 'enhance', opts);
+                }
+                return lastId;
+              }}
+              onCancelJob={handleCancelJob}
+              activeJobProgress={activeJobProgress}
+              onNotify={(message, type) => setNotification({ message, type })}
             />
           ) : activeModule === 'developer-tools' ? (
             <DeveloperStudioView

@@ -20,6 +20,7 @@ const MODULE_TITLES: Record<string, string> = {
   documents: 'Document Studio',
   'pdf-tools': 'PDF Studio',
   images: 'Image Studio',
+  'image-enhancer': 'AI Image Enhancer',
   videos: 'Video Studio',
   audio: 'Audio Studio',
   archives: 'Archive Studio',
