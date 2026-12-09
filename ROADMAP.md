@@ -63,12 +63,12 @@
 - [x] Offline Document Assistant: BM25 local index + optional local GGUF LLM Q&A, summary, key points, study notes, search with `[Page N]` citations
 - [x] Offline Whisper audio & video transcription exporting SRT, VTT, and timestamped TXT subtitles
 
-### v0.7.0 — Performance & Advanced Features
-- Hardware acceleration (GPU encoding via NVENC / AMF / QSV where available)
-- Streaming file processors for multi-gigabyte files
-- Worker thread pool optimization
-- Crash recovery and task resumption
-- Plugin SDK for community engine extensions
+### v0.7.0 — Performance & Advanced Features (Complete)
+- [x] Low Resource / Balanced / High Performance modes + configurable worker pool concurrency
+- [x] Real GPU/OpenCL detection with safe CPU fallback & tile/preview memory bounds
+- [x] O(1)-memory streaming multi-MB hashing (`hashFileChunkedStream`) & bounded `TaskWorkerPool`
+- [x] Plugin SDK (`BasePluginEngine`, `engines/sdk.ts`, `PLUGIN_SDK.md`) & manifest isolation
+- [x] Real measured performance benchmarks (`BENCHMARKS.md`)
 
 ### v0.8.0 — Testing & Public Beta
 - End-to-end integration test suite

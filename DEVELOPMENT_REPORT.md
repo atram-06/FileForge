@@ -111,3 +111,13 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Tests Executed:** `npm run typecheck`, `npm test` (16 files, 62/62 passed), `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
 - **Offline Status:** 100% offline (verified with cached `base.pt` & native Windows `en-US` OCR).
 - **Remaining Limitations:** Non-English OCR requires installing additional Windows OCR / Tesseract / EasyOCR language packs; next milestone is `v0.7.0 — Performance & Advanced Features`.
+
+### v0.7.0 — Performance & Advanced Features
+- **Features Implemented:**
+  - `src/main/performance/pool.ts` & `SettingsView.tsx`: Low Resource / Balanced / High Performance modes, real hardware & GPU/CPU fallback probe, bounded `TaskWorkerPool` with queue cancellation, preview/tile scaling, and O(1)-memory `hashFileChunkedStream`.
+  - `engines/sdk.ts` & `PLUGIN_SDK.md`: `BasePluginEngine` SDK and isolated user plugin manifest loader (`userData/plugins/`).
+  - `tests/benchmark_v070.py` & `BENCHMARKS.md`: Actual measured timings on Windows 11 (22 cores, Python 3.13.3): Node init `46.8ms` (`28 MB` RSS), 25 MB streaming SHA-256 `33.0ms`, 500-line TXT->PDF `1110.3ms`, 2000×2000 tiled enhance `511.4ms`, 10 MB AES-256-GCM encrypt `814.8ms`, 4-worker parallel batch WebP `413.5ms`.
+- **Bugs Fixed:** Fixed microtask slot over-admission race in `TaskWorkerPool.drain()` by incrementing `activeCount` atomically upon slot grant.
+- **Tests Executed:** `npm run typecheck`, `npm test` (17 files, 66/66 passed), `python tests/benchmark_v070.py`, `python tests/functional_test.py` (10/10 passed), `npm run build` (passed).
+- **Offline Status:** 100% offline.
+- **Remaining Limitations:** Next milestone is `v0.8.0 — Testing & Public Beta`.

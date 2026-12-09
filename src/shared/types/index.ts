@@ -154,6 +154,8 @@ export interface HistoryStats {
   dailySeries: DailyActivityPoint[];
 }
 
+export type PerformanceMode = 'low' | 'balanced' | 'high';
+
 export interface AppSettings {
   historyTrackingEnabled: boolean;
   historyRetentionDays: number; // 0 = keep forever
@@ -165,6 +167,36 @@ export interface AppSettings {
   checkForUpdates?: boolean;
   showResourceUsage?: boolean;
   language?: string;
+  performanceMode?: PerformanceMode;
+  maxConcurrency?: number;
+  preferGpu?: boolean;
+}
+
+export interface HardwareProfileInfo {
+  cpuModel: string;
+  cpuCores: number;
+  totalMemoryMB: number;
+  freeMemoryMB: number;
+  processRssMB: number;
+  recommendedMode: PerformanceMode;
+  activeMode: PerformanceMode;
+  effectiveConcurrency: number;
+  previewMaxDimension: number;
+  tileSizePx: number;
+  gpuSupported: boolean;
+  gpuDetails: string;
+}
+
+export interface PluginDescriptor {
+  id: string;
+  name: string;
+  version: string;
+  author: string;
+  description: string;
+  supportedInputFormats: string[];
+  supportedOutputFormats: string[];
+  source: 'builtin' | 'user-plugin';
+  enabled: boolean;
 }
 
 export type WorkflowStepType =
@@ -387,6 +419,8 @@ export interface FileForgeAPI {
     formattedOutput?: string;
     error?: string;
   }>;
+  getPerformanceProfile: () => Promise<HardwareProfileInfo>;
+  getRegisteredPlugins: () => Promise<{ plugins: PluginDescriptor[]; pluginsDir: string }>;
   getPathForFile?: (file: File) => string;
 }
 

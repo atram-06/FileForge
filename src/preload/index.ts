@@ -56,7 +56,9 @@ const IPC_CHANNELS = {
   AI_OCR_RUN: 'fileforge:ai-ocr-run',
   AI_DOC_ASSISTANT: 'fileforge:ai-doc-assistant',
   AI_TRANSCRIBE_PROBE: 'fileforge:ai-transcribe-probe',
-  AI_TRANSCRIBE_RUN: 'fileforge:ai-transcribe-run'
+  AI_TRANSCRIBE_RUN: 'fileforge:ai-transcribe-run',
+  PERF_GET_PROFILE: 'fileforge:perf-get-profile',
+  PLUGINS_LIST: 'fileforge:plugins-list'
 } as const;
 
 const api: FileForgeAPI = {
@@ -151,6 +153,8 @@ const api: FileForgeAPI = {
   runDocAssistant: (options) => ipcRenderer.invoke(IPC_CHANNELS.AI_DOC_ASSISTANT, options),
   probeTranscribe: () => ipcRenderer.invoke(IPC_CHANNELS.AI_TRANSCRIBE_PROBE),
   runTranscribe: (options) => ipcRenderer.invoke(IPC_CHANNELS.AI_TRANSCRIBE_RUN, options),
+  getPerformanceProfile: () => ipcRenderer.invoke(IPC_CHANNELS.PERF_GET_PROFILE),
+  getRegisteredPlugins: () => ipcRenderer.invoke(IPC_CHANNELS.PLUGINS_LIST),
   getPathForFile: (file: File) => {
     try {
       if (webUtils && typeof webUtils.getPathForFile === 'function') {

@@ -54,7 +54,9 @@ export const IPC_CHANNELS = {
   AI_OCR_RUN: 'fileforge:ai-ocr-run',
   AI_DOC_ASSISTANT: 'fileforge:ai-doc-assistant',
   AI_TRANSCRIBE_PROBE: 'fileforge:ai-transcribe-probe',
-  AI_TRANSCRIBE_RUN: 'fileforge:ai-transcribe-run'
+  AI_TRANSCRIBE_RUN: 'fileforge:ai-transcribe-run',
+  PERF_GET_PROFILE: 'fileforge:perf-get-profile',
+  PLUGINS_LIST: 'fileforge:plugins-list'
 } as const;
 
 export interface ModuleNavigationItem {

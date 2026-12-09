@@ -29,7 +29,10 @@ const DEFAULT_SETTINGS: AppSettings = {
   desktopNotificationsEnabled: true,
   checkForUpdates: true,
   showResourceUsage: true,
-  language: 'English (United States)'
+  language: 'English (United States)',
+  performanceMode: 'balanced',
+  maxConcurrency: 2,
+  preferGpu: true
 };
 
 async function getSqlModule(): Promise<SqlJsStatic> {
@@ -789,7 +792,10 @@ function getAppSettingsInternal(db: Database): AppSettings {
     checkForUpdates: map.checkForUpdates !== undefined ? map.checkForUpdates === 'true' : DEFAULT_SETTINGS.checkForUpdates,
     showResourceUsage:
       map.showResourceUsage !== undefined ? map.showResourceUsage === 'true' : DEFAULT_SETTINGS.showResourceUsage,
-    language: map.language || DEFAULT_SETTINGS.language
+    language: map.language || DEFAULT_SETTINGS.language,
+    performanceMode: (map.performanceMode as AppSettings['performanceMode']) || DEFAULT_SETTINGS.performanceMode,
+    maxConcurrency: map.maxConcurrency !== undefined ? Number(map.maxConcurrency) : DEFAULT_SETTINGS.maxConcurrency,
+    preferGpu: map.preferGpu !== undefined ? map.preferGpu === 'true' : DEFAULT_SETTINGS.preferGpu
   };
 }
 

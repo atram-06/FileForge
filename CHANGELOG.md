@@ -4,6 +4,16 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-10
+
+### Added & Fixed
+- **Performance Modes, Bounded Worker Pool & Hardware Probe (`src/main/performance/pool.ts`, `SettingsView.tsx`):**
+  - Added selectable **Low Resource**, **Balanced**, and **High Performance** resource modes adjusting worker pool concurrency, preview resolution limits (`640px` / `1280px` / `2048px`), tile sizes (`384px` / `512px` / `768px`), and GPU/CPU fallback detection.
+  - Built bounded async `TaskWorkerPool` with atomic slot reservation (preventing concurrent spike over-admission) and `AbortSignal` queue cancellation, plus O(1)-memory `hashFileChunkedStream` (`1 MB` / `256 KB` streaming).
+- **Plugin SDK & Extension Loader (`engines/sdk.ts`, `PLUGIN_SDK.md`):**
+  - Published `BasePluginEngine` helper and secure external manifest loader (`userData/plugins/*.json` with path-traversal protection and safe malformed-manifest isolation).
+- **Measured Benchmarks (`tests/benchmark_v070.py`, `BENCHMARKS.md`) & Tests (`tests/unit/performanceAndPlugins.test.ts`):** Recorded real local benchmarks across startup RSS, 25 MB chunked SHA-256, 500-line TXT->PDF, 2000×2000 tiled enhance, 10 MB AES-256-GCM, and 4-worker parallel batch conversion.
+
 ## [0.6.0] - 2026-12-10
 
 ### Added

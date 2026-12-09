@@ -36,6 +36,8 @@ import {
 } from '../models/manager';
 import { deleteFilesConfirmed } from '../filemanager';
 import { AutomationManager } from '../automation/manager';
+import { computePerformanceProfile } from '../performance/pool';
+import { getUserPluginsDir, loadExternalPlugins } from '../../../engines/sdk';
 
 const activeControllers = new Map<string, AbortController>();
 
@@ -905,6 +907,16 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
       return result;
     }
   );
+
+  ipcMain.handle(IPC_CHANNELS.PERF_GET_PROFILE, async () => {
+    const settings = await getAppSettings().catch(() => undefined);
+    return computePerformanceProfile(settings);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.PLUGINS_LIST, async () => {
+    const plugins = loadExternalPlugins(EngineRegistry.getInstance());
+    return { plugins, pluginsDir: getUserPluginsDir() };
+  });
 
   ipcMain.handle(IPC_CHANNELS.OPEN_EXTERNAL_URL, async (_event, url: string) => {
     if (url.startsWith('https://') || url.startsWith('http://')) {

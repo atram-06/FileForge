@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AppSettings } from '@shared/types';
+import { AppSettings, HardwareProfileInfo, PluginDescriptor } from '@shared/types';
 import {
   Settings,
   Cpu,
@@ -17,6 +17,8 @@ interface SettingsViewProps {
 
 export const SettingsView: React.FC<SettingsViewProps> = ({ defaultOutputDir, onNotify }) => {
   const [activeTab, setActiveTab] = useState<'general' | 'performance' | 'storage' | 'privacy' | 'automation'>('general');
+  const [hwProfile, setHwProfile] = useState<HardwareProfileInfo | null>(null);
+  const [plugins, setPlugins] = useState<PluginDescriptor[]>([]);
   const [settings, setSettings] = useState<AppSettings>({
     historyTrackingEnabled: true,
     historyRetentionDays: 0,
@@ -40,6 +42,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ defaultOutputDir, on
         }));
       } catch {
         // Ignore
+      }
+      if (window.fileForge?.getPerformanceProfile) {
+        window.fileForge.getPerformanceProfile().then(setHwProfile).catch(() => {});
+      }
+      if (window.fileForge?.getRegisteredPlugins) {
+        window.fileForge.getRegisteredPlugins().then((r) => setPlugins(r.plugins)).catch(() => {});
       }
     }
     load();
@@ -305,16 +313,120 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ defaultOutputDir, on
             )}
 
             {activeTab === 'performance' && (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div className="border-b border-slate-100 pb-4">
-                  <h3 className="text-sm font-bold text-slate-900">Performance & Resource Profiles</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Performance Modes, Concurrency & Plugin Engines</h3>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Hardware resource profiles (Low Resource / Balanced / High Performance) will expand in v0.7.0.
+                    Tune RAM, concurrency, preview resolution, tile sizes, and GPU/CPU fallback for your hardware.
                   </p>
                 </div>
-                <p className="text-xs text-slate-600">
-                  FileForge currently executes local Python and FFmpeg workers in isolated child processes with automatic temp cleanup.
-                </p>
+
+                {hwProfile && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <p className="text-[10px] text-slate-500 font-bold uppercase">CPU Cores</p>
+                      <p className="font-black text-slate-900">{hwProfile.cpuCores}</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <p className="text-[10px] text-slate-500 font-bold uppercase">System RAM</p>
+                      <p className="font-black text-slate-900">{Math.round(hwProfile.totalMemoryMB / 1024)} GB</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <p className="text-[10px] text-slate-500 font-bold uppercase">Preview / Tile</p>
+                      <p className="font-black text-slate-900">{hwProfile.previewMaxDimension} / {hwProfile.tileSizePx}px</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <p className="text-[10px] text-slate-500 font-bold uppercase">Process RSS</p>
+                      <p className="font-black text-slate-900">{hwProfile.processRssMB} MB</p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <p className="text-xs font-bold text-slate-800">Resource Mode</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {[
+                      { id: 'low' as const, title: 'Low Resource', desc: '1 worker · 640px previews · lowest RAM' },
+                      { id: 'balanced' as const, title: 'Balanced', desc: '2 workers · 1280px previews · default' },
+                      { id: 'high' as const, title: 'High Performance', desc: 'Up to 4+ workers · GPU + 2048px' }
+                    ].map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={async () => {
+                          await updateField('performanceMode', m.id);
+                          const refreshed = await window.fileForge?.getPerformanceProfile();
+                          if (refreshed) setHwProfile(refreshed);
+                          onNotify?.(`Performance profile set to ${m.title}.`, 'success');
+                        }}
+                        className={`p-3 rounded-xl border text-left cursor-pointer ${
+                          (settings.performanceMode || 'balanced') === m.id
+                            ? 'bg-indigo-50 border-indigo-400'
+                            : 'bg-slate-50 border-slate-200'
+                        }`}
+                      >
+                        <p className="text-xs font-bold text-slate-900">{m.title}</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">{m.desc}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-slate-900">Worker Pool Concurrency</p>
+                      <p className="text-[11px] text-slate-500">Max parallel jobs in batch pool</p>
+                    </div>
+                    <input
+                      type="number"
+                      min={1}
+                      max={8}
+                      value={settings.maxConcurrency ?? 2}
+                      onChange={async (e) => {
+                        await updateField('maxConcurrency', Math.max(1, Math.min(8, Number(e.target.value))));
+                        const refreshed = await window.fileForge?.getPerformanceProfile();
+                        if (refreshed) setHwProfile(refreshed);
+                      }}
+                      className="w-16 px-2 py-1 border border-slate-300 rounded-lg bg-white text-xs font-bold"
+                    />
+                  </div>
+
+                  <label className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between cursor-pointer">
+                    <div>
+                      <p className="text-xs font-bold text-slate-900">Prefer GPU Acceleration</p>
+                      <p className="text-[11px] text-slate-500">
+                        {hwProfile?.gpuDetails || 'Automatic CPU fallback when unavailable'}
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={settings.preferGpu !== false}
+                      onChange={async (e) => {
+                        await updateField('preferGpu', e.target.checked);
+                        const refreshed = await window.fileForge?.getPerformanceProfile();
+                        if (refreshed) setHwProfile(refreshed);
+                      }}
+                      className="w-4 h-4 accent-indigo-600"
+                    />
+                  </label>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <p className="text-xs font-bold text-slate-800">
+                    Registered Engines & Plugins ({plugins.length})
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto">
+                    {plugins.map((pl) => (
+                      <div key={pl.id} className="text-[11px] bg-white px-2.5 py-1.5 rounded border border-slate-200 flex items-center justify-between">
+                        <span className="font-semibold text-slate-800 truncate">{pl.name}</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 uppercase font-bold">
+                          {pl.source}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
 
