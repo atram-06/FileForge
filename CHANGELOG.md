@@ -4,6 +4,13 @@ All notable changes to FileForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0-alpha.1] - 2026-12-10 (Cross-Platform Expansion Foundation)
+
+### Added
+- **Cross-Platform Python Resolution (`engines/base.ts`):** Added `getPythonExecutable()` resolving `python` on Windows and `python3` (with `python` fallback) on macOS and Linux.
+- **Cross-Platform Packaging & CI (`electron-builder.json`, `.github/workflows/build-cross-platform.yml`):** Added `mac` (`dmg`, `zip` for `arm64`/`x64`) and `linux` (`AppImage`, `deb` for `x64`) configurations plus GitHub Actions matrix workflow (`windows-latest`, `macos-latest`, `ubuntu-latest`).
+- **Verification Scope Notice:** Windows x64 runtime, packaging, and 71 Vitest tests are verified locally; macOS and Linux runtime testing has not yet executed on target OS runners.
+
 ## [1.0.0] - 2026-12-10 (Official Public Release)
 
 ### Released

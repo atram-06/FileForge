@@ -4,8 +4,8 @@
 - **Project Title:** FileForge — Universal Offline File Processing & AI Studio
 - **Tagline:** Convert. Edit. Compress. Secure. Automate. All Offline.
 - **Repository Name:** FileForge
-- **Current Version:** `v1.0.0` (Official Public Release)
-- **Last Completed Version:** `v1.0.0`
+- **Current Version:** `v2.0.0-alpha.1` (Cross-Platform Expansion Foundation)
+- **Last Completed Version:** `v1.0.0` (Official Public Release — Windows x64)
 - **Current Git Branch:** `main`
 - **Development Status:** `active`
 

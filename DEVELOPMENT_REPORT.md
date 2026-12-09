@@ -146,3 +146,11 @@ This document preserves the verified state, audit findings, implementation plan,
 - **Security & Privacy Status:** Offline-first, 0 production npm audit vulnerabilities, per-device `userData` SQLite history, context-isolated Electron IPC.
 - **Offline Status:** 100% offline core.
 - **Remaining Limitations:** Next milestone is `v2.0.0 — Cross-Platform Expansion` (macOS & Linux testing requires macOS/Linux hosts or runners).
+
+### v2.0.0-alpha.1 — Cross-Platform Expansion Foundation
+- **Features Implemented:**
+  - `engines/base.ts`: Added `getPythonExecutable()` resolving `python3` on macOS/Linux and `python` on Windows.
+  - `electron-builder.json` & `.github/workflows/build-cross-platform.yml`: Configured `mac` (`dmg`/`zip` arm64/x64) and `linux` (`AppImage`/`deb` x64) packaging targets plus multi-OS GitHub Actions matrix.
+  - `tests/unit/crossPlatform.test.ts`: Unit check for platform executable selection.
+- **Tests Executed:** `npm run typecheck`, `npm test` (19 files, 71/71 passed on Windows), `npm run build` (passed).
+- **Platform Verification Honesty Notice:** Windows builds & tests executed locally. macOS and Linux builds/runtime tests are **Not Executed / Blocked** in this Windows-only workspace and require running `.github/workflows/build-cross-platform.yml` on `macos-latest` and `ubuntu-latest`.

@@ -1,7 +1,33 @@
 import path from 'path';
 import fs from 'fs';
-import { ChildProcess, spawn } from 'child_process';
+import { ChildProcess, spawn, spawnSync } from 'child_process';
 import { EngineInfo, FileItem } from '../src/shared/types';
+
+let cachedPythonExe: string | null = null;
+
+/**
+ * Resolves the platform-appropriate Python 3 executable (`python` on Windows,
+ * `python3` or `python` on macOS and Linux, or `FILEFORGE_PYTHON` override).
+ */
+export function getPythonExecutable(platform = process.platform): string {
+  const override = process.env.FILEFORGE_PYTHON?.trim();
+  if (override) return override;
+  if (cachedPythonExe && platform === process.platform) return cachedPythonExe;
+
+  const candidates = platform === 'win32' ? ['python', 'python3'] : ['python3', 'python'];
+  if (platform === process.platform) {
+    for (const cmd of candidates) {
+      try {
+        const res = spawnSync(cmd, ['--version'], { stdio: 'ignore', timeout: 3000 });
+        if (res.status === 0) {
+          cachedPythonExe = cmd;
+          return cmd;
+        }
+      } catch {}
+    }
+  }
+  return candidates[0];
+}
 
 export function getEngineWorkerPath(subpath: string): string {
   const fromCwd = path.resolve(process.cwd(), subpath);
@@ -136,7 +162,7 @@ export function runPythonWorker(
       return;
     }
 
-    const proc = spawn('python', [scriptPath, ...args], { windowsHide: true });
+    const proc = spawn(getPythonExecutable(), [scriptPath, ...args], { windowsHide: true });
     options?.onProcessSpawn?.(proc);
 
     let resultData: {
@@ -261,7 +287,7 @@ export function probePythonModules(
 ): Promise<{ available: boolean; status: 'ready' | 'missing' | 'optional_missing'; message?: string; version?: string }> {
   return new Promise((resolve) => {
     const checkCode = `import sys, importlib.util; missing=[m for m in ${JSON.stringify(modules)} if importlib.util.find_spec(m) is None]; print(sys.version.split()[0] + '|' + ','.join(missing))`;
-    const proc = spawn('python', ['-c', checkCode], { windowsHide: true });
+    const proc = spawn(getPythonExecutable(), ['-c', checkCode], { windowsHide: true });
     let out = '';
     let err = '';
     proc.stdout.on('data', (c) => {

@@ -86,5 +86,6 @@
 - [x] Verified Windows x64 NSIS Setup & Portable executables published to GitHub Releases
 - [x] Complete documentation, licensing, privacy & security sign-off
 
-### v2.0.0 — Cross-Platform Expansion (In Progress / Next)
-- [ ] Cross-platform configuration, path abstraction, tray/dialog parity & packaging definitions for macOS & Linux (platform-specific runtime verification required on target macOS/Linux hosts)
+### v2.0.0 — Cross-Platform Expansion (`v2.0.0-alpha.1` Foundation Implemented)
+- [x] Cross-platform packaging targets (`mac`: DMG/ZIP arm64+x64, `linux`: AppImage/deb x64), `getPythonExecutable()` (`python3`/`python`), and GitHub Actions cross-OS matrix workflow
+- [ ] macOS & Linux runtime verification on dedicated macOS / Linux runners (Blocked locally on Windows host)

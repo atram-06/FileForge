@@ -33,4 +33,4 @@
 | Testing & Public Beta | v0.8.0 | Tested | Tested | Offline Ready | Chaos/Unicode/stress/upgrade suite, diagnostics, optional update check, NSIS & Portable Windows packaging verified |
 | Release Candidate | v0.9.0 | Released | Tested | Offline Ready | Accessibility (WCAG AA focus/ARIA/skip links), collapsible sidebar, dark mode, User Manual, Install Guide, Third-Party Licenses & security audit verified |
 | Official Public Release | v1.0.0 | Released | Tested | Offline Ready | All advertised offline core capabilities verified; Windows NSIS & Portable installers built and published |
-| Cross-Platform Expansion | v2.0.0 | In Progress | Not Started | Offline Ready | Next milestone |
+| Cross-Platform Expansion | v2.0.0-alpha.1 | In Progress | Blocked | Offline Ready | Windows verified; macOS (`dmg`/`zip`) & Linux (`AppImage`/`deb`) configs, `python3` lookup & CI matrix ready—awaiting macOS/Linux host verification |

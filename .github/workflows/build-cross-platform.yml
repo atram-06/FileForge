@@ -1,0 +1,38 @@
+name: Cross-Platform CI & Packaging (Windows, macOS, Linux)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  verify-and-build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Node & Python dependencies
+        run: |
+          npm ci
+          pip install -r requirements.txt
+
+      - name: Typecheck & Build
+        run: |
+          npm run typecheck
+          npm run build
+
+      - name: Run Unit & Engine Tests
+        run: npm test
