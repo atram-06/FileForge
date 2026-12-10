@@ -89,6 +89,10 @@ Modern web-based file converters require users to upload sensitive contracts, ac
 
 ## 6. Architecture & Security Model
 
+<p align="center">
+  <img src="docs/images/system-architecture.jpg" alt="FileForge System Architecture" width="100%" />
+</p>
+
 ```
 +-------------------------------------------------------------------------+
 |                          React 18 + TypeScript UI                       |
