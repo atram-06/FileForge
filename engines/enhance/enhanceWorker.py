@@ -236,14 +236,48 @@ def process_with_tiling(bgr, opts, models_dir=None, tile_size=1024, overlap=32):
     return canvas, last_notes
 
 
-def apply_background_operation(bgr, opts):
-    """Offline background removal / transparency / replacement using OpenCV GrabCut."""
-    bg_mode = str(opts.get("backgroundMode", "none")).lower()
-    if bg_mode == "none":
-        return bgr, False
+def _predict_u2net_mask(bgr, models_dir):
+    """Run U2-Net ONNX foreground segmentation if u2net.onnx is installed; return uint8 mask or None."""
+    if not models_dir:
+        return None
+    u2net_path = os.path.join(models_dir, "u2net.onnx")
+    if not os.path.exists(u2net_path):
+        return None
+    try:
+        h, w = bgr.shape[:2]
+        resized = cv2.resize(bgr, (320, 320), interpolation=cv2.INTER_AREA)
+        rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB).astype(np.float32)
+        max_val = float(np.max(rgb))
+        if max_val > 0.0:
+            rgb = rgb / max_val
+        rgb[:, :, 0] = (rgb[:, :, 0] - 0.485) / 0.229
+        rgb[:, :, 1] = (rgb[:, :, 1] - 0.456) / 0.224
+        rgb[:, :, 2] = (rgb[:, :, 2] - 0.406) / 0.225
+        blob = np.expand_dims(rgb.transpose(2, 0, 1), axis=0).astype(np.float32)
 
+        net = cv2.dnn.readNetFromONNX(u2net_path)
+        net.setInput(blob)
+        out = net.forward()
+        del net
+        gc.collect()
+
+        pred = np.squeeze(out).astype(np.float32)
+        if pred.ndim != 2:
+            return None
+        d_min, d_max = float(np.min(pred)), float(np.max(pred))
+        if d_max - d_min > 1e-6:
+            pred = (pred - d_min) / (d_max - d_min)
+        else:
+            pred = np.clip(pred, 0.0, 1.0)
+        mask_u8 = clamp_u8(pred * 255.0)
+        return cv2.resize(mask_u8, (w, h), interpolation=cv2.INTER_LINEAR)
+    except Exception:
+        return None
+
+
+def _predict_grabcut_mask(bgr):
+    """Fallback offline foreground segmentation using OpenCV GrabCut."""
     h, w = bgr.shape[:2]
-    # Run GrabCut on a working copy (capped for speed on very large inputs, then upscaled mask)
     scale = min(1.0, 640.0 / max(h, w))
     work = cv2.resize(bgr, (max(16, int(w * scale)), max(16, int(h * scale)))) if scale < 1.0 else bgr
     wh, ww = work.shape[:2]
@@ -260,7 +294,24 @@ def apply_background_operation(bgr, opts):
 
     if scale < 1.0:
         fg_mask = cv2.resize(fg_mask, (w, h), interpolation=cv2.INTER_LINEAR)
-    fg_mask = cv2.GaussianBlur(fg_mask, (5, 5), 0)
+    return cv2.GaussianBlur(fg_mask, (5, 5), 0)
+
+
+def apply_background_operation(bgr, opts, models_dir=None, notes=None):
+    """Offline background removal / transparency / replacement using U2-Net ONNX or OpenCV GrabCut fallback."""
+    bg_mode = str(opts.get("backgroundMode", "none")).lower()
+    if bg_mode == "none":
+        return bgr, False
+
+    h, w = bgr.shape[:2]
+    fg_mask = _predict_u2net_mask(bgr, models_dir)
+    if fg_mask is not None:
+        if notes is not None:
+            notes.append("U2-Net ONNX Background")
+    else:
+        fg_mask = _predict_grabcut_mask(bgr)
+        if notes is not None:
+            notes.append("GrabCut Background")
 
     if bg_mode in ("remove", "transparent"):
         b, g, r = cv2.split(bgr)
@@ -338,7 +389,7 @@ def run_preview(input_path, opts, models_dir):
     orig_png_bytes, _ = encode_pil_bytes(work, False, "PNG", 95)
     adj = apply_basic_adjustments(work, opts)
     enh, notes = apply_ai_and_restoration_tile(adj, opts, models_dir)
-    final_arr, is_rgba = apply_background_operation(enh, opts)
+    final_arr, is_rgba = apply_background_operation(enh, opts, models_dir=models_dir, notes=notes)
     enh_bytes, _ = encode_pil_bytes(final_arr, is_rgba, fmt if fmt.lower() != "tiff" else "PNG", quality)
     enh_display_bytes, _ = encode_pil_bytes(final_arr, is_rgba, "PNG", 95)
 
@@ -368,7 +419,7 @@ def run_enhance_save(input_path, output_path, opts, models_dir):
     enh, notes = process_with_tiling(bgr, opts, models_dir=models_dir, tile_size=tile_size)
 
     send_progress(88, "Applying background & output encoding...")
-    final_arr, is_rgba = apply_background_operation(enh, opts)
+    final_arr, is_rgba = apply_background_operation(enh, opts, models_dir=models_dir, notes=notes)
 
     ext = os.path.splitext(output_path)[1].replace(".", "").lower() or str(opts.get("outputFormat", "png"))
     quality = int(opts.get("quality", 92))

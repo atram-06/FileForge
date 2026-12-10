@@ -23,7 +23,7 @@ let dbFilePath: string = '';
 const DEFAULT_SETTINGS: AppSettings = {
   historyTrackingEnabled: true,
   historyRetentionDays: 0,
-  theme: 'light',
+  theme: 'dark',
   startWithSystem: false,
   minimizeToTray: false,
   desktopNotificationsEnabled: true,

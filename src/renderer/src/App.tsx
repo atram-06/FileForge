@@ -22,6 +22,7 @@ import { DEFAULT_PRESETS } from '@shared/constants';
 
 export const App: React.FC = () => {
   const [activeModule, setActiveModule] = useState<ModuleId>('home');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [files, setFiles] = useState<FileItem[]>([]);
   const [presets, setPresets] = useState<PresetItem[]>(DEFAULT_PRESETS);
   const [systemStats, setSystemStats] = useState<SystemStats | null>(null);
@@ -63,13 +64,14 @@ export const App: React.FC = () => {
 
         try {
           const loadedSettings = await window.fileForge.getSettings();
-          if (loadedSettings?.theme === 'dark') {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-        } catch {}
+          const initialTheme: 'light' | 'dark' = loadedSettings?.theme === 'light' ? 'light' : 'dark';
+          setTheme(initialTheme);
+          document.documentElement.classList.toggle('dark', initialTheme === 'dark');
+        } catch {
+          document.documentElement.classList.add('dark');
+        }
       } else {
+        document.documentElement.classList.add('dark');
         setSystemStats({
           platform: 'win32',
           arch: 'x64',
@@ -146,6 +148,22 @@ export const App: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showShortcutsModal]);
+
+  const handleThemeChange = async (nextTheme: 'light' | 'dark') => {
+    setTheme(nextTheme);
+    document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+    if (window.fileForge?.updateSettings) {
+      try {
+        await window.fileForge.updateSettings({ theme: nextTheme });
+      } catch (err) {
+        console.error('Failed to persist theme:', err);
+      }
+    }
+  };
+
+  const handleToggleTheme = () => {
+    void handleThemeChange(theme === 'dark' ? 'light' : 'dark');
+  };
 
   const handleSelectFiles = async () => {
     if (window.fileForge) {
@@ -283,6 +301,8 @@ export const App: React.FC = () => {
           onSearchChange={setSearchQuery}
           onSelectFiles={handleSelectFiles}
           stats={systemStats}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           onOpenSettings={() => setActiveModule('settings')}
           onOpenHistory={() => setActiveModule('history')}
         />
@@ -420,6 +440,8 @@ export const App: React.FC = () => {
           ) : activeModule === 'settings' ? (
             <SettingsView
               defaultOutputDir={systemStats?.defaultOutputDir}
+              theme={theme}
+              onThemeChange={handleThemeChange}
               onNotify={(message, type) => setNotification({ message, type })}
             />
           ) : activeModule === 'history' ? (

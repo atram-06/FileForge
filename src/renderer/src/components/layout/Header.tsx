@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, HardDrive, Plus, Bell, Settings as SettingsIcon } from 'lucide-react';
+import { Search, HardDrive, Plus, Bell, Settings as SettingsIcon, Sun, Moon } from 'lucide-react';
 import { ModuleId, SystemStats } from '@shared/types';
 import { formatFileSize } from '@shared/utils';
 
@@ -9,6 +9,8 @@ interface HeaderProps {
   onSearchChange: (q: string) => void;
   onSelectFiles: () => void;
   stats: SystemStats | null;
+  theme?: 'light' | 'dark';
+  onToggleTheme?: () => void;
   onOpenSettings?: () => void;
   onOpenHistory?: () => void;
 }
@@ -20,7 +22,7 @@ const MODULE_TITLES: Record<string, string> = {
   documents: 'Document Studio',
   'pdf-tools': 'PDF Studio',
   images: 'Image Studio',
-  'image-enhancer': 'AI Image Enhancer',
+  'image-enhancer': 'Image Enhancer',
   videos: 'Video Studio',
   audio: 'Audio Studio',
   archives: 'Archive Studio',
@@ -41,6 +43,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchChange,
   onSelectFiles,
   stats,
+  theme = 'dark',
+  onToggleTheme,
   onOpenSettings,
   onOpenHistory
 }) => {
@@ -102,6 +106,18 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         {/* Secondary Icons */}
+        {onToggleTheme && (
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onOpenHistory}

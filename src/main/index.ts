@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, nativeImage, Tray } from 'electron';
+import { app, BrowserWindow, Menu, nativeImage, nativeTheme, Tray } from 'electron';
 import path from 'path';
 import { registerIpcHandlers } from './ipc';
 import { getAppSettings, initializeDatabase } from './db';
@@ -39,8 +39,42 @@ let mainWindow: BrowserWindow | null = null;
 let appTray: Tray | null = null;
 let isQuitting = false;
 
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.fileforge.app');
+}
+
+function resolveAssetPath(fileName: string): string | null {
+  const candidates = [
+    path.join(process.resourcesPath || '', 'assets', fileName),
+    path.join(__dirname, '../../assets', fileName),
+    path.join(app.getAppPath(), 'assets', fileName),
+    path.join(process.cwd(), 'assets', fileName)
+  ];
+  for (const candidate of candidates) {
+    if (candidate && fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function resolveWindowIconPath(): string | undefined {
+  if (process.platform === 'win32') {
+    return resolveAssetPath('icon.ico') || resolveAssetPath('icon.png') || undefined;
+  }
+  return resolveAssetPath('icon.png') || undefined;
+}
+
 function createTrayIcon() {
-  // 16x16 BGRA raw buffer: indigo badge with stylized white 'F'
+  const trayPath = resolveAssetPath('tray-icon.png') || resolveAssetPath('icon.png');
+  if (trayPath) {
+    const img = nativeImage.createFromPath(trayPath);
+    if (!img.isEmpty()) {
+      return img.resize({ width: 16, height: 16, quality: 'best' });
+    }
+  }
+
+  // Fallback 16x16 BGRA raw buffer: indigo badge with stylized white 'F'
   const size = 16;
   const buf = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y++) {
@@ -155,11 +189,13 @@ function initializeEngines(): void {
 }
 
 function createWindow(): BrowserWindow {
+  const windowIconPath = resolveWindowIconPath();
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 840,
     minWidth: 1024,
     minHeight: 700,
+    icon: windowIconPath,
     backgroundColor: '#020617',
     title: 'FileForge — Universal Offline File Processing Studio',
     webPreferences: {
@@ -169,6 +205,14 @@ function createWindow(): BrowserWindow {
       sandbox: false
     }
   });
+
+  if (windowIconPath) {
+    try {
+      mainWindow.setIcon(windowIconPath);
+    } catch {
+      // Ignore icon assignment errors on unsupported platforms
+    }
+  }
 
   // In production load local dist/index.html; in development connect to Vite dev server
   const devServerUrl = process.env.VITE_DEV_SERVER_URL;
@@ -204,11 +248,16 @@ function createWindow(): BrowserWindow {
 
   void getAppSettings()
     .then((s) => {
+      const themeMode = s.theme === 'light' ? 'light' : 'dark';
+      nativeTheme.themeSource = themeMode;
       if (mainWindow && !mainWindow.isDestroyed()) {
         (mainWindow as unknown as { __minimizeToTray?: boolean }).__minimizeToTray = Boolean(s.minimizeToTray);
+        mainWindow.setBackgroundColor(themeMode === 'dark' ? '#020617' : '#f8fafc');
       }
     })
-    .catch(() => {});
+    .catch(() => {
+      nativeTheme.themeSource = 'dark';
+    });
 
   mainWindow.on('closed', () => {
     mainWindow = null;

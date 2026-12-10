@@ -228,7 +228,7 @@ export const ImageEnhancerView: React.FC<ImageEnhancerViewProps> = ({
             <Sparkles className="w-3 h-3" />
             <span>100% Local Image Enhancement Studio</span>
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">AI Image Enhancer</h1>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Image Enhancer</h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Offline tone, sharpness, denoising, super-resolution (2x/4x), restoration, and background removal — zero cloud APIs.
           </p>

@@ -1,4 +1,4 @@
-import { app, ipcMain, dialog, shell, BrowserWindow } from 'electron';
+import { app, ipcMain, dialog, shell, BrowserWindow, nativeTheme } from 'electron';
 import os from 'os';
 import path from 'path';
 import fs from 'fs';
@@ -291,8 +291,11 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
 
   ipcMain.handle(IPC_CHANNELS.UPDATE_SETTINGS, async (_event, partial: Partial<AppSettings>) => {
     const updated = await updateAppSettings(partial || {});
+    const themeMode = updated.theme === 'light' ? 'light' : 'dark';
+    nativeTheme.themeSource = themeMode;
     if (!mainWindow.isDestroyed()) {
       (mainWindow as unknown as { __minimizeToTray?: boolean }).__minimizeToTray = Boolean(updated.minimizeToTray);
+      mainWindow.setBackgroundColor(themeMode === 'dark' ? '#020617' : '#f8fafc');
     }
     return updated;
   });

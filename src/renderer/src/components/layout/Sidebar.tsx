@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ModuleId } from '@shared/types';
+import logoImg from '@/assets/logo.png';
 import {
   Home,
   RefreshCw,
@@ -50,7 +51,7 @@ const STUDIOS_GROUP: NavItem[] = [
   { id: 'documents', label: 'Document Studio', icon: FileText },
   { id: 'pdf-tools', label: 'PDF Studio', icon: FileStack },
   { id: 'images', label: 'Image Studio', icon: ImageIcon },
-  { id: 'image-enhancer', label: 'AI Image Enhancer', icon: Sliders, badge: 'New', badgeType: 'emerald' },
+  { id: 'image-enhancer', label: 'Image Enhancer', icon: Sliders, badge: 'New', badgeType: 'emerald' },
   { id: 'videos', label: 'Video Studio', icon: Film },
   { id: 'audio', label: 'Audio Studio', icon: Music },
   { id: 'archives', label: 'Archive Studio', icon: Archive },
@@ -118,9 +119,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule, 
         {/* Brand Header */}
         <div className={`flex items-center ${collapsed ? 'justify-center flex-col gap-2' : 'justify-between'} px-1 pt-1`}>
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
-              <Layers className="w-5 h-5" />
-            </div>
+            <img
+              src={logoImg}
+              alt="FileForge logo"
+              className="w-9 h-9 rounded-xl object-cover shadow-md shadow-indigo-500/20 shrink-0"
+            />
             {!collapsed && (
               <div>
                 <div className="flex items-center space-x-1.5">

@@ -12,7 +12,7 @@ Use the collapsible left sidebar or global keyboard shortcuts to jump between to
 - **Batch Processing:** Parallel bounded worker queue with Pause/Resume, Cancel, Retry, custom destination folder, and duplicate-safe auto-renaming.
 - **Document Studio:** Bidirectional PDF ↔ DOCX, PDF → TXT, TXT ↔ PDF/DOCX, Markdown → PDF/DOCX, HTML → PDF, CSV ↔ XLSX, XLSX/CSV/PPTX → PDF.
 - **PDF Studio (`Ctrl+3`):** Merge (with drag reordering & page counts), Split (`every_page`, `every_n`, ranges, custom ranges, extract), Compress, Rotate, Watermark, Page Numbers, Delete/Rearrange/Duplicate pages, Extract Text/Images/Tables, Metadata Editor, AES-256 Password Protect/Unlock, and 2-Up/4-Up grayscale Print Optimization.
-- **Image Studio & AI Image Enhancer (`Ctrl+4`):** Format conversions, SVG rasterization, EXIF removal, 14 manual adjustments, before/after comparison slider, 2x/4x upscaling, background transparency/replacement, tiled processing for large images, and optional local `.onnx` AI Model Manager.
+- **Image Studio & Image Enhancer (`Ctrl+4`):** Format conversions, SVG rasterization, EXIF removal, 14 manual adjustments, before/after comparison slider, 2x/4x upscaling, background transparency/replacement, tiled processing for large images, and optional local `.onnx` AI Model Manager.
 - **Video & Audio Studios:** Offline FFmpeg transcoding, trimming, compression, resolution scaling, bitrate control, loudness normalization, thumbnail extraction, and A/V merging.
 - **Archive Studio:** ZIP, TAR, GZ, and TAR.GZ creation, archive preview, selective extraction, and zip-bomb / path-traversal protections.
 - **Developer Studio:** JSON, XML, YAML, CSV cross-converters, inline formatters/validators, Base64/URL utilities, syntax-wrapped Code-to-PDF, and SHA-256/SHA-512/MD5 checksum verification.
@@ -32,5 +32,5 @@ Press **`Ctrl + /`** anywhere in FileForge to open the interactive shortcuts dia
 - **`Ctrl + Shift + A`**: Automation Studio
 - **`Ctrl + Shift + S`**: Security & Privacy Studio
 - **`Ctrl + ,`**: Settings
-- **`Ctrl + 1 .. 5`**: Quick switch between Dashboard, Universal Converter, PDF Studio, AI Image Enhancer, and Automation Studio
+- **`Ctrl + 1 .. 5`**: Quick switch between Dashboard, Universal Converter, PDF Studio, Image Enhancer, and Automation Studio
 - **`Tab` / `Shift + Tab`**: Accessible keyboard focus navigation with high-contrast focus rings

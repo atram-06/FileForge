@@ -8,6 +8,7 @@
   "files": [
     "dist/**/*",
     "dist-electron/**/*",
+    "assets/**/*",
     "node_modules/sql.js/**/*",
     "package.json"
   ],
@@ -16,9 +17,15 @@
       "from": "engines",
       "to": "engines",
       "filter": ["**/*.py", "**/*.ps1"]
+    },
+    {
+      "from": "assets",
+      "to": "assets",
+      "filter": ["**/*"]
     }
   ],
   "win": {
+    "icon": "assets/icon.ico",
     "signAndEditExecutable": false,
     "target": [
       {
@@ -44,6 +51,7 @@
     "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
   },
   "mac": {
+    "icon": "assets/icon.png",
     "category": "public.app-category.utilities",
     "darkModeSupport": true,
     "target": [
@@ -53,6 +61,7 @@
     "artifactName": "${productName}-${version}-${arch}.${ext}"
   },
   "linux": {
+    "icon": "assets/icon.png",
     "category": "Utility",
     "target": [
       { "target": "AppImage", "arch": ["x64"] },

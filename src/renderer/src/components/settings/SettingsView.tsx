@@ -12,10 +12,17 @@ import {
 
 interface SettingsViewProps {
   defaultOutputDir?: string;
+  theme?: 'light' | 'dark';
+  onThemeChange?: (theme: 'light' | 'dark') => Promise<void> | void;
   onNotify?: (message: string, type: 'info' | 'success' | 'error') => void;
 }
 
-export const SettingsView: React.FC<SettingsViewProps> = ({ defaultOutputDir, onNotify }) => {
+export const SettingsView: React.FC<SettingsViewProps> = ({
+  defaultOutputDir,
+  theme,
+  onThemeChange,
+  onNotify
+}) => {
   const [activeTab, setActiveTab] = useState<'general' | 'performance' | 'storage' | 'privacy' | 'automation'>('general');
   const [hwProfile, setHwProfile] = useState<HardwareProfileInfo | null>(null);
   const [plugins, setPlugins] = useState<PluginDescriptor[]>([]);
@@ -23,12 +30,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ defaultOutputDir, on
     historyTrackingEnabled: true,
     historyRetentionDays: 0,
     defaultOutputDir: defaultOutputDir || 'Downloads/FileForge',
-    theme: 'light',
+    theme: theme || 'dark',
     startWithSystem: false,
     checkForUpdates: true,
     showResourceUsage: true,
     language: 'English (United States)'
   });
+
+  useEffect(() => {
+    if (theme) {
+      setSettings((prev) => ({ ...prev, theme }));
+    }
+  }, [theme]);
 
   useEffect(() => {
     async function load() {
@@ -160,17 +173,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ defaultOutputDir, on
                           key={t}
                           type="button"
                           onClick={async () => {
-                            await updateField('theme', t);
-                            document.documentElement.classList.toggle('dark', t === 'dark');
+                            if (onThemeChange) {
+                              await onThemeChange(t);
+                            } else {
+                              await updateField('theme', t);
+                              document.documentElement.classList.toggle('dark', t === 'dark');
+                            }
+                            setSettings((prev) => ({ ...prev, theme: t }));
                             onNotify?.(`Switched theme to ${t === 'dark' ? 'Dark Mode' : 'Light Mode'}.`, 'success');
                           }}
                           className={`p-2.5 rounded-xl border text-xs font-bold capitalize cursor-pointer ${
-                            (settings.theme || 'light') === t
+                            (settings.theme || 'dark') === t
                               ? 'bg-indigo-50 border-indigo-400 text-indigo-800'
                               : 'bg-slate-50 border-slate-200 text-slate-700'
                           }`}
                         >
-                          {t === 'light' ? 'Light Mode (Primary)' : 'Dark Mode'}
+                          {t === 'dark' ? 'Dark Mode' : 'Light Mode'}
                         </button>
                       ))}
                     </div>

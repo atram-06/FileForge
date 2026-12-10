@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { DiagnosticReport } from '@shared/types';
+import logoImg from '@/assets/logo.png';
 import {
-  Info,
   RefreshCw,
   FileDown,
   Bug,
@@ -73,14 +73,20 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNotify }) => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            <Info className="w-6 h-6 text-indigo-600" />
-            About FileForge & Local Diagnostics
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Application version details, privacy-safe local diagnostic export, bug reporting guide, and optional GitHub update check.
-          </p>
+        <div className="flex items-center gap-3.5">
+          <img
+            src={logoImg}
+            alt="FileForge logo"
+            className="w-11 h-11 rounded-xl object-cover shadow-md shadow-indigo-500/20 shrink-0"
+          />
+          <div>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+              About FileForge & Local Diagnostics
+            </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Application version details, privacy-safe local diagnostic export, bug reporting guide, and optional GitHub update check.
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

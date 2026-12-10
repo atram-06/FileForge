@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FileItem, HistoryRecord, HistoryStats, ModuleId, PresetItem, SystemStats } from '@shared/types';
 import { formatFileSize } from '@shared/utils';
+import logoImg from '@/assets/logo.png';
 import {
   Zap,
   ShieldCheck,
@@ -15,7 +16,6 @@ import {
   Archive,
   Code2,
   Clock,
-  Layers,
   Check,
   XCircle,
   Ban,
@@ -159,7 +159,7 @@ export const Overview: React.FC<OverviewProps> = ({
   return (
     <div className="space-y-5 max-w-7xl mx-auto pb-8">
       {/* 1. Hero Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-white border border-indigo-100/80 p-6 md:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-white dark:from-indigo-950/70 dark:via-slate-900 dark:to-slate-900 border border-indigo-100/80 dark:border-indigo-500/25 p-6 md:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="max-w-2xl space-y-3">
             {/* Top pill */}
@@ -170,7 +170,7 @@ export const Overview: React.FC<OverviewProps> = ({
 
             <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
               Universal Offline File Processing &{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400">
                 AI Studio
               </span>
             </h1>
@@ -199,9 +199,11 @@ export const Overview: React.FC<OverviewProps> = ({
 
           {/* Right Hero Graphic & Action Buttons */}
           <div className="flex flex-col items-center md:items-end space-y-3 shrink-0">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-xl shadow-indigo-500/25 mb-1">
-              <Layers className="w-10 h-10" />
-            </div>
+            <img
+              src={logoImg}
+              alt="FileForge"
+              className="w-24 h-24 rounded-2xl object-cover shadow-xl shadow-indigo-500/25 mb-1"
+            />
 
             <div className="flex flex-row md:flex-col gap-2 w-full sm:w-auto">
               <button
